@@ -1,0 +1,35 @@
+package file
+
+import (
+	"fmt"
+
+	"github.com/mzjianlu/tangyuan/core/httpx"
+	"github.com/mzjianlu/tangyuan/core/logz"
+	"github.com/mzjianlu/go-backstage-template/internal/dto"
+	"github.com/mzjianlu/go-backstage-template/internal/svc"
+	"github.com/mzjianlu/go-backstage-template/internal/utils"
+)
+
+// GetChunkStatusLogic 查询切片上传进度。
+type GetChunkStatusLogic struct {
+	c     httpx.Context
+	svctx *svc.ServiceContext
+}
+
+// NewGetChunkStatusLogic 创建查询切片进度逻辑。
+func NewGetChunkStatusLogic(c httpx.Context, svctx *svc.ServiceContext) *GetChunkStatusLogic {
+	return &GetChunkStatusLogic{c: c, svctx: svctx}
+}
+
+// GetChunkStatus 返回已上传分片索引。
+func (l *GetChunkStatusLogic) GetChunkStatus(hash string) (*dto.ChunkStatusDto, error) {
+	if utils.UserIDInt64(l.c) == 0 {
+		return nil, fmt.Errorf("未登录")
+	}
+	uploaded, err := listUploaded(hash)
+	if err != nil {
+		logz.Error("读取已上传分片失败", logz.Err(err))
+		return nil, fmt.Errorf("查询分片进度失败")
+	}
+	return &dto.ChunkStatusDto{Hash: hash, Uploaded: uploaded}, nil
+}

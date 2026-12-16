@@ -1,0 +1,122 @@
+package user
+
+import (
+	"fmt"
+
+	"github.com/mzjianlu/go-backstage-template/common/enum"
+	"github.com/mzjianlu/go-backstage-template/internal/dto"
+	"github.com/mzjianlu/go-backstage-template/internal/model"
+	"github.com/mzjianlu/go-backstage-template/internal/svc"
+	"github.com/mzjianlu/go-backstage-template/internal/types/req/user"
+	"github.com/mzjianlu/go-backstage-template/internal/utils"
+	database "github.com/mzjianlu/go-databasts/ent_database"
+	"github.com/mzjianlu/gokit/convert/typeconv"
+	"github.com/mzjianlu/tangyuan/core/httpx"
+	"github.com/mzjianlu/tangyuan/core/logz"
+)
+
+// UpdateUserLogic 更新用户业务。
+type UpdateUserLogic struct {
+	c     httpx.Context
+	svctx *svc.ServiceContext
+}
+
+// NewUpdateUserLogic 创建更新用户逻辑。
+func NewUpdateUserLogic(c httpx.Context, svctx *svc.ServiceContext) *UpdateUserLogic {
+	return &UpdateUserLogic{c: c, svctx: svctx}
+}
+
+// UpdateUser 同步更新用户昵称、手机号和角色。
+func (l *UpdateUserLogic) UpdateUser(r *user.UserUpdateRequest) (*dto.UserDto, error) {
+	id := typeconv.ParseInt64(r.ID)
+	ctx := l.c.Request.Context()
+
+	user, err := l.svctx.Dao.User.FindByID(ctx, id)
+	if err != nil {
+		logz.Error("查询用户失败", logz.Err(err))
+		return nil, fmt.Errorf("更新用户失败")
+	}
+	if user == nil {
+		return nil, fmt.Errorf("用户不存在")
+	}
+	if user.Founder == enum.FounderYes && id != utils.UserIDInt64(l.c) {
+		return nil, fmt.Errorf("不能编辑创始人")
+	}
+	if user.Phone != r.Phone {
+		return nil, fmt.Errorf("手机号已存在")
+	}
+
+	roleIDs := uniqueRoleIDs(r.Roles)
+	if len(roleIDs) > 0 {
+		n, err := l.svctx.Dao.Role.CountByIDs(ctx, roleIDs)
+		if err != nil {
+			logz.Error("查询角色失败", logz.Err(err))
+			return nil, fmt.Errorf("更新用户失败")
+		}
+		if n != len(roleIDs) {
+			return nil, fmt.Errorf("角色不存在")
+		}
+	}
+
+	assocIDs := make([]int64, len(roleIDs))
+	for i := range roleIDs {
+		assocIDs[i] = l.svctx.Snowflake.NextID()
+	}
+
+	err = database.Transaction(ctx, l.svctx.DB.Client, func(tx *model.Tx) error {
+		return l.svctx.Dao.User.Update(ctx, tx, &model.User{
+			ID:       id,
+			Nickname: r.Nickname,
+			Phone:    r.Phone,
+			Extra:    user.Extra,
+		}, roleIDs, assocIDs)
+	})
+	if err != nil {
+		if model.IsNotFound(err) {
+			return nil, fmt.Errorf("用户不存在")
+		}
+		if model.IsConstraintError(err) {
+			return nil, fmt.Errorf("手机号已存在")
+		}
+		logz.Error("更新用户失败", logz.Err(err))
+		return nil, fmt.Errorf("更新用户失败")
+	}
+	if _, err = l.svctx.Dao.User.DelCacheByID(ctx, id); err != nil {
+		logz.Error("清理用户缓存失败", logz.Err(err))
+		return nil, fmt.Errorf("更新用户失败")
+	}
+	if !sameRoleIDs(user.RoleIDs, roleIDs) {
+		if err = l.svctx.Cache.DeleteUserToken(ctx, id); err != nil {
+			logz.Error("清理用户令牌失败", logz.Err(err))
+			return nil, fmt.Errorf("更新用户失败")
+		}
+	}
+	updated, err := l.svctx.Dao.User.FindByID(ctx, id)
+	if err != nil {
+		logz.Error("查询更新后的用户失败", logz.Err(err))
+		return nil, fmt.Errorf("更新用户失败")
+	}
+	if updated == nil {
+		return nil, fmt.Errorf("用户不存在")
+	}
+	return updated, nil
+}
+
+func sameRoleIDs(current []string, next []int64) bool {
+	if len(current) != len(next) {
+		return false
+	}
+	seen := make(map[int64]struct{}, len(current))
+	for _, raw := range current {
+		seen[typeconv.ParseInt64(raw)] = struct{}{}
+	}
+	if len(seen) != len(next) {
+		return false
+	}
+	for _, id := range next {
+		if _, ok := seen[id]; !ok {
+			return false
+		}
+	}
+	return true
+}

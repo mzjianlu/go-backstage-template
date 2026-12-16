@@ -1,0 +1,106 @@
+# 数据、schema 与 Dao
+
+表结构只写在 schema 里。业务上的查询和写入都进 `internal/dao`。Logic 决定查什么、写什么，以及要不要开事务。
+
+## 改表
+
+表结构只改 `schema/model`。时间、JSON、乐观锁、雪花主键用 `github.com/mzjianlu/go-databasts/ent_database/fields`。
+
+改完后在仓库根目录执行：
+
+```bash
+go generate ./schema/...
+```
+
+生成物在 `internal/model`。编译失败时回到 schema 改，不要手改生成文件，也不要在生成代码里加查询方法。
+
+字段 `Comment` 只写短名称，不写取值示例。
+
+共享、非表字段的类型放 `common`。枚举用已有的 `common/enum`。
+
+## 迁移
+
+没有 Flyway，也没有手写 SQL 迁移目录。进程启动时 `instruct.Migrate` 按当前 schema 建表或改表，并删除多余列和索引。
+
+不要另写脚本直接 `ALTER` 数据库。列宽、索引和可空性都体现在 schema 里，下次启动迁移会处理。
+
+缩短字符串列之前，确认已有数据能放下。例如昵称列宽是 5，库里更长的昵称会导致这次迁移失败。先改数据是人的操作，不由文档或代码在启动时截断。
+
+## `etc/casbin`
+
+权限和菜单种子的写法见 [casbin.md](casbin.md)。
+
+## 字符长度
+
+面向中文的字符串用 rune 长度。
+
+- schema：`MinRuneLen`、`MaxRuneLen`。`MaxRuneLen` 同时决定数据库 varchar 的字符数。
+- 请求：`rules.RuneLength`。
+- 前端：`min` / `max` 与 `maxLength` 使用同一字符数。
+
+昵称是 2 到 5 个字符，列宽为 5。
+
+## Dao 落位
+
+业务代码不直接拿 ent client 查表。一张表一个包，包里是 `Dao`。聚合入口是 `internal/dao/dao.go`，由 `ServiceContext` 构造一次。
+
+| 路径 | 职责 |
+|------|------|
+| `internal/dao/dao.go` | 汇总各表 Dao，缓存前缀 `SQL:` |
+| `internal/dao/<表>` | 该表的查询、写入、清缓存 |
+| `internal/dao/operate` | 把 `sql.Selector` 扫进切片 |
+| `internal/dao/<表>/*Row.go` | 只给本包分页扫描用的行结构 |
+
+新表要加 Dao 时，在领域包里实现，并挂到 `dao.Dao` 和 `dao.New`。不要在 Logic 里新建 ent client。
+
+## 写入与事务
+
+写方法第一个业务参数是 `tx *model.Tx`。注释写明：`tx` 为空时直接使用 client。
+
+```go
+func (d *Dao) db(tx *model.Tx) *model.Client {
+    if tx != nil {
+        return tx.Client()
+    }
+    return d.client
+}
+```
+
+- 单表写入，调用方传 `nil`。
+- 多表必须同时成功时，调用方 `DB.Client.Tx`，把同一个 `tx` 传给涉及的 Dao 方法，成功后 `Commit`。
+- 失败时 `Rollback`。`defer` 只处理 panic 后的回滚，然后继续 `panic`。
+- Handler 不持有 `Tx`。
+
+主键在 Logic 里用雪花生成，Dao 用 `SetID` 写入，不依赖数据库自增。
+
+## 查询
+
+- 找不到记录用 `model.IsNotFound`，对调用方返回 `nil, nil`。不要把「没有这条数据」当成系统错误。
+- 唯一约束冲突用 `model.IsConstraintError`。Logic 把它变成中文业务错误，例如「手机号已存在」。Dao 只返回 ent 或驱动错误。
+- 列表没有行时返回空切片，不返回 `nil` 切片。`operate.SQL` 已经做了这件事。
+- 分页先按主表计数和 `LIMIT`，再关联角色等多行数据，避免一条主记录因为关联被拆成多页。
+- 复杂条件用 ent 的 `sql.Selector`，经 `operate.SQL` 扫描。谓词放在 Dao 的未导出方法里。不要在 Logic 里拼 SQL。
+
+读方法使用请求的 `context.Context`，不要另起 `context.Background()`。
+
+## 缓存
+
+读多写少、按主键取整份 DTO 的查询走 Redis `SetSql`。键是 `缓存前缀 + 调用方名 + 主键`。
+
+- 未命中时在回调里查库并回写，过期时间跟该 Dao 现有字段一致。
+- 缓存不可用时返回错误，不绕过缓存直接打数据库。
+- 写入、状态切换、关联覆盖之后删对应缓存。按 ID 用 `DelCacheByID`，整表失效用 `DelCache`。
+- `client.ErrNotReady` 表示缓存没启用，删除时当作空操作。
+
+登录令牌不是这套 SQL 缓存。改密码、禁用、删除用户时，除了 `DelCacheByID`，还要按现有 Logic 删令牌。更新密码只接收已经哈希的字符串，不要把明文写进日志。
+
+## 参考
+
+| 文件 | 看什么 |
+|------|--------|
+| `schema/model` | 表字段与长度 |
+| `internal/svc/instruct/migrate.go` | 启动迁移 |
+| `internal/dao/user/userDao.go` | `db`、创建、分页、`SetSql`、按 ID 删缓存 |
+| `internal/dao/operate/operate.go` | 选择器扫描 |
+| `internal/logic/user/createUserLogic.go` | 单表写入传 `nil`，约束错误转成中文 |
+| `internal/logic/init/createInitLogic.go` | 事务的开启、回滚和提交 |

@@ -1,0 +1,50 @@
+package file
+
+import (
+	"net/http"
+
+	"github.com/mzjianlu/gokit/convert/typeconv"
+	"github.com/mzjianlu/tangyuan/core/httpx"
+	"github.com/mzjianlu/go-backstage-template/common/constant"
+	logicfile "github.com/mzjianlu/go-backstage-template/internal/logic/file"
+	"github.com/mzjianlu/go-backstage-template/internal/svc"
+	reqfile "github.com/mzjianlu/go-backstage-template/internal/types/req/file"
+)
+
+func parseFormInt(raw string) (int, bool) {
+	n := typeconv.ParseInt(raw)
+	return n, raw != "" && typeconv.FormatInt(n) == raw
+}
+
+// UploadChunkHandler 上传单个分片。
+func UploadChunkHandler(svctx *svc.ServiceContext) httpx.HandlerFunc {
+	return func(c httpx.Context) {
+		index, indexOK := parseFormInt(c.PostForm("index"))
+		total, totalOK := parseFormInt(c.PostForm("total"))
+		req := reqfile.ChunkUploadRequest{Hash: c.PostForm("hash")}
+		if indexOK {
+			req.Index = index
+		} else {
+			req.Index = -1
+		}
+		if totalOK {
+			req.Total = total
+		}
+		if err := req.Validate(); err != nil {
+			c.JSON(http.StatusOK, httpx.Error[any](err.Error(), nil))
+			return
+		}
+		fh, err := c.FormFile(constant.FileField)
+		if err != nil || fh == nil {
+			c.JSON(http.StatusOK, httpx.Error[any]("请选择分片文件", nil))
+			return
+		}
+
+		l := logicfile.NewUploadChunkLogic(c, svctx)
+		if err = l.UploadChunk(req.Hash, req.Index, fh); err != nil {
+			c.JSON(http.StatusOK, httpx.Error[any](err.Error(), nil))
+			return
+		}
+		c.JSON(http.StatusOK, httpx.Success[any]("成功", nil))
+	}
+}

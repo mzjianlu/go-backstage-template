@@ -1,0 +1,114 @@
+package svc
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/casbin/casbin/v2"
+	casbinmodel "github.com/casbin/casbin/v2/model"
+	"github.com/mzjianlu/go-backstage-template/common/enum"
+	"github.com/mzjianlu/go-backstage-template/common/types"
+	"github.com/mzjianlu/go-backstage-template/internal/model"
+	"github.com/mzjianlu/gokit/syncs/atomic"
+	"github.com/mzjianlu/tangyuan/core/logz"
+)
+
+const casbinModelFile = "etc/casbin/model.conf"
+
+// Permission 进程内权限依赖，内部持有 Casbin 执行器。
+type Permission struct {
+	enforcer *atomic.Pointer[casbin.Enforcer]
+	client   *model.Client
+}
+
+// NewPermission 创建权限组件（内存策略，由 LoadCasbinPolicies 灌入）。
+func NewPermission(client *model.Client) *Permission {
+	return &Permission{
+		enforcer: atomic.ForPointer(mustNewEnforcer()),
+		client:   client,
+	}
+}
+
+// Enforce 使用当前完整策略集校验权限。
+func (p *Permission) Enforce(sub, obj, act string) (bool, error) {
+	return p.enforcer.Load().Enforce(sub, obj, act)
+}
+
+// LoadCasbinPolicies 从数据库角色-权限关联刷新 Casbin 策略。
+// 先在新执行器上装完整份策略，再替换正在使用的执行器，避免清空后的空窗。
+func (p *Permission) LoadCasbinPolicies(ctx context.Context) error {
+	if p == nil {
+		return fmt.Errorf("Casbin 未初始化")
+	}
+	if p.client == nil {
+		return fmt.Errorf("数据库未启用")
+	}
+
+	rps, err := p.client.RolePermission.Query().
+		WithRole().
+		WithPermission().
+		All(ctx)
+	if err != nil {
+		logz.Error("查询角色权限失败", logz.Err(err))
+		return fmt.Errorf("查询角色权限失败")
+	}
+
+	e, err := newEnforcer()
+	if err != nil {
+		return err
+	}
+	policies := make([][]string, 0, len(rps))
+	for _, rp := range rps {
+		role := rp.Edges.Role
+		perm := rp.Edges.Permission
+		if role == nil || perm == nil {
+			continue
+		}
+		if role.Status != enum.StatusEnabled || perm.Status != enum.StatusEnabled {
+			continue
+		}
+		policies = append(policies, casbinPolicies(role.Code, perm.Resources)...)
+	}
+	if len(policies) > 0 {
+		if _, err = e.AddPolicies(policies); err != nil {
+			logz.Error("添加 Casbin 策略失败", logz.Err(err))
+			return fmt.Errorf("添加 Casbin 策略失败")
+		}
+	}
+	p.enforcer.Set(e)
+	logz.Info("Casbin 策略已加载")
+	return nil
+}
+
+func mustNewEnforcer() *casbin.Enforcer {
+	e, err := newEnforcer()
+	if err != nil {
+		logz.Fatal(err.Error())
+	}
+	return e
+}
+
+func casbinPolicies(roleCode string, resources []types.PermissionResource) [][]string {
+	out := make([][]string, 0, len(resources))
+	for _, item := range resources {
+		if item.Resource == "" || item.Action == "" {
+			continue
+		}
+		out = append(out, []string{roleCode, item.Resource, item.Action})
+	}
+	return out
+}
+
+func newEnforcer() (*casbin.Enforcer, error) {
+	m, err := casbinmodel.NewModelFromFile(casbinModelFile)
+	if err != nil {
+		logz.Error("加载 Casbin 模型失败", logz.Err(err))
+		return nil, fmt.Errorf("加载 Casbin 模型失败")
+	}
+	e, err := casbin.NewEnforcer(m)
+	if err != nil {
+		logz.Error("创建 Casbin 执行器失败", logz.Err(err))
+		return nil, fmt.Errorf("创建 Casbin 执行器失败")
+	}
+	return e, nil
+}

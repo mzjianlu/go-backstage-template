@@ -1,0 +1,60 @@
+# 接口与 Handler
+
+## Handler 做什么
+
+一个 Handler 文件对应一个路由处理函数。函数接收 `*svc.ServiceContext`，返回 `httpx.HandlerFunc`。
+
+顺序固定：
+
+1. `httpx.ParsePost` 或对应的解析方法绑定请求。
+2. 解析失败时 `httpx.Error`，HTTP 状态仍是 200。
+3. `NewXxxLogic(c, svctx)` 后调用业务方法。
+4. 业务错误同样 `httpx.Error(err.Error(), nil)`。
+5. 成功 `httpx.Success`，分页用 `httpx.SuccessPage`。
+
+Handler 不写查询、哈希、事务。
+
+## 路由
+
+路由只在 `internal/handler/routes.go` 注册，使用 tangyuan 的链式 `Group`。
+
+公开接口和只登录的接口各用一个空前缀分组。其余接口按模块前缀建组，并挂 JWT 和 Casbin。分组上的根路径写 `/`，不要写空字符串。同一分组内先按路径字符串排序，路径相同再按方法名排序：`DELETE`、`GET`、`POST`、`PUT`。
+
+| 分组 | 条件 |
+|------|------|
+| `public` | 不校验登录 |
+| `authed` | 只挂 JWT |
+| 模块前缀，如 `/role`、`/user` | JWT 之后再挂 Casbin |
+
+新增接口放进对应分组，并按上面的顺序插入。不要在 Handler 里再判断一次令牌。
+
+路径沿用现在的资源名：`/user`、`/role`、`/file`。动作区分用 HTTP 方法和已有的 `/switch`、`/page`、`/bulk`，不要另起一套动词风格。
+
+## 响应
+
+业务 JSON：
+
+| code | 含义 | 构造 |
+|------|------|------|
+| `0` | 成功 | `httpx.Success` / `SuccessPage` |
+| `-1` | 错误 | `httpx.Error` |
+| `1` | 警告 | `httpx.Warning` |
+
+框架和中间件返回的 401、403、404 是纯文本。业务 Handler 不要模仿成纯文本。
+
+读文件的 `GET /file/:mode/:name` 直接写文件内容，不套 JSON。
+
+## 校验
+
+请求类型放在 `internal/types/req/<领域>`，导出方法 `Validate() error`。规则用 `gokit/validate`。
+
+- 必填用 `rules.Required`。
+- 字符数用 `rules.RuneLength`，不用按字节计的 `rules.Length`，除非字段本来就是字节长度。
+- 手机号用 `rules.ChineseMobile`，雪花 ID 用 `rules.SnowflakeID`。
+- 空字符串在 `RuneLength` 里会通过，所以必填字段仍要先 `Required`。
+
+错误文案是中文，例如「昵称需要2到5个字符」。
+
+## 参考
+
+`internal/handler/user/createUserHandler.go`

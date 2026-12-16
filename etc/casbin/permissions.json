@@ -1,0 +1,106 @@
+[
+  {
+    "code": "role:create",
+    "name": "创建角色",
+    "resources": [
+      {
+        "resource": "/role",
+        "action": "POST"
+      }
+    ]
+  },
+  {
+    "code": "role:delete",
+    "name": "删除角色",
+    "resources": [
+      {
+        "resource": "/role",
+        "action": "DELETE"
+      },
+      {
+        "resource": "/role/bulk",
+        "action": "DELETE"
+      }
+    ]
+  },
+  {
+    "code": "role:update",
+    "name": "更新角色",
+    "resources": [
+      {
+        "resource": "/role",
+        "action": "PUT"
+      },
+      {
+        "resource": "/role/switch",
+        "action": "POST"
+      },
+      {
+        "resource": "/role/menu",
+        "action": "PUT"
+      }
+    ]
+  },
+  {
+    "code": "role:get",
+    "name": "获取角色",
+    "resources": [
+      {
+        "resource": "/role/page",
+        "action": "POST"
+      },
+      {
+        "resource": "/role/selector",
+        "action": "GET"
+      }
+    ]
+  },
+  {
+    "code": "user:create",
+    "name": "创建用户",
+    "resources": [
+      {
+        "resource": "/user",
+        "action": "POST"
+      }
+    ]
+  },
+  {
+    "code": "user:delete",
+    "name": "删除用户",
+    "resources": [
+      {
+        "resource": "/user",
+        "action": "DELETE"
+      },
+      {
+        "resource": "/user/bulk",
+        "action": "DELETE"
+      }
+    ]
+  },
+  {
+    "code": "user:update",
+    "name": "更新用户",
+    "resources": [
+      {
+        "resource": "/user",
+        "action": "PUT"
+      },
+      {
+        "resource": "/user/switch",
+        "action": "POST"
+      }
+    ]
+  },
+  {
+    "code": "user:get",
+    "name": "获取用户",
+    "resources": [
+      {
+        "resource": "/user/page",
+        "action": "POST"
+      }
+    ]
+  }
+]

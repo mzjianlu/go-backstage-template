@@ -1,0 +1,79 @@
+# 服务名。日志 Prefix 为空时用它做前缀。
+Name: go-backstage-template
+# 节点号。多服务时区分进程，范围 0–1023，同时作为雪花节点。
+Node: 1
+# 监听地址。
+Host: 0.0.0.0
+# 监听端口。
+Port: 8080
+# 环境：dev / test / pro。
+Mode: dev
+# 请求处理超时，毫秒。<=0 不限制。
+Timeout: 30000
+# 最大同时处理请求数。<=0 不限制。
+MaxConns: 1024
+# 请求体上限，字节。<=0 不限制。
+MaxBytes: 10485760
+# 额外允许的跨域请求头。
+Cors: []
+
+Log:
+  # 最低级别：-1 debug，0 info，1 warn，2 error，4 panic，5 fatal。
+  Level: -1
+  # 日志名称
+  Prefix: ""
+  # 保留天数。<=0 不删除。
+  KeepDays: 0
+
+Database:
+  # 主机，或 Unix 套接字目录的绝对路径。
+  Host: 127.0.0.1
+  # 端口。0 不写入连接串。
+  Port: 5432
+  User: postgres
+  Password: "postgres"
+  # 数据库名。
+  Database: go-backstage-template
+  # TLS 模式：disable、allow、prefer、require、verify-ca、verify-full。空值不写入连接串。
+  SSLMode: disable
+  # 最大打开连接数。<=0 不设置。
+  MaxOpenConns: 100
+  # 最大空闲连接数。<=0 不设置。
+  MaxIdleConns: 10
+  # 连接最大存活时间，秒。<=0 不设置。
+  ConnMaxLifetime: 3600
+  # 空闲连接最大闲置时间，秒。<=0 不设置。
+  ConnMaxIdleTime: 0
+
+Redis:
+  # 单机地址，形如 host:port。
+  Addr: 127.0.0.1:6379
+  # ACL 用户名，可空。
+  User: ""
+  Password: "123456"
+  # 库编号。
+  DB: 0
+  # 连接池大小。<=0 使用 go-redis 默认。
+  PoolSize: 10
+  # 最小空闲连接数。<=0 使用 go-redis 默认。
+  MinIdleConns: 2
+  # 最大空闲连接数。<=0 使用 go-redis 默认。
+  MaxIdleConns: 0
+  # 建连超时，秒。<=0 使用 go-redis 默认。
+  DialTimeout: 0
+  # 读超时，秒。<=0 使用 go-redis 默认。
+  ReadTimeout: 0
+  # 写超时，秒。<=0 使用 go-redis 默认。
+  WriteTimeout: 0
+  # 连接最大存活时间，秒。<=0 使用 go-redis 默认。
+  ConnMaxLifetime: 3600
+  # 空闲连接最大闲置时间，秒。<=0 使用 go-redis 默认。
+  ConnMaxIdleTime: 0
+
+Jwt:
+  # 签名密钥，长度至少 8。
+  Secret: "go-backstage-template-secret"
+  # 访问令牌有效期，小时，必须大于 0。
+  Expire: 24
+  # 刷新有效期，小时，必须大于 0。
+  RefreshExpire: 168

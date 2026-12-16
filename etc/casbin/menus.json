@@ -1,0 +1,88 @@
+[
+  {
+    "name": "系统管理",
+    "type": 1,
+    "path": "/system",
+    "sort": 1,
+    "children": [
+      {
+        "name": "用户管理",
+        "type": 2,
+        "path": "/system/users",
+        "sort": 1,
+        "children": [
+          {
+            "name": "创建用户",
+            "type": 3,
+            "path": "/system/users/create",
+            "permission": "user:create",
+            "sort": 1
+          },
+          {
+            "name": "删除用户",
+            "type": 3,
+            "path": "/system/users/delete",
+            "permission": "user:delete",
+            "sort": 2
+          },
+          {
+            "name": "更新用户",
+            "type": 3,
+            "path": "/system/users/update",
+            "permission": "user:update",
+            "sort": 3
+          },
+          {
+            "name": "查询用户",
+            "type": 3,
+            "path": "/system/users/get",
+            "permission": "user:get",
+            "sort": 4
+          }
+        ]
+      },
+      {
+        "name": "角色管理",
+        "type": 2,
+        "path": "/system/roles",
+        "sort": 2,
+        "children": [
+          {
+            "name": "创建角色",
+            "type": 3,
+            "path": "/system/roles/create",
+            "permission": "role:create",
+            "sort": 1
+          },
+          {
+            "name": "删除角色",
+            "type": 3,
+            "path": "/system/roles/delete",
+            "permission": "role:delete",
+            "sort": 2
+          },
+          {
+            "name": "更新角色",
+            "type": 3,
+            "path": "/system/roles/update",
+            "permission": "role:update",
+            "sort": 3
+          },
+          {
+            "name": "查询角色",
+            "type": 3,
+            "path": "/system/roles/get",
+            "permission": "role:get",
+            "sort": 4
+          }
+        ]
+      },
+      {
+        "name": "设置",
+        "type": 2,
+        "path": "/system/settings",
+        "sort": 3
+      }
+    ]
+  }
+]
