@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/mzjianlu/go-backstage-template/common/constant"
 	"github.com/mzjianlu/go-backstage-template/common/enum"
 	"github.com/mzjianlu/go-backstage-template/internal/dto"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
@@ -40,16 +41,16 @@ func (l *MergeChunkLogic) MergeChunk(r *reqfile.ChunkMergeRequest) (*dto.FileDto
 		return nil, fmt.Errorf("未登录")
 	}
 
-	uploaded, err := listUploaded(r.Hash)
+	uploaded, err := utils.ListUploaded(r.Hash)
 	if err != nil {
 		logz.Error("读取已上传分片失败", logz.Err(err))
 		return nil, fmt.Errorf("合并分片失败")
 	}
-	if err = missingChunks(r.Total, uploaded); err != nil {
+	if err = l.missingChunks(r.Total, uploaded); err != nil {
 		return nil, err
 	}
 
-	orig := truncateOrigName(r.OrigName)
+	orig := l.truncateOrigName(r.OrigName)
 	ext := file.Ext(orig)
 	name, err := uniqueFileName(orig)
 	if err != nil {
@@ -57,7 +58,7 @@ func (l *MergeChunkLogic) MergeChunk(r *reqfile.ChunkMergeRequest) (*dto.FileDto
 		return nil, fmt.Errorf("合并分片失败")
 	}
 
-	dir, err := fileStorageDir(r.Mode)
+	dir, err := l.fileStorageDir(r.Mode)
 	if err != nil {
 		logz.Error("创建文件目录失败", logz.Err(err))
 		return nil, fmt.Errorf("合并分片失败")
@@ -78,7 +79,7 @@ func (l *MergeChunkLogic) MergeChunk(r *reqfile.ChunkMergeRequest) (*dto.FileDto
 	mergeErr := func() error {
 		defer out.Close()
 		for i := 0; i < r.Total; i++ {
-			part, err := chunkPath(r.Hash, i)
+			part, err := utils.ChunkPath(r.Hash, i)
 			if err != nil {
 				return err
 			}
@@ -151,7 +152,7 @@ func (l *MergeChunkLogic) MergeChunk(r *reqfile.ChunkMergeRequest) (*dto.FileDto
 		}
 	}
 
-	removeChunkDir(r.Hash)
+	utils.RemoveChunkDir(r.Hash)
 	return &dto.FileDto{
 		ID:       typeconv.FormatInt64(fileID),
 		Name:     name,
@@ -161,6 +162,38 @@ func (l *MergeChunkLogic) MergeChunk(r *reqfile.ChunkMergeRequest) (*dto.FileDto
 		Size:     written,
 		Ext:      ext,
 	}, nil
+}
+
+func (l *MergeChunkLogic) fileStorageDir(mode enum.StorageMode) (string, error) {
+	dir, err := file.RunJoin(constant.ResourcesDir, mode.Dir())
+	if err != nil {
+		return "", err
+	}
+	if err := kitdir.Ensure(dir); err != nil {
+		return "", err
+	}
+	return dir, nil
+}
+
+func (l *MergeChunkLogic) truncateOrigName(name string) string {
+	name = filepath.Base(name)
+	if name == "" || name == "." || name == ".." {
+		return "file"
+	}
+	return name
+}
+
+func (l *MergeChunkLogic) missingChunks(total int, uploaded []int) error {
+	seen := make(map[int]struct{}, len(uploaded))
+	for _, idx := range uploaded {
+		seen[idx] = struct{}{}
+	}
+	for i := 0; i < total; i++ {
+		if _, ok := seen[i]; !ok {
+			return fmt.Errorf("分片不完整")
+		}
+	}
+	return nil
 }
 
 func uniqueFileName(orig string) (string, error) {

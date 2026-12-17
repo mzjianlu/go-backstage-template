@@ -3,11 +3,11 @@ package file
 import (
 	"fmt"
 
-	"github.com/mzjianlu/tangyuan/core/httpx"
-	"github.com/mzjianlu/tangyuan/core/logz"
 	"github.com/mzjianlu/go-backstage-template/internal/dto"
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
 	"github.com/mzjianlu/go-backstage-template/internal/utils"
+	"github.com/mzjianlu/tangyuan/core/httpx"
+	"github.com/mzjianlu/tangyuan/core/logz"
 )
 
 // GetChunkStatusLogic 查询切片上传进度。
@@ -26,7 +26,7 @@ func (l *GetChunkStatusLogic) GetChunkStatus(hash string) (*dto.ChunkStatusDto, 
 	if utils.UserIDInt64(l.c) == 0 {
 		return nil, fmt.Errorf("未登录")
 	}
-	uploaded, err := listUploaded(hash)
+	uploaded, err := utils.ListUploaded(hash)
 	if err != nil {
 		logz.Error("读取已上传分片失败", logz.Err(err))
 		return nil, fmt.Errorf("查询分片进度失败")

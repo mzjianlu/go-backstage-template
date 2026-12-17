@@ -46,7 +46,7 @@ func (l *UpdateUserLogic) UpdateUser(r *user.UserUpdateRequest) (*dto.UserDto, e
 		return nil, fmt.Errorf("手机号已存在")
 	}
 
-	roleIDs := uniqueRoleIDs(r.Roles)
+	roleIDs := l.uniqueRoleIDs(r.Roles)
 	if len(roleIDs) > 0 {
 		n, err := l.svctx.Dao.Role.CountByIDs(ctx, roleIDs)
 		if err != nil {
@@ -100,6 +100,20 @@ func (l *UpdateUserLogic) UpdateUser(r *user.UserUpdateRequest) (*dto.UserDto, e
 		return nil, fmt.Errorf("用户不存在")
 	}
 	return updated, nil
+}
+
+func (l *UpdateUserLogic) uniqueRoleIDs(ids []string) []int64 {
+	out := make([]int64, 0, len(ids))
+	seen := make(map[int64]struct{}, len(ids))
+	for _, s := range ids {
+		id := typeconv.ParseInt64(s)
+		if _, ok := seen[id]; ok {
+			continue
+		}
+		seen[id] = struct{}{}
+		out = append(out, id)
+	}
+	return out
 }
 
 func sameRoleIDs(current []string, next []int64) bool {

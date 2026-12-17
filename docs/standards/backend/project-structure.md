@@ -32,14 +32,14 @@ main 只负责加载配置和启动
 | `internal/types/resp` | 少数不进 dto 的响应 |
 | `internal/middleware` | JWT、Casbin |
 | `internal/svc` | 连接、雪花、权限、启动迁移 |
-| `internal/utils` | 全站通用、与具体业务无关的函数 |
+| `internal/utils` | 全站通用、与具体业务无关的函数。分片临时目录也放这里 |
 | `common` | 状态、菜单类型等枚举 |
 
 ## 文件
 
 - Handler：`createUserHandler.go` 这种「动作 + 资源 + Handler」。
 - Logic：同一动作的 `createUserLogic.go`，类型名 `CreateUserLogic`。
-- 只给本包用的校验、路径拼接放在同包另一个文件，例如 `chunkPath.go`。
+- Logic 和 Handler 的辅助逻辑写在当前文件里。不要抽成同包公共函数，也不要另放一个文件给多个接口共用。
 - 包注释一两句，说明这个包做什么。
 - 导出的类型、函数、方法要有中文注释，写功能和关键约束，不写调用故事。
 

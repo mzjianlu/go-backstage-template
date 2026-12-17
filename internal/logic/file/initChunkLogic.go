@@ -3,12 +3,12 @@ package file
 import (
 	"fmt"
 
-	"github.com/mzjianlu/tangyuan/core/httpx"
-	"github.com/mzjianlu/tangyuan/core/logz"
 	"github.com/mzjianlu/go-backstage-template/internal/dto"
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
 	reqfile "github.com/mzjianlu/go-backstage-template/internal/types/req/file"
 	"github.com/mzjianlu/go-backstage-template/internal/utils"
+	"github.com/mzjianlu/tangyuan/core/httpx"
+	"github.com/mzjianlu/tangyuan/core/logz"
 )
 
 // InitChunkLogic 初始化切片上传。
@@ -27,11 +27,11 @@ func (l *InitChunkLogic) InitChunk(r *reqfile.ChunkInitRequest) (*dto.ChunkInitD
 	if utils.UserIDInt64(l.c) == 0 {
 		return nil, fmt.Errorf("未登录")
 	}
-	if _, err := chunkDir(r.Hash); err != nil {
+	if _, err := utils.ChunkDir(r.Hash); err != nil {
 		logz.Error("创建切片目录失败", logz.Err(err))
 		return nil, fmt.Errorf("初始化切片上传失败")
 	}
-	uploaded, err := listUploaded(r.Hash)
+	uploaded, err := utils.ListUploaded(r.Hash)
 	if err != nil {
 		logz.Error("读取已上传分片失败", logz.Err(err))
 		return nil, fmt.Errorf("初始化切片上传失败")

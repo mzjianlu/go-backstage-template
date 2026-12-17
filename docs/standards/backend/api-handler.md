@@ -12,7 +12,7 @@
 4. 业务错误同样 `httpx.Error(err.Error(), nil)`。
 5. 成功 `httpx.Success`，分页用 `httpx.SuccessPage`。
 
-Handler 不写查询、哈希、事务。
+Handler 不写查询、哈希、事务。辅助逻辑写在当前文件里，不要抽成同包公共函数。
 
 ## 路由
 

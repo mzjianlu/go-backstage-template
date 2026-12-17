@@ -1,19 +1,17 @@
-package file
+package utils
 
 import (
-	"fmt"
 	"os"
-	"path/filepath"
 	"strings"
 
 	"github.com/mzjianlu/go-backstage-template/common/constant"
-	"github.com/mzjianlu/go-backstage-template/common/enum"
 	"github.com/mzjianlu/gokit/convert/typeconv"
 	kitdir "github.com/mzjianlu/gokit/path/dir"
 	kitfile "github.com/mzjianlu/gokit/path/file"
 )
 
-func chunkDir(hash string) (string, error) {
+// ChunkDir 返回分片临时目录，不存在时创建。路径是运行目录下的 resources/temp/chunk/<hash>。
+func ChunkDir(hash string) (string, error) {
 	dir, err := kitfile.RunJoin(constant.ResourcesDir, constant.ChunkTempDir, hash)
 	if err != nil {
 		return "", err
@@ -24,16 +22,18 @@ func chunkDir(hash string) (string, error) {
 	return dir, nil
 }
 
-func chunkPath(hash string, index int) (string, error) {
-	dir, err := chunkDir(hash)
+// ChunkPath 返回某个分片文件的路径，并确保临时目录存在。
+func ChunkPath(hash string, index int) (string, error) {
+	dir, err := ChunkDir(hash)
 	if err != nil {
 		return "", err
 	}
 	return kitdir.Join(dir, typeconv.FormatInt(index))
 }
 
-func listUploaded(hash string) ([]int, error) {
-	dir, err := chunkDir(hash)
+// ListUploaded 读取临时目录里已上传的分片序号。目录不存在时返回空切片。
+func ListUploaded(hash string) ([]int, error) {
+	dir, err := ChunkDir(hash)
 	if err != nil {
 		return nil, err
 	}
@@ -62,42 +62,11 @@ func listUploaded(hash string) ([]int, error) {
 	return out, nil
 }
 
-func removeChunkDir(hash string) {
+// RemoveChunkDir 删除一次分片上传的临时目录。路径无法定位时不返回错误。
+func RemoveChunkDir(hash string) {
 	dir, err := kitfile.RunJoin(constant.ResourcesDir, constant.ChunkTempDir, hash)
 	if err != nil {
 		return
 	}
 	_ = os.RemoveAll(dir)
-}
-
-func fileStorageDir(mode enum.StorageMode) (string, error) {
-	dir, err := kitfile.RunJoin(constant.ResourcesDir, mode.Dir())
-	if err != nil {
-		return "", err
-	}
-	if err := kitdir.Ensure(dir); err != nil {
-		return "", err
-	}
-	return dir, nil
-}
-
-func truncateOrigName(name string) string {
-	name = filepath.Base(name)
-	if name == "" || name == "." || name == ".." {
-		return "file"
-	}
-	return name
-}
-
-func missingChunks(total int, uploaded []int) error {
-	seen := make(map[int]struct{}, len(uploaded))
-	for _, idx := range uploaded {
-		seen[idx] = struct{}{}
-	}
-	for i := 0; i < total; i++ {
-		if _, ok := seen[i]; !ok {
-			return fmt.Errorf("分片不完整")
-		}
-	}
-	return nil
 }

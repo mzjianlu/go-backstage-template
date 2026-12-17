@@ -6,10 +6,10 @@ import (
 	"mime/multipart"
 	"os"
 
-	"github.com/mzjianlu/tangyuan/core/httpx"
-	"github.com/mzjianlu/tangyuan/core/logz"
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
 	"github.com/mzjianlu/go-backstage-template/internal/utils"
+	"github.com/mzjianlu/tangyuan/core/httpx"
+	"github.com/mzjianlu/tangyuan/core/logz"
 )
 
 // UploadChunkLogic 上传单个分片。
@@ -32,7 +32,7 @@ func (l *UploadChunkLogic) UploadChunk(hash string, index int, fh *multipart.Fil
 		return fmt.Errorf("分片内容为空")
 	}
 
-	dst, err := chunkPath(hash, index)
+	dst, err := utils.ChunkPath(hash, index)
 	if err != nil {
 		logz.Error("定位分片路径失败", logz.Err(err))
 		return fmt.Errorf("上传分片失败")
