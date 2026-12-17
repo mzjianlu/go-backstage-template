@@ -6,26 +6,22 @@ import (
 	"context"
 	"fmt"
 	"math"
-	"github.com/mzjianlu/go-backstage-template/internal/model/permission"
-	"github.com/mzjianlu/go-backstage-template/internal/model/predicate"
-	"github.com/mzjianlu/go-backstage-template/internal/model/role"
-	"github.com/mzjianlu/go-backstage-template/internal/model/rolepermission"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/mzjianlu/go-backstage-template/internal/model/predicate"
+	"github.com/mzjianlu/go-backstage-template/internal/model/rolepermission"
 )
 
 // RolePermissionQuery is the builder for querying RolePermission entities.
 type RolePermissionQuery struct {
 	config
-	ctx            *QueryContext
-	order          []rolepermission.OrderOption
-	inters         []Interceptor
-	predicates     []predicate.RolePermission
-	withRole       *RoleQuery
-	withPermission *PermissionQuery
+	ctx        *QueryContext
+	order      []rolepermission.OrderOption
+	inters     []Interceptor
+	predicates []predicate.RolePermission
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -60,50 +56,6 @@ func (_q *RolePermissionQuery) Unique(unique bool) *RolePermissionQuery {
 func (_q *RolePermissionQuery) Order(o ...rolepermission.OrderOption) *RolePermissionQuery {
 	_q.order = append(_q.order, o...)
 	return _q
-}
-
-// QueryRole chains the current query on the "role" edge.
-func (_q *RolePermissionQuery) QueryRole() *RoleQuery {
-	query := (&RoleClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(rolepermission.Table, rolepermission.FieldID, selector),
-			sqlgraph.To(role.Table, role.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, rolepermission.RoleTable, rolepermission.RoleColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
-// QueryPermission chains the current query on the "permission" edge.
-func (_q *RolePermissionQuery) QueryPermission() *PermissionQuery {
-	query := (&PermissionClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(rolepermission.Table, rolepermission.FieldID, selector),
-			sqlgraph.To(permission.Table, permission.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, rolepermission.PermissionTable, rolepermission.PermissionColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
 }
 
 // First returns the first RolePermission entity from the query.
@@ -293,39 +245,15 @@ func (_q *RolePermissionQuery) Clone() *RolePermissionQuery {
 		return nil
 	}
 	return &RolePermissionQuery{
-		config:         _q.config,
-		ctx:            _q.ctx.Clone(),
-		order:          append([]rolepermission.OrderOption{}, _q.order...),
-		inters:         append([]Interceptor{}, _q.inters...),
-		predicates:     append([]predicate.RolePermission{}, _q.predicates...),
-		withRole:       _q.withRole.Clone(),
-		withPermission: _q.withPermission.Clone(),
+		config:     _q.config,
+		ctx:        _q.ctx.Clone(),
+		order:      append([]rolepermission.OrderOption{}, _q.order...),
+		inters:     append([]Interceptor{}, _q.inters...),
+		predicates: append([]predicate.RolePermission{}, _q.predicates...),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
 		path: _q.path,
 	}
-}
-
-// WithRole tells the query-builder to eager-load the nodes that are connected to
-// the "role" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *RolePermissionQuery) WithRole(opts ...func(*RoleQuery)) *RolePermissionQuery {
-	query := (&RoleClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withRole = query
-	return _q
-}
-
-// WithPermission tells the query-builder to eager-load the nodes that are connected to
-// the "permission" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *RolePermissionQuery) WithPermission(opts ...func(*PermissionQuery)) *RolePermissionQuery {
-	query := (&PermissionClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withPermission = query
-	return _q
 }
 
 // GroupBy is used to group vertices by one or more fields/columns.
@@ -404,12 +332,8 @@ func (_q *RolePermissionQuery) prepareQuery(ctx context.Context) error {
 
 func (_q *RolePermissionQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*RolePermission, error) {
 	var (
-		nodes       = []*RolePermission{}
-		_spec       = _q.querySpec()
-		loadedTypes = [2]bool{
-			_q.withRole != nil,
-			_q.withPermission != nil,
-		}
+		nodes = []*RolePermission{}
+		_spec = _q.querySpec()
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
 		return (*RolePermission).scanValues(nil, columns)
@@ -417,7 +341,6 @@ func (_q *RolePermissionQuery) sqlAll(ctx context.Context, hooks ...queryHook) (
 	_spec.Assign = func(columns []string, values []any) error {
 		node := &RolePermission{config: _q.config}
 		nodes = append(nodes, node)
-		node.Edges.loadedTypes = loadedTypes
 		return node.assignValues(columns, values)
 	}
 	for i := range hooks {
@@ -429,78 +352,7 @@ func (_q *RolePermissionQuery) sqlAll(ctx context.Context, hooks ...queryHook) (
 	if len(nodes) == 0 {
 		return nodes, nil
 	}
-	if query := _q.withRole; query != nil {
-		if err := _q.loadRole(ctx, query, nodes, nil,
-			func(n *RolePermission, e *Role) { n.Edges.Role = e }); err != nil {
-			return nil, err
-		}
-	}
-	if query := _q.withPermission; query != nil {
-		if err := _q.loadPermission(ctx, query, nodes, nil,
-			func(n *RolePermission, e *Permission) { n.Edges.Permission = e }); err != nil {
-			return nil, err
-		}
-	}
 	return nodes, nil
-}
-
-func (_q *RolePermissionQuery) loadRole(ctx context.Context, query *RoleQuery, nodes []*RolePermission, init func(*RolePermission), assign func(*RolePermission, *Role)) error {
-	ids := make([]int64, 0, len(nodes))
-	nodeids := make(map[int64][]*RolePermission)
-	for i := range nodes {
-		fk := nodes[i].RoleID
-		if _, ok := nodeids[fk]; !ok {
-			ids = append(ids, fk)
-		}
-		nodeids[fk] = append(nodeids[fk], nodes[i])
-	}
-	if len(ids) == 0 {
-		return nil
-	}
-	query.Where(role.IDIn(ids...))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		nodes, ok := nodeids[n.ID]
-		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "role_id" returned %v`, n.ID)
-		}
-		for i := range nodes {
-			assign(nodes[i], n)
-		}
-	}
-	return nil
-}
-func (_q *RolePermissionQuery) loadPermission(ctx context.Context, query *PermissionQuery, nodes []*RolePermission, init func(*RolePermission), assign func(*RolePermission, *Permission)) error {
-	ids := make([]int64, 0, len(nodes))
-	nodeids := make(map[int64][]*RolePermission)
-	for i := range nodes {
-		fk := nodes[i].PermissionID
-		if _, ok := nodeids[fk]; !ok {
-			ids = append(ids, fk)
-		}
-		nodeids[fk] = append(nodeids[fk], nodes[i])
-	}
-	if len(ids) == 0 {
-		return nil
-	}
-	query.Where(permission.IDIn(ids...))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		nodes, ok := nodeids[n.ID]
-		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "permission_id" returned %v`, n.ID)
-		}
-		for i := range nodes {
-			assign(nodes[i], n)
-		}
-	}
-	return nil
 }
 
 func (_q *RolePermissionQuery) sqlCount(ctx context.Context) (int, error) {
@@ -527,12 +379,6 @@ func (_q *RolePermissionQuery) querySpec() *sqlgraph.QuerySpec {
 			if fields[i] != rolepermission.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
-		}
-		if _q.withRole != nil {
-			_spec.Node.AddColumnOnce(rolepermission.FieldRoleID)
-		}
-		if _q.withPermission != nil {
-			_spec.Node.AddColumnOnce(rolepermission.FieldPermissionID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

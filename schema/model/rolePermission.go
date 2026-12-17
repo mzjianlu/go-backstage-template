@@ -2,7 +2,6 @@ package model
 
 import (
 	"entgo.io/ent"
-	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/index"
 	"github.com/mzjianlu/go-databasts/ent_database/fields"
 )
@@ -19,22 +18,6 @@ func (RolePermission) Fields() []ent.Field {
 		fields.Snowflake("role_id", false, "角色"),
 		fields.Snowflake("permission_id", false, "权限"),
 		fields.CreatedAt(),
-	}
-}
-
-// Edges 角色权限关联。
-func (RolePermission) Edges() []ent.Edge {
-	return []ent.Edge{
-		edge.To("role", Role.Type).
-			Unique().
-			Required().
-			Immutable().
-			Field("role_id"),
-		edge.To("permission", Permission.Type).
-			Unique().
-			Required().
-			Immutable().
-			Field("permission_id"),
 	}
 }
 

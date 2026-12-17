@@ -6,14 +6,14 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/mzjianlu/go-backstage-template/common/enum"
-	"github.com/mzjianlu/go-backstage-template/internal/model/menu"
-	"github.com/mzjianlu/go-backstage-template/internal/model/predicate"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/mzjianlu/go-backstage-template/common/enum"
+	"github.com/mzjianlu/go-backstage-template/internal/model/menu"
+	"github.com/mzjianlu/go-backstage-template/internal/model/predicate"
 )
 
 // MenuUpdate is the builder for updating Menu entities.

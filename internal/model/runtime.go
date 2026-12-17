@@ -2,4 +2,4 @@
 
 package model
 
-// The schema-stitching logic is generated in server/internal/model/runtime/runtime.go
+// The schema-stitching logic is generated in github.com/mzjianlu/go-backstage-template/internal/model/runtime/runtime.go

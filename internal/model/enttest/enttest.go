@@ -9,9 +9,8 @@ import (
 	// required by schema hooks.
 	_ "github.com/mzjianlu/go-backstage-template/internal/model/runtime"
 
-	"github.com/mzjianlu/go-backstage-template/internal/model/migrate"
-
 	"entgo.io/ent/dialect/sql/schema"
+	"github.com/mzjianlu/go-backstage-template/internal/model/migrate"
 )
 
 type (

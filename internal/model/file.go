@@ -4,13 +4,13 @@ package model
 
 import (
 	"fmt"
-	"github.com/mzjianlu/go-backstage-template/common/enum"
-	"github.com/mzjianlu/go-backstage-template/internal/model/file"
 	"strings"
 	"time"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/mzjianlu/go-backstage-template/common/enum"
+	"github.com/mzjianlu/go-backstage-template/internal/model/file"
 )
 
 // File is the model entity for the File schema.

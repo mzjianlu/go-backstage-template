@@ -6,12 +6,12 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/mzjianlu/go-backstage-template/internal/model/predicate"
-	"github.com/mzjianlu/go-backstage-template/internal/model/rolemenu"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/mzjianlu/go-backstage-template/internal/model/predicate"
+	"github.com/mzjianlu/go-backstage-template/internal/model/rolemenu"
 )
 
 // RoleMenuUpdate is the builder for updating RoleMenu entities.
@@ -59,21 +59,7 @@ func (_u *RoleMenuUpdate) ExecX(ctx context.Context) {
 	}
 }
 
-// check runs all checks and user-defined validators on the builder.
-func (_u *RoleMenuUpdate) check() error {
-	if _u.mutation.RoleCleared() && len(_u.mutation.RoleIDs()) > 0 {
-		return errors.New(`model: clearing a required unique edge "RoleMenu.role"`)
-	}
-	if _u.mutation.MenuCleared() && len(_u.mutation.MenuIDs()) > 0 {
-		return errors.New(`model: clearing a required unique edge "RoleMenu.menu"`)
-	}
-	return nil
-}
-
 func (_u *RoleMenuUpdate) sqlSave(ctx context.Context) (_node int, err error) {
-	if err := _u.check(); err != nil {
-		return _node, err
-	}
 	_spec := sqlgraph.NewUpdateSpec(rolemenu.Table, rolemenu.Columns, sqlgraph.NewFieldSpec(rolemenu.FieldID, field.TypeInt64))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
@@ -147,21 +133,7 @@ func (_u *RoleMenuUpdateOne) ExecX(ctx context.Context) {
 	}
 }
 
-// check runs all checks and user-defined validators on the builder.
-func (_u *RoleMenuUpdateOne) check() error {
-	if _u.mutation.RoleCleared() && len(_u.mutation.RoleIDs()) > 0 {
-		return errors.New(`model: clearing a required unique edge "RoleMenu.role"`)
-	}
-	if _u.mutation.MenuCleared() && len(_u.mutation.MenuIDs()) > 0 {
-		return errors.New(`model: clearing a required unique edge "RoleMenu.menu"`)
-	}
-	return nil
-}
-
 func (_u *RoleMenuUpdateOne) sqlSave(ctx context.Context) (_node *RoleMenu, err error) {
-	if err := _u.check(); err != nil {
-		return _node, err
-	}
 	_spec := sqlgraph.NewUpdateSpec(rolemenu.Table, rolemenu.Columns, sqlgraph.NewFieldSpec(rolemenu.FieldID, field.TypeInt64))
 	id, ok := _u.mutation.ID()
 	if !ok {

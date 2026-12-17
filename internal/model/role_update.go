@@ -6,14 +6,14 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/mzjianlu/go-backstage-template/common/enum"
-	"github.com/mzjianlu/go-backstage-template/internal/model/predicate"
-	"github.com/mzjianlu/go-backstage-template/internal/model/role"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/mzjianlu/go-backstage-template/common/enum"
+	"github.com/mzjianlu/go-backstage-template/internal/model/predicate"
+	"github.com/mzjianlu/go-backstage-template/internal/model/role"
 )
 
 // RoleUpdate is the builder for updating Role entities.

@@ -5,14 +5,14 @@ import (
 	"errors"
 	"time"
 
-	"github.com/mzjianlu/go-redis/client"
-	"github.com/mzjianlu/gokit/system"
 	"github.com/mzjianlu/go-backstage-template/common/enum"
 	"github.com/mzjianlu/go-backstage-template/internal/dto"
 	menuMapper "github.com/mzjianlu/go-backstage-template/internal/mapper/menu"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
 	menuModel "github.com/mzjianlu/go-backstage-template/internal/model/menu"
 	roleMenuModel "github.com/mzjianlu/go-backstage-template/internal/model/rolemenu"
+	"github.com/mzjianlu/go-redis/client"
+	"github.com/mzjianlu/gokit/system"
 )
 
 // Dao 菜单表数据访问。
@@ -51,9 +51,24 @@ func (d *Dao) FindByIDs(ctx context.Context, ids []int64) ([]*model.Menu, error)
 
 // FindByRoleID 按角色 ID 查询关联菜单，按 sort 升序。
 func (d *Dao) FindByRoleID(ctx context.Context, roleID int64) ([]*model.Menu, error) {
-	return d.client.RoleMenu.Query().
-		Where(roleMenuModel.RoleIDEQ(roleID)).
-		QueryMenu().
+	links, err := d.client.RoleMenu.Query().Where(roleMenuModel.RoleIDEQ(roleID)).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if len(links) == 0 {
+		return []*model.Menu{}, nil
+	}
+	menuIDs := make([]int64, 0, len(links))
+	seen := make(map[int64]struct{}, len(links))
+	for _, link := range links {
+		if _, ok := seen[link.MenuID]; ok {
+			continue
+		}
+		seen[link.MenuID] = struct{}{}
+		menuIDs = append(menuIDs, link.MenuID)
+	}
+	return d.client.Menu.Query().
+		Where(menuModel.IDIn(menuIDs...)).
 		Order(menuModel.BySort()).
 		All(ctx)
 }

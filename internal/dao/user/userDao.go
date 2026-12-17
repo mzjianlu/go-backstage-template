@@ -3,15 +3,16 @@ package user
 import (
 	"context"
 	"errors"
+	"sort"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/mzjianlu/go-backstage-template/common/enum"
-	"github.com/mzjianlu/go-backstage-template/internal/dao/operate"
 	"github.com/mzjianlu/go-backstage-template/internal/dto"
 	userMapper "github.com/mzjianlu/go-backstage-template/internal/mapper/user"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
 	menuModel "github.com/mzjianlu/go-backstage-template/internal/model/menu"
+	permissionModel "github.com/mzjianlu/go-backstage-template/internal/model/permission"
 	roleModel "github.com/mzjianlu/go-backstage-template/internal/model/role"
 	roleMenuModel "github.com/mzjianlu/go-backstage-template/internal/model/rolemenu"
 	rolePermissionModel "github.com/mzjianlu/go-backstage-template/internal/model/rolepermission"
@@ -181,10 +182,13 @@ func (d *Dao) FindByID(ctx context.Context, id int64) (*dto.UserDto, error) {
 			return nil, err
 		}
 
-		roles, err := d.client.UserRole.Query().
+		links, err := d.client.UserRole.Query().
 			Where(userRoleModel.UserIDEQ(id)).
-			QueryRole().
 			All(ctx)
+		if err != nil {
+			return nil, err
+		}
+		roles, err := d.rolesByIDs(ctx, roleIDsOf(links))
 		if err != nil {
 			return nil, err
 		}
@@ -234,156 +238,143 @@ func (d *Dao) FindByPhone(ctx context.Context, phone string) (*model.User, error
 	return u, nil
 }
 
-// Page 子查询按用户分页，再 left join 角色。LIMIT 作用在用户上，一个用户的多个角色不会把页拆散。
+// Page 先按用户分页，再按用户 ID 查角色关联，最后按角色 ID 查角色。
 func (d *Dao) Page(ctx context.Context, pageReq *user.UserPageRequest) ([]dto.UserDto, int, error) {
-	total, err := d.countUsers(ctx, pageReq.Input)
+	q, empty, err := d.applyUserPageFilter(ctx, d.client.User.Query(), pageReq.Input)
+	if err != nil {
+		return nil, 0, err
+	}
+	if empty {
+		return []dto.UserDto{}, 0, nil
+	}
+	total, err := q.Count(ctx)
 	if err != nil {
 		return nil, 0, err
 	}
 	if total == 0 {
 		return []dto.UserDto{}, 0, nil
 	}
-
-	rows, err := d.queryUserPage(ctx, pageReq)
+	users, err := q.
+		Order(userModel.ByCreatedAt(sql.OrderDesc()), userModel.ByID(sql.OrderDesc())).
+		Limit(pageReq.Size).
+		Offset(pageReq.Offset()).
+		All(ctx)
 	if err != nil {
 		return nil, 0, err
 	}
-
-	items := make([]dto.UserDto, 0, len(rows))
-	var current *model.User
-	var codes, roleIDs []string
-	flush := func() {
-		if current == nil {
-			return
-		}
-		items = append(items, userMapper.UserConverDto(current, codes, roleIDs, nil, nil))
+	if len(users) == 0 {
+		return []dto.UserDto{}, total, nil
 	}
-	for _, row := range rows {
-		if current == nil || current.ID != row.ID {
-			flush()
-			current = &model.User{
-				ID:        row.ID,
-				Nickname:  row.Nickname,
-				Extra:     row.Extra,
-				Phone:     row.Phone,
-				Status:    enum.Status(row.Status),
-				Founder:   enum.Founder(row.Founder),
-				CreatedAt: row.CreatedAt,
-			}
-			codes, roleIDs = nil, nil
-		}
-		if row.RoleID == 0 {
+
+	userIDs := make([]int64, len(users))
+	for i, u := range users {
+		userIDs[i] = u.ID
+	}
+	links, err := d.client.UserRole.Query().Where(userRoleModel.UserIDIn(userIDs...)).All(ctx)
+	if err != nil {
+		return nil, 0, err
+	}
+	byUser := make(map[int64][]int64, len(users))
+	roleIDs := make([]int64, 0, len(links))
+	seenRole := make(map[int64]struct{}, len(links))
+	for _, link := range links {
+		byUser[link.UserID] = append(byUser[link.UserID], link.RoleID)
+		if _, ok := seenRole[link.RoleID]; ok {
 			continue
 		}
-		codes = append(codes, row.RoleCode)
-		roleIDs = append(roleIDs, typeconv.FormatInt64(row.RoleID))
+		seenRole[link.RoleID] = struct{}{}
+		roleIDs = append(roleIDs, link.RoleID)
 	}
-	flush()
+	roles, err := d.rolesByIDs(ctx, roleIDs)
+	if err != nil {
+		return nil, 0, err
+	}
+	roleByID := make(map[int64]*model.Role, len(roles))
+	for _, role := range roles {
+		roleByID[role.ID] = role
+	}
+
+	items := make([]dto.UserDto, 0, len(users))
+	for _, u := range users {
+		relIDs := append([]int64(nil), byUser[u.ID]...)
+		sort.Slice(relIDs, func(i, j int) bool { return relIDs[i] < relIDs[j] })
+		codes := make([]string, 0, len(relIDs))
+		roleIDStrs := make([]string, 0, len(relIDs))
+		for _, roleID := range relIDs {
+			role := roleByID[roleID]
+			if role == nil {
+				continue
+			}
+			codes = append(codes, role.Code)
+			roleIDStrs = append(roleIDStrs, typeconv.FormatInt64(role.ID))
+		}
+		items = append(items, userMapper.UserConverDto(u, codes, roleIDStrs, nil, nil))
+	}
 	return items, total, nil
 }
 
-func (d *Dao) countUsers(ctx context.Context, input *user.UserPageQuery) (int, error) {
-	u, pred := d.userPageFilter(input)
-	selector := sql.Dialect(d.client.Dialect()).
-		Select(sql.As(sql.Count("*"), "n")).
-		From(u)
-	if pred != nil {
-		selector.Where(pred)
-	}
-	rows, err := operate.SQL[struct {
-		N int `sql:"n"`
-	}](ctx, d.client, selector)
-	if err != nil {
-		return 0, err
-	}
-	if len(rows) == 0 {
-		return 0, nil
-	}
-	return rows[0].N, nil
-}
-
-func (d *Dao) queryUserPage(ctx context.Context, pageReq *user.UserPageRequest) ([]userPageRow, error) {
-	u, pred := d.userPageFilter(pageReq.Input)
-	page := sql.Dialect(d.client.Dialect()).
-		Select(
-			u.C(userModel.FieldID),
-			u.C(userModel.FieldNickname),
-			u.C(userModel.FieldExtra),
-			u.C(userModel.FieldPhone),
-			u.C(userModel.FieldStatus),
-			u.C(userModel.FieldFounder),
-			u.C(userModel.FieldCreatedAt),
-		).
-		From(u)
-	if pred != nil {
-		page.Where(pred)
-	}
-	page.OrderBy(sql.Desc(u.C(userModel.FieldCreatedAt)), sql.Desc(u.C(userModel.FieldID))).
-		Limit(pageReq.Size).
-		Offset(pageReq.Offset()).
-		As("page")
-
-	// 先取别名。LeftJoin 会给未命名的表自动编号，SELECT 若仍写原表名，PostgreSQL 会拒绝引用。
-	ur := sql.Table(userRoleModel.Table).As("ur")
-	ur.SetDialect(d.client.Dialect())
-	role := sql.Table(roleModel.Table).As("role")
-	role.SetDialect(d.client.Dialect())
-	selector := sql.Dialect(d.client.Dialect()).
-		Select(
-			page.C(userModel.FieldID),
-			page.C(userModel.FieldNickname),
-			page.C(userModel.FieldExtra),
-			page.C(userModel.FieldPhone),
-			page.C(userModel.FieldStatus),
-			page.C(userModel.FieldFounder),
-			page.C(userModel.FieldCreatedAt),
-			sql.As(role.C(roleModel.FieldID), "role_id"),
-			sql.As(role.C(roleModel.FieldCode), "role_code"),
-		).
-		From(page).
-		LeftJoin(ur).On(page.C(userModel.FieldID), ur.C(userRoleModel.FieldUserID)).
-		LeftJoin(role).On(ur.C(userRoleModel.FieldRoleID), role.C(roleModel.FieldID)).
-		OrderBy(sql.Desc(page.C(userModel.FieldCreatedAt)), sql.Desc(page.C(userModel.FieldID)), role.C(roleModel.FieldID))
-	return operate.SQL[userPageRow](ctx, d.client, selector)
-}
-
-func (d *Dao) userPageFilter(input *user.UserPageQuery) (*sql.SelectTable, *sql.Predicate) {
-	u := sql.Table(userModel.Table)
-	u.SetDialect(d.client.Dialect())
+func (d *Dao) applyUserPageFilter(ctx context.Context, q *model.UserQuery, input *user.UserPageQuery) (*model.UserQuery, bool, error) {
 	if input == nil {
-		return u, nil
+		return q, false, nil
 	}
-	var preds []*sql.Predicate
 	if input.Nickname != "" {
-		preds = append(preds, sql.Contains(u.C(userModel.FieldNickname), input.Nickname))
+		q = q.Where(userModel.NicknameContains(input.Nickname))
 	}
 	if input.Phone != "" {
-		preds = append(preds, sql.Contains(u.C(userModel.FieldPhone), input.Phone))
-	}
-	if len(input.Roles) > 0 {
-		args := make([]any, len(input.Roles))
-		for i, s := range input.Roles {
-			args[i] = typeconv.ParseInt64(s)
-		}
-		ur := sql.Table(userRoleModel.Table)
-		ur.SetDialect(d.client.Dialect())
-		matched := sql.Dialect(d.client.Dialect()).
-			Select(ur.C(userRoleModel.FieldUserID)).
-			From(ur).
-			Where(sql.In(ur.C(userRoleModel.FieldRoleID), args...))
-		preds = append(preds, sql.In(u.C(userModel.FieldID), matched))
+		q = q.Where(userModel.PhoneContains(input.Phone))
 	}
 	if input.Status != nil {
-		preds = append(preds, sql.EQ(u.C(userModel.FieldStatus), *input.Status))
+		q = q.Where(userModel.StatusEQ(*input.Status))
 	}
-	switch len(preds) {
-	case 0:
-		return u, nil
-	case 1:
-		return u, preds[0]
-	default:
-		return u, sql.And(preds...)
+	if len(input.Roles) == 0 {
+		return q, false, nil
 	}
+	roleIDs := make([]int64, len(input.Roles))
+	for i, s := range input.Roles {
+		roleIDs[i] = typeconv.ParseInt64(s)
+	}
+	links, err := d.client.UserRole.Query().Where(userRoleModel.RoleIDIn(roleIDs...)).All(ctx)
+	if err != nil {
+		return nil, false, err
+	}
+	userIDs := userIDsOf(links)
+	if len(userIDs) == 0 {
+		return q, true, nil
+	}
+	return q.Where(userModel.IDIn(userIDs...)), false, nil
+}
+
+func (d *Dao) rolesByIDs(ctx context.Context, ids []int64) ([]*model.Role, error) {
+	if len(ids) == 0 {
+		return []*model.Role{}, nil
+	}
+	return d.client.Role.Query().Where(roleModel.IDIn(ids...)).All(ctx)
+}
+
+func roleIDsOf(links []*model.UserRole) []int64 {
+	ids := make([]int64, 0, len(links))
+	seen := make(map[int64]struct{}, len(links))
+	for _, link := range links {
+		if _, ok := seen[link.RoleID]; ok {
+			continue
+		}
+		seen[link.RoleID] = struct{}{}
+		ids = append(ids, link.RoleID)
+	}
+	return ids
+}
+
+func userIDsOf(links []*model.UserRole) []int64 {
+	ids := make([]int64, 0, len(links))
+	seen := make(map[int64]struct{}, len(links))
+	for _, link := range links {
+		if _, ok := seen[link.UserID]; ok {
+			continue
+		}
+		seen[link.UserID] = struct{}{}
+		ids = append(ids, link.UserID)
+	}
+	return ids
 }
 
 // userMenus 汇总用户全部角色的菜单，按 ID 去重后返回扁平列表。
@@ -391,30 +382,35 @@ func (d *Dao) userMenus(ctx context.Context, roleIDs []int64) ([]dto.UserMenuDto
 	if len(roleIDs) == 0 {
 		return []dto.UserMenuDto{}, nil
 	}
-
-	menus, err := d.client.RoleMenu.Query().
-		Where(roleMenuModel.RoleIDIn(roleIDs...)).
-		QueryMenu().
-		Where(menuModel.StatusEQ(enum.StatusEnabled)).
+	links, err := d.client.RoleMenu.Query().Where(roleMenuModel.RoleIDIn(roleIDs...)).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	menuIDs := menuIDsOf(links)
+	if len(menuIDs) == 0 {
+		return []dto.UserMenuDto{}, nil
+	}
+	menus, err := d.client.Menu.Query().
+		Where(menuModel.IDIn(menuIDs...), menuModel.StatusEQ(enum.StatusEnabled)).
 		Order(menuModel.BySort()).
 		All(ctx)
 	if err != nil {
 		return nil, err
 	}
+	return userMapper.UserMenusFromModels(menus), nil
+}
 
-	seen := make(map[int64]struct{}, len(menus))
-	uniq := make([]*model.Menu, 0, len(menus))
-	for _, m := range menus {
-		if m == nil {
+func menuIDsOf(links []*model.RoleMenu) []int64 {
+	ids := make([]int64, 0, len(links))
+	seen := make(map[int64]struct{}, len(links))
+	for _, link := range links {
+		if _, ok := seen[link.MenuID]; ok {
 			continue
 		}
-		if _, ok := seen[m.ID]; ok {
-			continue
-		}
-		seen[m.ID] = struct{}{}
-		uniq = append(uniq, m)
+		seen[link.MenuID] = struct{}{}
+		ids = append(ids, link.MenuID)
 	}
-	return userMapper.UserMenusFromModels(uniq), nil
+	return ids
 }
 
 // userPermissionCodes 汇总用户全部角色的启用权限编码，去重后返回。
@@ -422,21 +418,49 @@ func (d *Dao) userPermissionCodes(ctx context.Context, roleIDs []int64) ([]strin
 	if len(roleIDs) == 0 {
 		return []string{}, nil
 	}
-
-	rps, err := d.client.RolePermission.Query().
-		Where(rolePermissionModel.RoleIDIn(roleIDs...)).
-		WithRole().
-		WithPermission().
-		All(ctx)
+	links, err := d.client.RolePermission.Query().Where(rolePermissionModel.RoleIDIn(roleIDs...)).All(ctx)
 	if err != nil {
 		return nil, err
+	}
+	if len(links) == 0 {
+		return []string{}, nil
+	}
+	linkedRoleIDs := make([]int64, 0, len(links))
+	permIDs := make([]int64, 0, len(links))
+	seenRole := make(map[int64]struct{}, len(links))
+	seenPerm := make(map[int64]struct{}, len(links))
+	for _, link := range links {
+		if _, ok := seenRole[link.RoleID]; !ok {
+			seenRole[link.RoleID] = struct{}{}
+			linkedRoleIDs = append(linkedRoleIDs, link.RoleID)
+		}
+		if _, ok := seenPerm[link.PermissionID]; !ok {
+			seenPerm[link.PermissionID] = struct{}{}
+			permIDs = append(permIDs, link.PermissionID)
+		}
+	}
+	roles, err := d.rolesByIDs(ctx, linkedRoleIDs)
+	if err != nil {
+		return nil, err
+	}
+	perms, err := d.client.Permission.Query().Where(permissionModel.IDIn(permIDs...)).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	roleByID := make(map[int64]*model.Role, len(roles))
+	for _, role := range roles {
+		roleByID[role.ID] = role
+	}
+	permByID := make(map[int64]*model.Permission, len(perms))
+	for _, perm := range perms {
+		permByID[perm.ID] = perm
 	}
 
 	out := make([]string, 0)
 	seen := make(map[string]struct{})
-	for _, rp := range rps {
-		role := rp.Edges.Role
-		perm := rp.Edges.Permission
+	for _, link := range links {
+		role := roleByID[link.RoleID]
+		perm := permByID[link.PermissionID]
 		if role == nil || perm == nil {
 			continue
 		}

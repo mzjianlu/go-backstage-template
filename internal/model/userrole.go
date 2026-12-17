@@ -4,14 +4,12 @@ package model
 
 import (
 	"fmt"
-	"github.com/mzjianlu/go-backstage-template/internal/model/role"
-	"github.com/mzjianlu/go-backstage-template/internal/model/user"
-	"github.com/mzjianlu/go-backstage-template/internal/model/userrole"
 	"strings"
 	"time"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/mzjianlu/go-backstage-template/internal/model/userrole"
 )
 
 // UserRole is the model entity for the UserRole schema.
@@ -25,44 +23,8 @@ type UserRole struct {
 	// 角色
 	RoleID int64 `json:"role_id,omitempty"`
 	// 创建时间
-	CreatedAt time.Time `json:"created_at,omitempty"`
-	// Edges holds the relations/edges for other nodes in the graph.
-	// The values are being populated by the UserRoleQuery when eager-loading is set.
-	Edges        UserRoleEdges `json:"edges"`
+	CreatedAt    time.Time `json:"created_at,omitempty"`
 	selectValues sql.SelectValues
-}
-
-// UserRoleEdges holds the relations/edges for other nodes in the graph.
-type UserRoleEdges struct {
-	// User holds the value of the user edge.
-	User *User `json:"user,omitempty"`
-	// Role holds the value of the role edge.
-	Role *Role `json:"role,omitempty"`
-	// loadedTypes holds the information for reporting if a
-	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [2]bool
-}
-
-// UserOrErr returns the User value or an error if the edge
-// was not loaded in eager-loading, or loaded but was not found.
-func (e UserRoleEdges) UserOrErr() (*User, error) {
-	if e.User != nil {
-		return e.User, nil
-	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: user.Label}
-	}
-	return nil, &NotLoadedError{edge: "user"}
-}
-
-// RoleOrErr returns the Role value or an error if the edge
-// was not loaded in eager-loading, or loaded but was not found.
-func (e UserRoleEdges) RoleOrErr() (*Role, error) {
-	if e.Role != nil {
-		return e.Role, nil
-	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: role.Label}
-	}
-	return nil, &NotLoadedError{edge: "role"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -124,16 +86,6 @@ func (_m *UserRole) assignValues(columns []string, values []any) error {
 // This includes values selected through modifiers, order, etc.
 func (_m *UserRole) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
-}
-
-// QueryUser queries the "user" edge of the UserRole entity.
-func (_m *UserRole) QueryUser() *UserQuery {
-	return NewUserRoleClient(_m.config).QueryUser(_m)
-}
-
-// QueryRole queries the "role" edge of the UserRole entity.
-func (_m *UserRole) QueryRole() *RoleQuery {
-	return NewUserRoleClient(_m.config).QueryRole(_m)
 }
 
 // Update returns a builder for updating this UserRole.

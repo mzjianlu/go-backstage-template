@@ -3,10 +3,10 @@
 package file
 
 import (
-	"github.com/mzjianlu/go-backstage-template/common/enum"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
+	"github.com/mzjianlu/go-backstage-template/common/enum"
 )
 
 const (

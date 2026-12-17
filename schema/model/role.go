@@ -4,8 +4,8 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
-	"github.com/mzjianlu/go-databasts/ent_database/fields"
 	"github.com/mzjianlu/go-backstage-template/common/enum"
+	"github.com/mzjianlu/go-databasts/ent_database/fields"
 )
 
 // Role 角色实体。
@@ -43,11 +43,6 @@ func (Role) Fields() []ent.Field {
 // Hooks 角色更新时校验乐观锁。
 func (Role) Hooks() []ent.Hook {
 	return []ent.Hook{fields.VersionHook()}
-}
-
-// Edges 角色关联。
-func (Role) Edges() []ent.Edge {
-	return nil
 }
 
 // Indexes 角色索引。

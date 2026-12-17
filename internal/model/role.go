@@ -4,13 +4,13 @@ package model
 
 import (
 	"fmt"
-	"github.com/mzjianlu/go-backstage-template/common/enum"
-	"github.com/mzjianlu/go-backstage-template/internal/model/role"
 	"strings"
 	"time"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/mzjianlu/go-backstage-template/common/enum"
+	"github.com/mzjianlu/go-backstage-template/internal/model/role"
 )
 
 // Role is the model entity for the Role schema.

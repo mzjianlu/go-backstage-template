@@ -4,12 +4,12 @@ package model
 
 import (
 	"context"
-	"github.com/mzjianlu/go-backstage-template/internal/model/file"
-	"github.com/mzjianlu/go-backstage-template/internal/model/predicate"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/mzjianlu/go-backstage-template/internal/model/file"
+	"github.com/mzjianlu/go-backstage-template/internal/model/predicate"
 )
 
 // FileDelete is the builder for deleting a File entity.

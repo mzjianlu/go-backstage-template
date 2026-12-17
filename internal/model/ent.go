@@ -7,6 +7,11 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"sync"
+
+	"entgo.io/ent"
+	"entgo.io/ent/dialect/sql"
+	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/mzjianlu/go-backstage-template/internal/model/file"
 	"github.com/mzjianlu/go-backstage-template/internal/model/menu"
 	"github.com/mzjianlu/go-backstage-template/internal/model/permission"
@@ -15,11 +20,6 @@ import (
 	"github.com/mzjianlu/go-backstage-template/internal/model/rolepermission"
 	"github.com/mzjianlu/go-backstage-template/internal/model/user"
 	"github.com/mzjianlu/go-backstage-template/internal/model/userrole"
-	"sync"
-
-	"entgo.io/ent"
-	"entgo.io/ent/dialect/sql"
-	"entgo.io/ent/dialect/sql/sqlgraph"
 )
 
 // ent aliases to avoid import conflicts in user's code.

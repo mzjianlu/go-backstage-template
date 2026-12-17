@@ -9,6 +9,8 @@ import (
 	"github.com/mzjianlu/go-backstage-template/common/enum"
 	"github.com/mzjianlu/go-backstage-template/common/types"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
+	permissionModel "github.com/mzjianlu/go-backstage-template/internal/model/permission"
+	roleModel "github.com/mzjianlu/go-backstage-template/internal/model/role"
 	"github.com/mzjianlu/gokit/syncs/atomic"
 	"github.com/mzjianlu/tangyuan/core/logz"
 )
@@ -44,23 +46,58 @@ func (p *Permission) LoadCasbinPolicies(ctx context.Context) error {
 		return fmt.Errorf("数据库未启用")
 	}
 
-	rps, err := p.client.RolePermission.Query().
-		WithRole().
-		WithPermission().
-		All(ctx)
+	links, err := p.client.RolePermission.Query().All(ctx)
 	if err != nil {
 		logz.Error("查询角色权限失败", logz.Err(err))
 		return fmt.Errorf("查询角色权限失败")
+	}
+	roleIDs := make([]int64, 0, len(links))
+	permIDs := make([]int64, 0, len(links))
+	seenRole := make(map[int64]struct{}, len(links))
+	seenPerm := make(map[int64]struct{}, len(links))
+	for _, link := range links {
+		if _, ok := seenRole[link.RoleID]; !ok {
+			seenRole[link.RoleID] = struct{}{}
+			roleIDs = append(roleIDs, link.RoleID)
+		}
+		if _, ok := seenPerm[link.PermissionID]; !ok {
+			seenPerm[link.PermissionID] = struct{}{}
+			permIDs = append(permIDs, link.PermissionID)
+		}
+	}
+	roleByID := map[int64]*model.Role{}
+	permByID := map[int64]*model.Permission{}
+	if len(roleIDs) > 0 {
+		roles, err := p.client.Role.Query().Where(roleModel.IDIn(roleIDs...)).All(ctx)
+		if err != nil {
+			logz.Error("查询角色失败", logz.Err(err))
+			return fmt.Errorf("查询角色失败")
+		}
+		roleByID = make(map[int64]*model.Role, len(roles))
+		for _, role := range roles {
+			roleByID[role.ID] = role
+		}
+	}
+	if len(permIDs) > 0 {
+		perms, err := p.client.Permission.Query().Where(permissionModel.IDIn(permIDs...)).All(ctx)
+		if err != nil {
+			logz.Error("查询权限失败", logz.Err(err))
+			return fmt.Errorf("查询权限失败")
+		}
+		permByID = make(map[int64]*model.Permission, len(perms))
+		for _, perm := range perms {
+			permByID[perm.ID] = perm
+		}
 	}
 
 	e, err := newEnforcer()
 	if err != nil {
 		return err
 	}
-	policies := make([][]string, 0, len(rps))
-	for _, rp := range rps {
-		role := rp.Edges.Role
-		perm := rp.Edges.Permission
+	policies := make([][]string, 0, len(links))
+	for _, link := range links {
+		role := roleByID[link.RoleID]
+		perm := permByID[link.PermissionID]
 		if role == nil || perm == nil {
 			continue
 		}

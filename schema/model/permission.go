@@ -4,9 +4,9 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
-	"github.com/mzjianlu/go-databasts/ent_database/fields"
 	"github.com/mzjianlu/go-backstage-template/common/enum"
 	"github.com/mzjianlu/go-backstage-template/common/types"
+	"github.com/mzjianlu/go-databasts/ent_database/fields"
 )
 
 // Permission 权限实体，用于后端接口鉴权（非菜单）。
@@ -44,11 +44,6 @@ func (Permission) Fields() []ent.Field {
 // Hooks 权限更新时校验乐观锁。
 func (Permission) Hooks() []ent.Hook {
 	return []ent.Hook{fields.VersionHook()}
-}
-
-// Edges 权限关联。
-func (Permission) Edges() []ent.Edge {
-	return nil
 }
 
 // Indexes 权限索引。

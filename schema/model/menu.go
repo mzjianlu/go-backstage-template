@@ -4,8 +4,8 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
-	"github.com/mzjianlu/go-databasts/ent_database/fields"
 	"github.com/mzjianlu/go-backstage-template/common/enum"
+	"github.com/mzjianlu/go-databasts/ent_database/fields"
 )
 
 // Menu 菜单实体。
@@ -51,11 +51,6 @@ func (Menu) Fields() []ent.Field {
 // Hooks 菜单更新时校验乐观锁。
 func (Menu) Hooks() []ent.Hook {
 	return []ent.Hook{fields.VersionHook()}
-}
-
-// Edges 菜单关联。
-func (Menu) Edges() []ent.Edge {
-	return nil
 }
 
 // Indexes 菜单索引。

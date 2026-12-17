@@ -6,13 +6,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/mzjianlu/go-backstage-template/internal/model/permission"
-	"github.com/mzjianlu/go-backstage-template/internal/model/role"
-	"github.com/mzjianlu/go-backstage-template/internal/model/rolepermission"
 	"time"
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/mzjianlu/go-backstage-template/internal/model/rolepermission"
 )
 
 // RolePermissionCreate is the builder for creating a RolePermission entity.
@@ -52,16 +50,6 @@ func (_c *RolePermissionCreate) SetNillableCreatedAt(v *time.Time) *RolePermissi
 func (_c *RolePermissionCreate) SetID(v int64) *RolePermissionCreate {
 	_c.mutation.SetID(v)
 	return _c
-}
-
-// SetRole sets the "role" edge to the Role entity.
-func (_c *RolePermissionCreate) SetRole(v *Role) *RolePermissionCreate {
-	return _c.SetRoleID(v.ID)
-}
-
-// SetPermission sets the "permission" edge to the Permission entity.
-func (_c *RolePermissionCreate) SetPermission(v *Permission) *RolePermissionCreate {
-	return _c.SetPermissionID(v.ID)
 }
 
 // Mutation returns the RolePermissionMutation object of the builder.
@@ -131,12 +119,6 @@ func (_c *RolePermissionCreate) check() error {
 			return &ValidationError{Name: "id", err: fmt.Errorf(`model: validator failed for field "RolePermission.id": %w`, err)}
 		}
 	}
-	if len(_c.mutation.RoleIDs()) == 0 {
-		return &ValidationError{Name: "role", err: errors.New(`model: missing required edge "RolePermission.role"`)}
-	}
-	if len(_c.mutation.PermissionIDs()) == 0 {
-		return &ValidationError{Name: "permission", err: errors.New(`model: missing required edge "RolePermission.permission"`)}
-	}
 	return nil
 }
 
@@ -169,43 +151,17 @@ func (_c *RolePermissionCreate) createSpec() (*RolePermission, *sqlgraph.CreateS
 		_node.ID = id
 		_spec.ID.Value = id
 	}
+	if value, ok := _c.mutation.RoleID(); ok {
+		_spec.SetField(rolepermission.FieldRoleID, field.TypeInt64, value)
+		_node.RoleID = value
+	}
+	if value, ok := _c.mutation.PermissionID(); ok {
+		_spec.SetField(rolepermission.FieldPermissionID, field.TypeInt64, value)
+		_node.PermissionID = value
+	}
 	if value, ok := _c.mutation.CreatedAt(); ok {
 		_spec.SetField(rolepermission.FieldCreatedAt, field.TypeTime, value)
 		_node.CreatedAt = value
-	}
-	if nodes := _c.mutation.RoleIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   rolepermission.RoleTable,
-			Columns: []string{rolepermission.RoleColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(role.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_node.RoleID = nodes[0]
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.PermissionIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   rolepermission.PermissionTable,
-			Columns: []string{rolepermission.PermissionColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(permission.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_node.PermissionID = nodes[0]
-		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec
 }

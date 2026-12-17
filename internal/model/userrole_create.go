@@ -6,13 +6,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/mzjianlu/go-backstage-template/internal/model/role"
-	"github.com/mzjianlu/go-backstage-template/internal/model/user"
-	"github.com/mzjianlu/go-backstage-template/internal/model/userrole"
 	"time"
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/mzjianlu/go-backstage-template/internal/model/userrole"
 )
 
 // UserRoleCreate is the builder for creating a UserRole entity.
@@ -52,16 +50,6 @@ func (_c *UserRoleCreate) SetNillableCreatedAt(v *time.Time) *UserRoleCreate {
 func (_c *UserRoleCreate) SetID(v int64) *UserRoleCreate {
 	_c.mutation.SetID(v)
 	return _c
-}
-
-// SetUser sets the "user" edge to the User entity.
-func (_c *UserRoleCreate) SetUser(v *User) *UserRoleCreate {
-	return _c.SetUserID(v.ID)
-}
-
-// SetRole sets the "role" edge to the Role entity.
-func (_c *UserRoleCreate) SetRole(v *Role) *UserRoleCreate {
-	return _c.SetRoleID(v.ID)
 }
 
 // Mutation returns the UserRoleMutation object of the builder.
@@ -131,12 +119,6 @@ func (_c *UserRoleCreate) check() error {
 			return &ValidationError{Name: "id", err: fmt.Errorf(`model: validator failed for field "UserRole.id": %w`, err)}
 		}
 	}
-	if len(_c.mutation.UserIDs()) == 0 {
-		return &ValidationError{Name: "user", err: errors.New(`model: missing required edge "UserRole.user"`)}
-	}
-	if len(_c.mutation.RoleIDs()) == 0 {
-		return &ValidationError{Name: "role", err: errors.New(`model: missing required edge "UserRole.role"`)}
-	}
 	return nil
 }
 
@@ -169,43 +151,17 @@ func (_c *UserRoleCreate) createSpec() (*UserRole, *sqlgraph.CreateSpec) {
 		_node.ID = id
 		_spec.ID.Value = id
 	}
+	if value, ok := _c.mutation.UserID(); ok {
+		_spec.SetField(userrole.FieldUserID, field.TypeInt64, value)
+		_node.UserID = value
+	}
+	if value, ok := _c.mutation.RoleID(); ok {
+		_spec.SetField(userrole.FieldRoleID, field.TypeInt64, value)
+		_node.RoleID = value
+	}
 	if value, ok := _c.mutation.CreatedAt(); ok {
 		_spec.SetField(userrole.FieldCreatedAt, field.TypeTime, value)
 		_node.CreatedAt = value
-	}
-	if nodes := _c.mutation.UserIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   userrole.UserTable,
-			Columns: []string{userrole.UserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_node.UserID = nodes[0]
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.RoleIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   userrole.RoleTable,
-			Columns: []string{userrole.RoleColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(role.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_node.RoleID = nodes[0]
-		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec
 }

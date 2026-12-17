@@ -4,12 +4,12 @@ package model
 
 import (
 	"context"
-	"github.com/mzjianlu/go-backstage-template/internal/model/permission"
-	"github.com/mzjianlu/go-backstage-template/internal/model/predicate"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/mzjianlu/go-backstage-template/internal/model/permission"
+	"github.com/mzjianlu/go-backstage-template/internal/model/predicate"
 )
 
 // PermissionDelete is the builder for deleting a Permission entity.

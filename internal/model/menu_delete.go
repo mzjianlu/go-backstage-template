@@ -4,12 +4,12 @@ package model
 
 import (
 	"context"
-	"github.com/mzjianlu/go-backstage-template/internal/model/menu"
-	"github.com/mzjianlu/go-backstage-template/internal/model/predicate"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/mzjianlu/go-backstage-template/internal/model/menu"
+	"github.com/mzjianlu/go-backstage-template/internal/model/predicate"
 )
 
 // MenuDelete is the builder for deleting a Menu entity.

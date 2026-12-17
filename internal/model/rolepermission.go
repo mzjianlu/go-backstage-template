@@ -4,14 +4,12 @@ package model
 
 import (
 	"fmt"
-	"github.com/mzjianlu/go-backstage-template/internal/model/permission"
-	"github.com/mzjianlu/go-backstage-template/internal/model/role"
-	"github.com/mzjianlu/go-backstage-template/internal/model/rolepermission"
 	"strings"
 	"time"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/mzjianlu/go-backstage-template/internal/model/rolepermission"
 )
 
 // RolePermission is the model entity for the RolePermission schema.
@@ -25,44 +23,8 @@ type RolePermission struct {
 	// 权限
 	PermissionID int64 `json:"permission_id,omitempty"`
 	// 创建时间
-	CreatedAt time.Time `json:"created_at,omitempty"`
-	// Edges holds the relations/edges for other nodes in the graph.
-	// The values are being populated by the RolePermissionQuery when eager-loading is set.
-	Edges        RolePermissionEdges `json:"edges"`
+	CreatedAt    time.Time `json:"created_at,omitempty"`
 	selectValues sql.SelectValues
-}
-
-// RolePermissionEdges holds the relations/edges for other nodes in the graph.
-type RolePermissionEdges struct {
-	// Role holds the value of the role edge.
-	Role *Role `json:"role,omitempty"`
-	// Permission holds the value of the permission edge.
-	Permission *Permission `json:"permission,omitempty"`
-	// loadedTypes holds the information for reporting if a
-	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [2]bool
-}
-
-// RoleOrErr returns the Role value or an error if the edge
-// was not loaded in eager-loading, or loaded but was not found.
-func (e RolePermissionEdges) RoleOrErr() (*Role, error) {
-	if e.Role != nil {
-		return e.Role, nil
-	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: role.Label}
-	}
-	return nil, &NotLoadedError{edge: "role"}
-}
-
-// PermissionOrErr returns the Permission value or an error if the edge
-// was not loaded in eager-loading, or loaded but was not found.
-func (e RolePermissionEdges) PermissionOrErr() (*Permission, error) {
-	if e.Permission != nil {
-		return e.Permission, nil
-	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: permission.Label}
-	}
-	return nil, &NotLoadedError{edge: "permission"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -124,16 +86,6 @@ func (_m *RolePermission) assignValues(columns []string, values []any) error {
 // This includes values selected through modifiers, order, etc.
 func (_m *RolePermission) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
-}
-
-// QueryRole queries the "role" edge of the RolePermission entity.
-func (_m *RolePermission) QueryRole() *RoleQuery {
-	return NewRolePermissionClient(_m.config).QueryRole(_m)
-}
-
-// QueryPermission queries the "permission" edge of the RolePermission entity.
-func (_m *RolePermission) QueryPermission() *PermissionQuery {
-	return NewRolePermissionClient(_m.config).QueryPermission(_m)
 }
 
 // Update returns a builder for updating this RolePermission.

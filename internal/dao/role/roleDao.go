@@ -3,11 +3,11 @@ package role
 import (
 	"context"
 	"errors"
+	"sort"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/mzjianlu/go-backstage-template/common/enum"
-	"github.com/mzjianlu/go-backstage-template/internal/dao/operate"
 	"github.com/mzjianlu/go-backstage-template/internal/dto"
 	menuMapper "github.com/mzjianlu/go-backstage-template/internal/mapper/menu"
 	roleMapper "github.com/mzjianlu/go-backstage-template/internal/mapper/role"
@@ -195,11 +195,7 @@ func (d *Dao) FindByID(ctx context.Context, id int64) (*dto.RoleDto, error) {
 			return nil, err
 		}
 
-		menus, err := d.client.RoleMenu.Query().
-			Where(roleMenuModel.RoleIDEQ(id)).
-			QueryMenu().
-			Order(menuModel.BySort()).
-			All(ctx)
+		menus, err := d.menusByRoleIDs(ctx, []int64{id})
 		if err != nil {
 			return nil, err
 		}
@@ -222,161 +218,131 @@ func (d *Dao) FindByID(ctx context.Context, id int64) (*dto.RoleDto, error) {
 
 // FindByUserID 按用户 ID 查询其全部角色。
 func (d *Dao) FindByUserID(ctx context.Context, userID int64) ([]*model.Role, error) {
-	return d.client.UserRole.Query().
-		Where(userRoleModel.UserIDEQ(userID)).
-		QueryRole().
-		All(ctx)
+	links, err := d.client.UserRole.Query().Where(userRoleModel.UserIDEQ(userID)).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	roleIDs := make([]int64, 0, len(links))
+	seen := make(map[int64]struct{}, len(links))
+	for _, link := range links {
+		if _, ok := seen[link.RoleID]; ok {
+			continue
+		}
+		seen[link.RoleID] = struct{}{}
+		roleIDs = append(roleIDs, link.RoleID)
+	}
+	if len(roleIDs) == 0 {
+		return []*model.Role{}, nil
+	}
+	return d.client.Role.Query().Where(roleModel.IDIn(roleIDs...)).All(ctx)
 }
 
-// Page 子查询按角色分页，再 left join 菜单。LIMIT 作用在角色上，一个角色的多个菜单不会把页拆散。
+// Page 先按角色分页，再按角色 ID 查菜单关联，最后按菜单 ID 查菜单。
 func (d *Dao) Page(ctx context.Context, pageReq *role.RolePageRequest) ([]dto.RoleDto, int, error) {
-	total, err := d.countRoles(ctx, pageReq.Input)
+	q := d.applyRolePageFilter(d.client.Role.Query(), pageReq.Input)
+	total, err := q.Count(ctx)
 	if err != nil {
 		return nil, 0, err
 	}
 	if total == 0 {
 		return []dto.RoleDto{}, 0, nil
 	}
-
-	rows, err := d.queryRolePage(ctx, pageReq)
+	roles, err := q.
+		Order(roleModel.ByCreatedAt(sql.OrderDesc()), roleModel.ByID(sql.OrderDesc())).
+		Limit(pageReq.Size).
+		Offset(pageReq.Offset()).
+		All(ctx)
 	if err != nil {
 		return nil, 0, err
 	}
+	if len(roles) == 0 {
+		return []dto.RoleDto{}, total, nil
+	}
 
-	items := make([]dto.RoleDto, 0, len(rows))
-	var current *model.Role
-	var menus []dto.MenuDto
-	flush := func() {
-		if current == nil {
-			return
-		}
-		items = append(items, roleMapper.RoleConverDto(current, menus))
+	roleIDs := make([]int64, len(roles))
+	for i, r := range roles {
+		roleIDs[i] = r.ID
 	}
-	for _, row := range rows {
-		if current == nil || current.ID != row.ID {
-			flush()
-			current = &model.Role{
-				ID:          row.ID,
-				Name:        row.Name,
-				Code:        row.Code,
-				Description: row.Description,
-				Status:      enum.Status(row.Status),
-				CreatedAt:   row.CreatedAt,
+	menus, err := d.menusByRoleIDs(ctx, roleIDs)
+	if err != nil {
+		return nil, 0, err
+	}
+	menuByID := make(map[int64]*model.Menu, len(menus))
+	for _, m := range menus {
+		menuByID[m.ID] = m
+	}
+	links, err := d.client.RoleMenu.Query().Where(roleMenuModel.RoleIDIn(roleIDs...)).All(ctx)
+	if err != nil {
+		return nil, 0, err
+	}
+	byRole := make(map[int64][]int64, len(roles))
+	for _, link := range links {
+		byRole[link.RoleID] = append(byRole[link.RoleID], link.MenuID)
+	}
+
+	items := make([]dto.RoleDto, 0, len(roles))
+	for _, r := range roles {
+		menuIDs := append([]int64(nil), byRole[r.ID]...)
+		sort.Slice(menuIDs, func(i, j int) bool {
+			left, right := menuByID[menuIDs[i]], menuByID[menuIDs[j]]
+			if left == nil || right == nil {
+				return left != nil
 			}
-			menus = nil
+			if left.Sort != right.Sort {
+				return left.Sort < right.Sort
+			}
+			return left.ID < right.ID
+		})
+		roleMenus := make([]dto.MenuDto, 0, len(menuIDs))
+		for _, menuID := range menuIDs {
+			m := menuByID[menuID]
+			if m == nil {
+				continue
+			}
+			roleMenus = append(roleMenus, menuMapper.MenuConverDto(m))
 		}
-		if row.MenuID == 0 {
-			continue
-		}
-		menus = append(menus, menuMapper.MenuConverDto(&model.Menu{
-			ID:       row.MenuID,
-			ParentID: row.ParentID,
-			Name:     row.MenuName,
-			Type:     enum.MenuType(row.Type),
-			Path:     row.Path,
-			Sort:     int(row.Sort),
-		}))
+		items = append(items, roleMapper.RoleConverDto(r, roleMenus))
 	}
-	flush()
 	return items, total, nil
 }
 
-func (d *Dao) countRoles(ctx context.Context, input *role.RolePageQuery) (int, error) {
-	r, pred := d.rolePageFilter(input)
-	selector := sql.Dialect(d.client.Dialect()).
-		Select(sql.As(sql.Count("*"), "n")).
-		From(r)
-	if pred != nil {
-		selector.Where(pred)
-	}
-	rows, err := operate.SQL[struct {
-		N int `sql:"n"`
-	}](ctx, d.client, selector)
-	if err != nil {
-		return 0, err
-	}
-	if len(rows) == 0 {
-		return 0, nil
-	}
-	return rows[0].N, nil
-}
-
-func (d *Dao) queryRolePage(ctx context.Context, pageReq *role.RolePageRequest) ([]rolePageRow, error) {
-	r, pred := d.rolePageFilter(pageReq.Input)
-	page := sql.Dialect(d.client.Dialect()).
-		Select(
-			r.C(roleModel.FieldID),
-			r.C(roleModel.FieldName),
-			r.C(roleModel.FieldCode),
-			r.C(roleModel.FieldDescription),
-			r.C(roleModel.FieldStatus),
-			r.C(roleModel.FieldCreatedAt),
-		).
-		From(r)
-	if pred != nil {
-		page.Where(pred)
-	}
-	page.OrderBy(sql.Desc(r.C(roleModel.FieldCreatedAt)), sql.Desc(r.C(roleModel.FieldID))).
-		Limit(pageReq.Size).
-		Offset(pageReq.Offset()).
-		As("page")
-
-	// 先取别名。LeftJoin 会给未命名的表自动编号，SELECT 若仍写原表名，PostgreSQL 会拒绝引用。
-	rm := sql.Table(roleMenuModel.Table).As("rm")
-	rm.SetDialect(d.client.Dialect())
-	menu := sql.Table(menuModel.Table).As("menu")
-	menu.SetDialect(d.client.Dialect())
-	selector := sql.Dialect(d.client.Dialect()).
-		Select(
-			page.C(roleModel.FieldID),
-			page.C(roleModel.FieldName),
-			page.C(roleModel.FieldCode),
-			page.C(roleModel.FieldDescription),
-			page.C(roleModel.FieldStatus),
-			page.C(roleModel.FieldCreatedAt),
-			sql.As(menu.C(menuModel.FieldID), "menu_id"),
-			sql.As(menu.C(menuModel.FieldParentID), "parent_id"),
-			sql.As(menu.C(menuModel.FieldName), "menu_name"),
-			sql.As(menu.C(menuModel.FieldType), "type"),
-			sql.As(menu.C(menuModel.FieldPath), "path"),
-			sql.As(menu.C(menuModel.FieldSort), "sort"),
-		).
-		From(page).
-		LeftJoin(rm).On(page.C(roleModel.FieldID), rm.C(roleMenuModel.FieldRoleID)).
-		LeftJoin(menu).On(rm.C(roleMenuModel.FieldMenuID), menu.C(menuModel.FieldID)).
-		OrderBy(
-			sql.Desc(page.C(roleModel.FieldCreatedAt)),
-			sql.Desc(page.C(roleModel.FieldID)),
-			menu.C(menuModel.FieldSort),
-			menu.C(menuModel.FieldID),
-		)
-	return operate.SQL[rolePageRow](ctx, d.client, selector)
-}
-
-func (d *Dao) rolePageFilter(input *role.RolePageQuery) (*sql.SelectTable, *sql.Predicate) {
-	r := sql.Table(roleModel.Table)
-	r.SetDialect(d.client.Dialect())
+func (d *Dao) applyRolePageFilter(q *model.RoleQuery, input *role.RolePageQuery) *model.RoleQuery {
 	if input == nil {
-		return r, nil
+		return q
 	}
-	var preds []*sql.Predicate
 	if input.Name != "" {
-		preds = append(preds, sql.Contains(r.C(roleModel.FieldName), input.Name))
+		q = q.Where(roleModel.NameContains(input.Name))
 	}
 	if input.Code != "" {
-		preds = append(preds, sql.Contains(r.C(roleModel.FieldCode), input.Code))
+		q = q.Where(roleModel.CodeContains(input.Code))
 	}
 	if input.Status != nil {
-		preds = append(preds, sql.EQ(r.C(roleModel.FieldStatus), *input.Status))
+		q = q.Where(roleModel.StatusEQ(*input.Status))
 	}
-	switch len(preds) {
-	case 0:
-		return r, nil
-	case 1:
-		return r, preds[0]
-	default:
-		return r, sql.And(preds...)
+	return q
+}
+
+func (d *Dao) menusByRoleIDs(ctx context.Context, roleIDs []int64) ([]*model.Menu, error) {
+	if len(roleIDs) == 0 {
+		return []*model.Menu{}, nil
 	}
+	links, err := d.client.RoleMenu.Query().Where(roleMenuModel.RoleIDIn(roleIDs...)).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	menuIDs := make([]int64, 0, len(links))
+	seen := make(map[int64]struct{}, len(links))
+	for _, link := range links {
+		if _, ok := seen[link.MenuID]; ok {
+			continue
+		}
+		seen[link.MenuID] = struct{}{}
+		menuIDs = append(menuIDs, link.MenuID)
+	}
+	if len(menuIDs) == 0 {
+		return []*model.Menu{}, nil
+	}
+	return d.client.Menu.Query().Where(menuModel.IDIn(menuIDs...)).All(ctx)
 }
 
 // Selector 查询启用中的角色，返回 value 与 label。

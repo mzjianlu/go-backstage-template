@@ -6,13 +6,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/mzjianlu/go-backstage-template/internal/model/menu"
-	"github.com/mzjianlu/go-backstage-template/internal/model/role"
-	"github.com/mzjianlu/go-backstage-template/internal/model/rolemenu"
 	"time"
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/mzjianlu/go-backstage-template/internal/model/rolemenu"
 )
 
 // RoleMenuCreate is the builder for creating a RoleMenu entity.
@@ -52,16 +50,6 @@ func (_c *RoleMenuCreate) SetNillableCreatedAt(v *time.Time) *RoleMenuCreate {
 func (_c *RoleMenuCreate) SetID(v int64) *RoleMenuCreate {
 	_c.mutation.SetID(v)
 	return _c
-}
-
-// SetRole sets the "role" edge to the Role entity.
-func (_c *RoleMenuCreate) SetRole(v *Role) *RoleMenuCreate {
-	return _c.SetRoleID(v.ID)
-}
-
-// SetMenu sets the "menu" edge to the Menu entity.
-func (_c *RoleMenuCreate) SetMenu(v *Menu) *RoleMenuCreate {
-	return _c.SetMenuID(v.ID)
 }
 
 // Mutation returns the RoleMenuMutation object of the builder.
@@ -131,12 +119,6 @@ func (_c *RoleMenuCreate) check() error {
 			return &ValidationError{Name: "id", err: fmt.Errorf(`model: validator failed for field "RoleMenu.id": %w`, err)}
 		}
 	}
-	if len(_c.mutation.RoleIDs()) == 0 {
-		return &ValidationError{Name: "role", err: errors.New(`model: missing required edge "RoleMenu.role"`)}
-	}
-	if len(_c.mutation.MenuIDs()) == 0 {
-		return &ValidationError{Name: "menu", err: errors.New(`model: missing required edge "RoleMenu.menu"`)}
-	}
 	return nil
 }
 
@@ -169,43 +151,17 @@ func (_c *RoleMenuCreate) createSpec() (*RoleMenu, *sqlgraph.CreateSpec) {
 		_node.ID = id
 		_spec.ID.Value = id
 	}
+	if value, ok := _c.mutation.RoleID(); ok {
+		_spec.SetField(rolemenu.FieldRoleID, field.TypeInt64, value)
+		_node.RoleID = value
+	}
+	if value, ok := _c.mutation.MenuID(); ok {
+		_spec.SetField(rolemenu.FieldMenuID, field.TypeInt64, value)
+		_node.MenuID = value
+	}
 	if value, ok := _c.mutation.CreatedAt(); ok {
 		_spec.SetField(rolemenu.FieldCreatedAt, field.TypeTime, value)
 		_node.CreatedAt = value
-	}
-	if nodes := _c.mutation.RoleIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   rolemenu.RoleTable,
-			Columns: []string{rolemenu.RoleColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(role.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_node.RoleID = nodes[0]
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.MenuIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   rolemenu.MenuTable,
-			Columns: []string{rolemenu.MenuColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(menu.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_node.MenuID = nodes[0]
-		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec
 }

@@ -4,14 +4,12 @@ package model
 
 import (
 	"fmt"
-	"github.com/mzjianlu/go-backstage-template/internal/model/menu"
-	"github.com/mzjianlu/go-backstage-template/internal/model/role"
-	"github.com/mzjianlu/go-backstage-template/internal/model/rolemenu"
 	"strings"
 	"time"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/mzjianlu/go-backstage-template/internal/model/rolemenu"
 )
 
 // RoleMenu is the model entity for the RoleMenu schema.
@@ -25,44 +23,8 @@ type RoleMenu struct {
 	// 菜单
 	MenuID int64 `json:"menu_id,omitempty"`
 	// 创建时间
-	CreatedAt time.Time `json:"created_at,omitempty"`
-	// Edges holds the relations/edges for other nodes in the graph.
-	// The values are being populated by the RoleMenuQuery when eager-loading is set.
-	Edges        RoleMenuEdges `json:"edges"`
+	CreatedAt    time.Time `json:"created_at,omitempty"`
 	selectValues sql.SelectValues
-}
-
-// RoleMenuEdges holds the relations/edges for other nodes in the graph.
-type RoleMenuEdges struct {
-	// Role holds the value of the role edge.
-	Role *Role `json:"role,omitempty"`
-	// Menu holds the value of the menu edge.
-	Menu *Menu `json:"menu,omitempty"`
-	// loadedTypes holds the information for reporting if a
-	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [2]bool
-}
-
-// RoleOrErr returns the Role value or an error if the edge
-// was not loaded in eager-loading, or loaded but was not found.
-func (e RoleMenuEdges) RoleOrErr() (*Role, error) {
-	if e.Role != nil {
-		return e.Role, nil
-	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: role.Label}
-	}
-	return nil, &NotLoadedError{edge: "role"}
-}
-
-// MenuOrErr returns the Menu value or an error if the edge
-// was not loaded in eager-loading, or loaded but was not found.
-func (e RoleMenuEdges) MenuOrErr() (*Menu, error) {
-	if e.Menu != nil {
-		return e.Menu, nil
-	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: menu.Label}
-	}
-	return nil, &NotLoadedError{edge: "menu"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -124,16 +86,6 @@ func (_m *RoleMenu) assignValues(columns []string, values []any) error {
 // This includes values selected through modifiers, order, etc.
 func (_m *RoleMenu) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
-}
-
-// QueryRole queries the "role" edge of the RoleMenu entity.
-func (_m *RoleMenu) QueryRole() *RoleQuery {
-	return NewRoleMenuClient(_m.config).QueryRole(_m)
-}
-
-// QueryMenu queries the "menu" edge of the RoleMenu entity.
-func (_m *RoleMenu) QueryMenu() *MenuQuery {
-	return NewRoleMenuClient(_m.config).QueryMenu(_m)
 }
 
 // Update returns a builder for updating this RoleMenu.

@@ -4,9 +4,9 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
-	"github.com/mzjianlu/go-databasts/ent_database/fields"
 	"github.com/mzjianlu/go-backstage-template/common/enum"
 	"github.com/mzjianlu/go-backstage-template/common/types"
+	"github.com/mzjianlu/go-databasts/ent_database/fields"
 )
 
 // User 用户实体。
@@ -51,11 +51,6 @@ func (User) Fields() []ent.Field {
 // Hooks 用户更新时校验乐观锁。
 func (User) Hooks() []ent.Hook {
 	return []ent.Hook{fields.VersionHook()}
-}
-
-// Edges 用户关联。
-func (User) Edges() []ent.Edge {
-	return nil
 }
 
 // Indexes 用户索引。

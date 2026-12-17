@@ -6,6 +6,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"sync"
+	"time"
+
+	"entgo.io/ent"
+	"entgo.io/ent/dialect/sql"
 	"github.com/mzjianlu/go-backstage-template/common/enum"
 	"github.com/mzjianlu/go-backstage-template/common/types"
 	"github.com/mzjianlu/go-backstage-template/internal/model/file"
@@ -17,11 +22,6 @@ import (
 	"github.com/mzjianlu/go-backstage-template/internal/model/rolepermission"
 	"github.com/mzjianlu/go-backstage-template/internal/model/user"
 	"github.com/mzjianlu/go-backstage-template/internal/model/userrole"
-	"sync"
-	"time"
-
-	"entgo.io/ent"
-	"entgo.io/ent/dialect/sql"
 )
 
 const (
@@ -3376,12 +3376,12 @@ type RoleMenuMutation struct {
 	op            Op
 	typ           string
 	id            *int64
+	role_id       *int64
+	addrole_id    *int64
+	menu_id       *int64
+	addmenu_id    *int64
 	created_at    *time.Time
 	clearedFields map[string]struct{}
-	role          *int64
-	clearedrole   bool
-	menu          *int64
-	clearedmenu   bool
 	done          bool
 	oldValue      func(context.Context) (*RoleMenu, error)
 	predicates    []predicate.RoleMenu
@@ -3493,12 +3493,13 @@ func (m *RoleMenuMutation) IDs(ctx context.Context) ([]int64, error) {
 
 // SetRoleID sets the "role_id" field.
 func (m *RoleMenuMutation) SetRoleID(i int64) {
-	m.role = &i
+	m.role_id = &i
+	m.addrole_id = nil
 }
 
 // RoleID returns the value of the "role_id" field in the mutation.
 func (m *RoleMenuMutation) RoleID() (r int64, exists bool) {
-	v := m.role
+	v := m.role_id
 	if v == nil {
 		return
 	}
@@ -3522,19 +3523,39 @@ func (m *RoleMenuMutation) OldRoleID(ctx context.Context) (v int64, err error) {
 	return oldValue.RoleID, nil
 }
 
+// AddRoleID adds i to the "role_id" field.
+func (m *RoleMenuMutation) AddRoleID(i int64) {
+	if m.addrole_id != nil {
+		*m.addrole_id += i
+	} else {
+		m.addrole_id = &i
+	}
+}
+
+// AddedRoleID returns the value that was added to the "role_id" field in this mutation.
+func (m *RoleMenuMutation) AddedRoleID() (r int64, exists bool) {
+	v := m.addrole_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
 // ResetRoleID resets all changes to the "role_id" field.
 func (m *RoleMenuMutation) ResetRoleID() {
-	m.role = nil
+	m.role_id = nil
+	m.addrole_id = nil
 }
 
 // SetMenuID sets the "menu_id" field.
 func (m *RoleMenuMutation) SetMenuID(i int64) {
-	m.menu = &i
+	m.menu_id = &i
+	m.addmenu_id = nil
 }
 
 // MenuID returns the value of the "menu_id" field in the mutation.
 func (m *RoleMenuMutation) MenuID() (r int64, exists bool) {
-	v := m.menu
+	v := m.menu_id
 	if v == nil {
 		return
 	}
@@ -3558,9 +3579,28 @@ func (m *RoleMenuMutation) OldMenuID(ctx context.Context) (v int64, err error) {
 	return oldValue.MenuID, nil
 }
 
+// AddMenuID adds i to the "menu_id" field.
+func (m *RoleMenuMutation) AddMenuID(i int64) {
+	if m.addmenu_id != nil {
+		*m.addmenu_id += i
+	} else {
+		m.addmenu_id = &i
+	}
+}
+
+// AddedMenuID returns the value that was added to the "menu_id" field in this mutation.
+func (m *RoleMenuMutation) AddedMenuID() (r int64, exists bool) {
+	v := m.addmenu_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
 // ResetMenuID resets all changes to the "menu_id" field.
 func (m *RoleMenuMutation) ResetMenuID() {
-	m.menu = nil
+	m.menu_id = nil
+	m.addmenu_id = nil
 }
 
 // SetCreatedAt sets the "created_at" field.
@@ -3599,60 +3639,6 @@ func (m *RoleMenuMutation) ResetCreatedAt() {
 	m.created_at = nil
 }
 
-// ClearRole clears the "role" edge to the Role entity.
-func (m *RoleMenuMutation) ClearRole() {
-	m.clearedrole = true
-	m.clearedFields[rolemenu.FieldRoleID] = struct{}{}
-}
-
-// RoleCleared reports if the "role" edge to the Role entity was cleared.
-func (m *RoleMenuMutation) RoleCleared() bool {
-	return m.clearedrole
-}
-
-// RoleIDs returns the "role" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// RoleID instead. It exists only for internal usage by the builders.
-func (m *RoleMenuMutation) RoleIDs() (ids []int64) {
-	if id := m.role; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetRole resets all changes to the "role" edge.
-func (m *RoleMenuMutation) ResetRole() {
-	m.role = nil
-	m.clearedrole = false
-}
-
-// ClearMenu clears the "menu" edge to the Menu entity.
-func (m *RoleMenuMutation) ClearMenu() {
-	m.clearedmenu = true
-	m.clearedFields[rolemenu.FieldMenuID] = struct{}{}
-}
-
-// MenuCleared reports if the "menu" edge to the Menu entity was cleared.
-func (m *RoleMenuMutation) MenuCleared() bool {
-	return m.clearedmenu
-}
-
-// MenuIDs returns the "menu" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// MenuID instead. It exists only for internal usage by the builders.
-func (m *RoleMenuMutation) MenuIDs() (ids []int64) {
-	if id := m.menu; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetMenu resets all changes to the "menu" edge.
-func (m *RoleMenuMutation) ResetMenu() {
-	m.menu = nil
-	m.clearedmenu = false
-}
-
 // Where appends a list predicates to the RoleMenuMutation builder.
 func (m *RoleMenuMutation) Where(ps ...predicate.RoleMenu) {
 	m.predicates = append(m.predicates, ps...)
@@ -3688,10 +3674,10 @@ func (m *RoleMenuMutation) Type() string {
 // AddedFields().
 func (m *RoleMenuMutation) Fields() []string {
 	fields := make([]string, 0, 3)
-	if m.role != nil {
+	if m.role_id != nil {
 		fields = append(fields, rolemenu.FieldRoleID)
 	}
-	if m.menu != nil {
+	if m.menu_id != nil {
 		fields = append(fields, rolemenu.FieldMenuID)
 	}
 	if m.created_at != nil {
@@ -3764,6 +3750,12 @@ func (m *RoleMenuMutation) SetField(name string, value ent.Value) error {
 // this mutation.
 func (m *RoleMenuMutation) AddedFields() []string {
 	var fields []string
+	if m.addrole_id != nil {
+		fields = append(fields, rolemenu.FieldRoleID)
+	}
+	if m.addmenu_id != nil {
+		fields = append(fields, rolemenu.FieldMenuID)
+	}
 	return fields
 }
 
@@ -3772,6 +3764,10 @@ func (m *RoleMenuMutation) AddedFields() []string {
 // was not set, or was not defined in the schema.
 func (m *RoleMenuMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
+	case rolemenu.FieldRoleID:
+		return m.AddedRoleID()
+	case rolemenu.FieldMenuID:
+		return m.AddedMenuID()
 	}
 	return nil, false
 }
@@ -3781,6 +3777,20 @@ func (m *RoleMenuMutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *RoleMenuMutation) AddField(name string, value ent.Value) error {
 	switch name {
+	case rolemenu.FieldRoleID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRoleID(v)
+		return nil
+	case rolemenu.FieldMenuID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddMenuID(v)
+		return nil
 	}
 	return fmt.Errorf("unknown RoleMenu numeric field %s", name)
 }
@@ -3823,35 +3833,19 @@ func (m *RoleMenuMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *RoleMenuMutation) AddedEdges() []string {
-	edges := make([]string, 0, 2)
-	if m.role != nil {
-		edges = append(edges, rolemenu.EdgeRole)
-	}
-	if m.menu != nil {
-		edges = append(edges, rolemenu.EdgeMenu)
-	}
+	edges := make([]string, 0, 0)
 	return edges
 }
 
 // AddedIDs returns all IDs (to other nodes) that were added for the given edge
 // name in this mutation.
 func (m *RoleMenuMutation) AddedIDs(name string) []ent.Value {
-	switch name {
-	case rolemenu.EdgeRole:
-		if id := m.role; id != nil {
-			return []ent.Value{*id}
-		}
-	case rolemenu.EdgeMenu:
-		if id := m.menu; id != nil {
-			return []ent.Value{*id}
-		}
-	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *RoleMenuMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 0)
 	return edges
 }
 
@@ -3863,71 +3857,43 @@ func (m *RoleMenuMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *RoleMenuMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 2)
-	if m.clearedrole {
-		edges = append(edges, rolemenu.EdgeRole)
-	}
-	if m.clearedmenu {
-		edges = append(edges, rolemenu.EdgeMenu)
-	}
+	edges := make([]string, 0, 0)
 	return edges
 }
 
 // EdgeCleared returns a boolean which indicates if the edge with the given name
 // was cleared in this mutation.
 func (m *RoleMenuMutation) EdgeCleared(name string) bool {
-	switch name {
-	case rolemenu.EdgeRole:
-		return m.clearedrole
-	case rolemenu.EdgeMenu:
-		return m.clearedmenu
-	}
 	return false
 }
 
 // ClearEdge clears the value of the edge with the given name. It returns an error
 // if that edge is not defined in the schema.
 func (m *RoleMenuMutation) ClearEdge(name string) error {
-	switch name {
-	case rolemenu.EdgeRole:
-		m.ClearRole()
-		return nil
-	case rolemenu.EdgeMenu:
-		m.ClearMenu()
-		return nil
-	}
 	return fmt.Errorf("unknown RoleMenu unique edge %s", name)
 }
 
 // ResetEdge resets all changes to the edge with the given name in this mutation.
 // It returns an error if the edge is not defined in the schema.
 func (m *RoleMenuMutation) ResetEdge(name string) error {
-	switch name {
-	case rolemenu.EdgeRole:
-		m.ResetRole()
-		return nil
-	case rolemenu.EdgeMenu:
-		m.ResetMenu()
-		return nil
-	}
 	return fmt.Errorf("unknown RoleMenu edge %s", name)
 }
 
 // RolePermissionMutation represents an operation that mutates the RolePermission nodes in the graph.
 type RolePermissionMutation struct {
 	config
-	op                Op
-	typ               string
-	id                *int64
-	created_at        *time.Time
-	clearedFields     map[string]struct{}
-	role              *int64
-	clearedrole       bool
-	permission        *int64
-	clearedpermission bool
-	done              bool
-	oldValue          func(context.Context) (*RolePermission, error)
-	predicates        []predicate.RolePermission
+	op               Op
+	typ              string
+	id               *int64
+	role_id          *int64
+	addrole_id       *int64
+	permission_id    *int64
+	addpermission_id *int64
+	created_at       *time.Time
+	clearedFields    map[string]struct{}
+	done             bool
+	oldValue         func(context.Context) (*RolePermission, error)
+	predicates       []predicate.RolePermission
 }
 
 var _ ent.Mutation = (*RolePermissionMutation)(nil)
@@ -4036,12 +4002,13 @@ func (m *RolePermissionMutation) IDs(ctx context.Context) ([]int64, error) {
 
 // SetRoleID sets the "role_id" field.
 func (m *RolePermissionMutation) SetRoleID(i int64) {
-	m.role = &i
+	m.role_id = &i
+	m.addrole_id = nil
 }
 
 // RoleID returns the value of the "role_id" field in the mutation.
 func (m *RolePermissionMutation) RoleID() (r int64, exists bool) {
-	v := m.role
+	v := m.role_id
 	if v == nil {
 		return
 	}
@@ -4065,19 +4032,39 @@ func (m *RolePermissionMutation) OldRoleID(ctx context.Context) (v int64, err er
 	return oldValue.RoleID, nil
 }
 
+// AddRoleID adds i to the "role_id" field.
+func (m *RolePermissionMutation) AddRoleID(i int64) {
+	if m.addrole_id != nil {
+		*m.addrole_id += i
+	} else {
+		m.addrole_id = &i
+	}
+}
+
+// AddedRoleID returns the value that was added to the "role_id" field in this mutation.
+func (m *RolePermissionMutation) AddedRoleID() (r int64, exists bool) {
+	v := m.addrole_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
 // ResetRoleID resets all changes to the "role_id" field.
 func (m *RolePermissionMutation) ResetRoleID() {
-	m.role = nil
+	m.role_id = nil
+	m.addrole_id = nil
 }
 
 // SetPermissionID sets the "permission_id" field.
 func (m *RolePermissionMutation) SetPermissionID(i int64) {
-	m.permission = &i
+	m.permission_id = &i
+	m.addpermission_id = nil
 }
 
 // PermissionID returns the value of the "permission_id" field in the mutation.
 func (m *RolePermissionMutation) PermissionID() (r int64, exists bool) {
-	v := m.permission
+	v := m.permission_id
 	if v == nil {
 		return
 	}
@@ -4101,9 +4088,28 @@ func (m *RolePermissionMutation) OldPermissionID(ctx context.Context) (v int64, 
 	return oldValue.PermissionID, nil
 }
 
+// AddPermissionID adds i to the "permission_id" field.
+func (m *RolePermissionMutation) AddPermissionID(i int64) {
+	if m.addpermission_id != nil {
+		*m.addpermission_id += i
+	} else {
+		m.addpermission_id = &i
+	}
+}
+
+// AddedPermissionID returns the value that was added to the "permission_id" field in this mutation.
+func (m *RolePermissionMutation) AddedPermissionID() (r int64, exists bool) {
+	v := m.addpermission_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
 // ResetPermissionID resets all changes to the "permission_id" field.
 func (m *RolePermissionMutation) ResetPermissionID() {
-	m.permission = nil
+	m.permission_id = nil
+	m.addpermission_id = nil
 }
 
 // SetCreatedAt sets the "created_at" field.
@@ -4142,60 +4148,6 @@ func (m *RolePermissionMutation) ResetCreatedAt() {
 	m.created_at = nil
 }
 
-// ClearRole clears the "role" edge to the Role entity.
-func (m *RolePermissionMutation) ClearRole() {
-	m.clearedrole = true
-	m.clearedFields[rolepermission.FieldRoleID] = struct{}{}
-}
-
-// RoleCleared reports if the "role" edge to the Role entity was cleared.
-func (m *RolePermissionMutation) RoleCleared() bool {
-	return m.clearedrole
-}
-
-// RoleIDs returns the "role" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// RoleID instead. It exists only for internal usage by the builders.
-func (m *RolePermissionMutation) RoleIDs() (ids []int64) {
-	if id := m.role; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetRole resets all changes to the "role" edge.
-func (m *RolePermissionMutation) ResetRole() {
-	m.role = nil
-	m.clearedrole = false
-}
-
-// ClearPermission clears the "permission" edge to the Permission entity.
-func (m *RolePermissionMutation) ClearPermission() {
-	m.clearedpermission = true
-	m.clearedFields[rolepermission.FieldPermissionID] = struct{}{}
-}
-
-// PermissionCleared reports if the "permission" edge to the Permission entity was cleared.
-func (m *RolePermissionMutation) PermissionCleared() bool {
-	return m.clearedpermission
-}
-
-// PermissionIDs returns the "permission" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// PermissionID instead. It exists only for internal usage by the builders.
-func (m *RolePermissionMutation) PermissionIDs() (ids []int64) {
-	if id := m.permission; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetPermission resets all changes to the "permission" edge.
-func (m *RolePermissionMutation) ResetPermission() {
-	m.permission = nil
-	m.clearedpermission = false
-}
-
 // Where appends a list predicates to the RolePermissionMutation builder.
 func (m *RolePermissionMutation) Where(ps ...predicate.RolePermission) {
 	m.predicates = append(m.predicates, ps...)
@@ -4231,10 +4183,10 @@ func (m *RolePermissionMutation) Type() string {
 // AddedFields().
 func (m *RolePermissionMutation) Fields() []string {
 	fields := make([]string, 0, 3)
-	if m.role != nil {
+	if m.role_id != nil {
 		fields = append(fields, rolepermission.FieldRoleID)
 	}
-	if m.permission != nil {
+	if m.permission_id != nil {
 		fields = append(fields, rolepermission.FieldPermissionID)
 	}
 	if m.created_at != nil {
@@ -4307,6 +4259,12 @@ func (m *RolePermissionMutation) SetField(name string, value ent.Value) error {
 // this mutation.
 func (m *RolePermissionMutation) AddedFields() []string {
 	var fields []string
+	if m.addrole_id != nil {
+		fields = append(fields, rolepermission.FieldRoleID)
+	}
+	if m.addpermission_id != nil {
+		fields = append(fields, rolepermission.FieldPermissionID)
+	}
 	return fields
 }
 
@@ -4315,6 +4273,10 @@ func (m *RolePermissionMutation) AddedFields() []string {
 // was not set, or was not defined in the schema.
 func (m *RolePermissionMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
+	case rolepermission.FieldRoleID:
+		return m.AddedRoleID()
+	case rolepermission.FieldPermissionID:
+		return m.AddedPermissionID()
 	}
 	return nil, false
 }
@@ -4324,6 +4286,20 @@ func (m *RolePermissionMutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *RolePermissionMutation) AddField(name string, value ent.Value) error {
 	switch name {
+	case rolepermission.FieldRoleID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRoleID(v)
+		return nil
+	case rolepermission.FieldPermissionID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPermissionID(v)
+		return nil
 	}
 	return fmt.Errorf("unknown RolePermission numeric field %s", name)
 }
@@ -4366,35 +4342,19 @@ func (m *RolePermissionMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *RolePermissionMutation) AddedEdges() []string {
-	edges := make([]string, 0, 2)
-	if m.role != nil {
-		edges = append(edges, rolepermission.EdgeRole)
-	}
-	if m.permission != nil {
-		edges = append(edges, rolepermission.EdgePermission)
-	}
+	edges := make([]string, 0, 0)
 	return edges
 }
 
 // AddedIDs returns all IDs (to other nodes) that were added for the given edge
 // name in this mutation.
 func (m *RolePermissionMutation) AddedIDs(name string) []ent.Value {
-	switch name {
-	case rolepermission.EdgeRole:
-		if id := m.role; id != nil {
-			return []ent.Value{*id}
-		}
-	case rolepermission.EdgePermission:
-		if id := m.permission; id != nil {
-			return []ent.Value{*id}
-		}
-	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *RolePermissionMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 0)
 	return edges
 }
 
@@ -4406,53 +4366,25 @@ func (m *RolePermissionMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *RolePermissionMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 2)
-	if m.clearedrole {
-		edges = append(edges, rolepermission.EdgeRole)
-	}
-	if m.clearedpermission {
-		edges = append(edges, rolepermission.EdgePermission)
-	}
+	edges := make([]string, 0, 0)
 	return edges
 }
 
 // EdgeCleared returns a boolean which indicates if the edge with the given name
 // was cleared in this mutation.
 func (m *RolePermissionMutation) EdgeCleared(name string) bool {
-	switch name {
-	case rolepermission.EdgeRole:
-		return m.clearedrole
-	case rolepermission.EdgePermission:
-		return m.clearedpermission
-	}
 	return false
 }
 
 // ClearEdge clears the value of the edge with the given name. It returns an error
 // if that edge is not defined in the schema.
 func (m *RolePermissionMutation) ClearEdge(name string) error {
-	switch name {
-	case rolepermission.EdgeRole:
-		m.ClearRole()
-		return nil
-	case rolepermission.EdgePermission:
-		m.ClearPermission()
-		return nil
-	}
 	return fmt.Errorf("unknown RolePermission unique edge %s", name)
 }
 
 // ResetEdge resets all changes to the edge with the given name in this mutation.
 // It returns an error if the edge is not defined in the schema.
 func (m *RolePermissionMutation) ResetEdge(name string) error {
-	switch name {
-	case rolepermission.EdgeRole:
-		m.ResetRole()
-		return nil
-	case rolepermission.EdgePermission:
-		m.ResetPermission()
-		return nil
-	}
 	return fmt.Errorf("unknown RolePermission edge %s", name)
 }
 
@@ -5350,12 +5282,12 @@ type UserRoleMutation struct {
 	op            Op
 	typ           string
 	id            *int64
+	user_id       *int64
+	adduser_id    *int64
+	role_id       *int64
+	addrole_id    *int64
 	created_at    *time.Time
 	clearedFields map[string]struct{}
-	user          *int64
-	cleareduser   bool
-	role          *int64
-	clearedrole   bool
 	done          bool
 	oldValue      func(context.Context) (*UserRole, error)
 	predicates    []predicate.UserRole
@@ -5467,12 +5399,13 @@ func (m *UserRoleMutation) IDs(ctx context.Context) ([]int64, error) {
 
 // SetUserID sets the "user_id" field.
 func (m *UserRoleMutation) SetUserID(i int64) {
-	m.user = &i
+	m.user_id = &i
+	m.adduser_id = nil
 }
 
 // UserID returns the value of the "user_id" field in the mutation.
 func (m *UserRoleMutation) UserID() (r int64, exists bool) {
-	v := m.user
+	v := m.user_id
 	if v == nil {
 		return
 	}
@@ -5496,19 +5429,39 @@ func (m *UserRoleMutation) OldUserID(ctx context.Context) (v int64, err error) {
 	return oldValue.UserID, nil
 }
 
+// AddUserID adds i to the "user_id" field.
+func (m *UserRoleMutation) AddUserID(i int64) {
+	if m.adduser_id != nil {
+		*m.adduser_id += i
+	} else {
+		m.adduser_id = &i
+	}
+}
+
+// AddedUserID returns the value that was added to the "user_id" field in this mutation.
+func (m *UserRoleMutation) AddedUserID() (r int64, exists bool) {
+	v := m.adduser_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
 // ResetUserID resets all changes to the "user_id" field.
 func (m *UserRoleMutation) ResetUserID() {
-	m.user = nil
+	m.user_id = nil
+	m.adduser_id = nil
 }
 
 // SetRoleID sets the "role_id" field.
 func (m *UserRoleMutation) SetRoleID(i int64) {
-	m.role = &i
+	m.role_id = &i
+	m.addrole_id = nil
 }
 
 // RoleID returns the value of the "role_id" field in the mutation.
 func (m *UserRoleMutation) RoleID() (r int64, exists bool) {
-	v := m.role
+	v := m.role_id
 	if v == nil {
 		return
 	}
@@ -5532,9 +5485,28 @@ func (m *UserRoleMutation) OldRoleID(ctx context.Context) (v int64, err error) {
 	return oldValue.RoleID, nil
 }
 
+// AddRoleID adds i to the "role_id" field.
+func (m *UserRoleMutation) AddRoleID(i int64) {
+	if m.addrole_id != nil {
+		*m.addrole_id += i
+	} else {
+		m.addrole_id = &i
+	}
+}
+
+// AddedRoleID returns the value that was added to the "role_id" field in this mutation.
+func (m *UserRoleMutation) AddedRoleID() (r int64, exists bool) {
+	v := m.addrole_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
 // ResetRoleID resets all changes to the "role_id" field.
 func (m *UserRoleMutation) ResetRoleID() {
-	m.role = nil
+	m.role_id = nil
+	m.addrole_id = nil
 }
 
 // SetCreatedAt sets the "created_at" field.
@@ -5573,60 +5545,6 @@ func (m *UserRoleMutation) ResetCreatedAt() {
 	m.created_at = nil
 }
 
-// ClearUser clears the "user" edge to the User entity.
-func (m *UserRoleMutation) ClearUser() {
-	m.cleareduser = true
-	m.clearedFields[userrole.FieldUserID] = struct{}{}
-}
-
-// UserCleared reports if the "user" edge to the User entity was cleared.
-func (m *UserRoleMutation) UserCleared() bool {
-	return m.cleareduser
-}
-
-// UserIDs returns the "user" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// UserID instead. It exists only for internal usage by the builders.
-func (m *UserRoleMutation) UserIDs() (ids []int64) {
-	if id := m.user; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetUser resets all changes to the "user" edge.
-func (m *UserRoleMutation) ResetUser() {
-	m.user = nil
-	m.cleareduser = false
-}
-
-// ClearRole clears the "role" edge to the Role entity.
-func (m *UserRoleMutation) ClearRole() {
-	m.clearedrole = true
-	m.clearedFields[userrole.FieldRoleID] = struct{}{}
-}
-
-// RoleCleared reports if the "role" edge to the Role entity was cleared.
-func (m *UserRoleMutation) RoleCleared() bool {
-	return m.clearedrole
-}
-
-// RoleIDs returns the "role" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// RoleID instead. It exists only for internal usage by the builders.
-func (m *UserRoleMutation) RoleIDs() (ids []int64) {
-	if id := m.role; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetRole resets all changes to the "role" edge.
-func (m *UserRoleMutation) ResetRole() {
-	m.role = nil
-	m.clearedrole = false
-}
-
 // Where appends a list predicates to the UserRoleMutation builder.
 func (m *UserRoleMutation) Where(ps ...predicate.UserRole) {
 	m.predicates = append(m.predicates, ps...)
@@ -5662,10 +5580,10 @@ func (m *UserRoleMutation) Type() string {
 // AddedFields().
 func (m *UserRoleMutation) Fields() []string {
 	fields := make([]string, 0, 3)
-	if m.user != nil {
+	if m.user_id != nil {
 		fields = append(fields, userrole.FieldUserID)
 	}
-	if m.role != nil {
+	if m.role_id != nil {
 		fields = append(fields, userrole.FieldRoleID)
 	}
 	if m.created_at != nil {
@@ -5738,6 +5656,12 @@ func (m *UserRoleMutation) SetField(name string, value ent.Value) error {
 // this mutation.
 func (m *UserRoleMutation) AddedFields() []string {
 	var fields []string
+	if m.adduser_id != nil {
+		fields = append(fields, userrole.FieldUserID)
+	}
+	if m.addrole_id != nil {
+		fields = append(fields, userrole.FieldRoleID)
+	}
 	return fields
 }
 
@@ -5746,6 +5670,10 @@ func (m *UserRoleMutation) AddedFields() []string {
 // was not set, or was not defined in the schema.
 func (m *UserRoleMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
+	case userrole.FieldUserID:
+		return m.AddedUserID()
+	case userrole.FieldRoleID:
+		return m.AddedRoleID()
 	}
 	return nil, false
 }
@@ -5755,6 +5683,20 @@ func (m *UserRoleMutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *UserRoleMutation) AddField(name string, value ent.Value) error {
 	switch name {
+	case userrole.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUserID(v)
+		return nil
+	case userrole.FieldRoleID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRoleID(v)
+		return nil
 	}
 	return fmt.Errorf("unknown UserRole numeric field %s", name)
 }
@@ -5797,35 +5739,19 @@ func (m *UserRoleMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *UserRoleMutation) AddedEdges() []string {
-	edges := make([]string, 0, 2)
-	if m.user != nil {
-		edges = append(edges, userrole.EdgeUser)
-	}
-	if m.role != nil {
-		edges = append(edges, userrole.EdgeRole)
-	}
+	edges := make([]string, 0, 0)
 	return edges
 }
 
 // AddedIDs returns all IDs (to other nodes) that were added for the given edge
 // name in this mutation.
 func (m *UserRoleMutation) AddedIDs(name string) []ent.Value {
-	switch name {
-	case userrole.EdgeUser:
-		if id := m.user; id != nil {
-			return []ent.Value{*id}
-		}
-	case userrole.EdgeRole:
-		if id := m.role; id != nil {
-			return []ent.Value{*id}
-		}
-	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *UserRoleMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 0)
 	return edges
 }
 
@@ -5837,52 +5763,24 @@ func (m *UserRoleMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *UserRoleMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 2)
-	if m.cleareduser {
-		edges = append(edges, userrole.EdgeUser)
-	}
-	if m.clearedrole {
-		edges = append(edges, userrole.EdgeRole)
-	}
+	edges := make([]string, 0, 0)
 	return edges
 }
 
 // EdgeCleared returns a boolean which indicates if the edge with the given name
 // was cleared in this mutation.
 func (m *UserRoleMutation) EdgeCleared(name string) bool {
-	switch name {
-	case userrole.EdgeUser:
-		return m.cleareduser
-	case userrole.EdgeRole:
-		return m.clearedrole
-	}
 	return false
 }
 
 // ClearEdge clears the value of the edge with the given name. It returns an error
 // if that edge is not defined in the schema.
 func (m *UserRoleMutation) ClearEdge(name string) error {
-	switch name {
-	case userrole.EdgeUser:
-		m.ClearUser()
-		return nil
-	case userrole.EdgeRole:
-		m.ClearRole()
-		return nil
-	}
 	return fmt.Errorf("unknown UserRole unique edge %s", name)
 }
 
 // ResetEdge resets all changes to the edge with the given name in this mutation.
 // It returns an error if the edge is not defined in the schema.
 func (m *UserRoleMutation) ResetEdge(name string) error {
-	switch name {
-	case userrole.EdgeUser:
-		m.ResetUser()
-		return nil
-	case userrole.EdgeRole:
-		m.ResetRole()
-		return nil
-	}
 	return fmt.Errorf("unknown UserRole edge %s", name)
 }

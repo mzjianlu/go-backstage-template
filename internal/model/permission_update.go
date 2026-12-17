@@ -6,16 +6,16 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/mzjianlu/go-backstage-template/common/enum"
-	"github.com/mzjianlu/go-backstage-template/common/types"
-	"github.com/mzjianlu/go-backstage-template/internal/model/permission"
-	"github.com/mzjianlu/go-backstage-template/internal/model/predicate"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
+	"github.com/mzjianlu/go-backstage-template/common/enum"
+	"github.com/mzjianlu/go-backstage-template/common/types"
+	"github.com/mzjianlu/go-backstage-template/internal/model/permission"
+	"github.com/mzjianlu/go-backstage-template/internal/model/predicate"
 )
 
 // PermissionUpdate is the builder for updating Permission entities.

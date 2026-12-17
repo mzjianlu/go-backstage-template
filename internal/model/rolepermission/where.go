@@ -3,11 +3,10 @@
 package rolepermission
 
 import (
-	"github.com/mzjianlu/go-backstage-template/internal/model/predicate"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
-	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/mzjianlu/go-backstage-template/internal/model/predicate"
 )
 
 // ID filters vertices based on their ID field.
@@ -90,6 +89,26 @@ func RoleIDNotIn(vs ...int64) predicate.RolePermission {
 	return predicate.RolePermission(sql.FieldNotIn(FieldRoleID, vs...))
 }
 
+// RoleIDGT applies the GT predicate on the "role_id" field.
+func RoleIDGT(v int64) predicate.RolePermission {
+	return predicate.RolePermission(sql.FieldGT(FieldRoleID, v))
+}
+
+// RoleIDGTE applies the GTE predicate on the "role_id" field.
+func RoleIDGTE(v int64) predicate.RolePermission {
+	return predicate.RolePermission(sql.FieldGTE(FieldRoleID, v))
+}
+
+// RoleIDLT applies the LT predicate on the "role_id" field.
+func RoleIDLT(v int64) predicate.RolePermission {
+	return predicate.RolePermission(sql.FieldLT(FieldRoleID, v))
+}
+
+// RoleIDLTE applies the LTE predicate on the "role_id" field.
+func RoleIDLTE(v int64) predicate.RolePermission {
+	return predicate.RolePermission(sql.FieldLTE(FieldRoleID, v))
+}
+
 // PermissionIDEQ applies the EQ predicate on the "permission_id" field.
 func PermissionIDEQ(v int64) predicate.RolePermission {
 	return predicate.RolePermission(sql.FieldEQ(FieldPermissionID, v))
@@ -108,6 +127,26 @@ func PermissionIDIn(vs ...int64) predicate.RolePermission {
 // PermissionIDNotIn applies the NotIn predicate on the "permission_id" field.
 func PermissionIDNotIn(vs ...int64) predicate.RolePermission {
 	return predicate.RolePermission(sql.FieldNotIn(FieldPermissionID, vs...))
+}
+
+// PermissionIDGT applies the GT predicate on the "permission_id" field.
+func PermissionIDGT(v int64) predicate.RolePermission {
+	return predicate.RolePermission(sql.FieldGT(FieldPermissionID, v))
+}
+
+// PermissionIDGTE applies the GTE predicate on the "permission_id" field.
+func PermissionIDGTE(v int64) predicate.RolePermission {
+	return predicate.RolePermission(sql.FieldGTE(FieldPermissionID, v))
+}
+
+// PermissionIDLT applies the LT predicate on the "permission_id" field.
+func PermissionIDLT(v int64) predicate.RolePermission {
+	return predicate.RolePermission(sql.FieldLT(FieldPermissionID, v))
+}
+
+// PermissionIDLTE applies the LTE predicate on the "permission_id" field.
+func PermissionIDLTE(v int64) predicate.RolePermission {
+	return predicate.RolePermission(sql.FieldLTE(FieldPermissionID, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -148,52 +187,6 @@ func CreatedAtLT(v time.Time) predicate.RolePermission {
 // CreatedAtLTE applies the LTE predicate on the "created_at" field.
 func CreatedAtLTE(v time.Time) predicate.RolePermission {
 	return predicate.RolePermission(sql.FieldLTE(FieldCreatedAt, v))
-}
-
-// HasRole applies the HasEdge predicate on the "role" edge.
-func HasRole() predicate.RolePermission {
-	return predicate.RolePermission(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, RoleTable, RoleColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasRoleWith applies the HasEdge predicate on the "role" edge with a given conditions (other predicates).
-func HasRoleWith(preds ...predicate.Role) predicate.RolePermission {
-	return predicate.RolePermission(func(s *sql.Selector) {
-		step := newRoleStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
-// HasPermission applies the HasEdge predicate on the "permission" edge.
-func HasPermission() predicate.RolePermission {
-	return predicate.RolePermission(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, PermissionTable, PermissionColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasPermissionWith applies the HasEdge predicate on the "permission" edge with a given conditions (other predicates).
-func HasPermissionWith(preds ...predicate.Permission) predicate.RolePermission {
-	return predicate.RolePermission(func(s *sql.Selector) {
-		step := newPermissionStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
 }
 
 // And groups predicates with the AND operator between them.

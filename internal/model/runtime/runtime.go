@@ -3,6 +3,8 @@
 package runtime
 
 import (
+	"time"
+
 	"github.com/mzjianlu/go-backstage-template/common/enum"
 	"github.com/mzjianlu/go-backstage-template/common/types"
 	"github.com/mzjianlu/go-backstage-template/internal/model/file"
@@ -14,7 +16,6 @@ import (
 	"github.com/mzjianlu/go-backstage-template/internal/model/user"
 	"github.com/mzjianlu/go-backstage-template/internal/model/userrole"
 	"github.com/mzjianlu/go-backstage-template/schema/model"
-	"time"
 )
 
 // The init function reads all schema descriptors with runtime code

@@ -3,11 +3,10 @@
 package rolemenu
 
 import (
-	"github.com/mzjianlu/go-backstage-template/internal/model/predicate"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
-	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/mzjianlu/go-backstage-template/internal/model/predicate"
 )
 
 // ID filters vertices based on their ID field.
@@ -90,6 +89,26 @@ func RoleIDNotIn(vs ...int64) predicate.RoleMenu {
 	return predicate.RoleMenu(sql.FieldNotIn(FieldRoleID, vs...))
 }
 
+// RoleIDGT applies the GT predicate on the "role_id" field.
+func RoleIDGT(v int64) predicate.RoleMenu {
+	return predicate.RoleMenu(sql.FieldGT(FieldRoleID, v))
+}
+
+// RoleIDGTE applies the GTE predicate on the "role_id" field.
+func RoleIDGTE(v int64) predicate.RoleMenu {
+	return predicate.RoleMenu(sql.FieldGTE(FieldRoleID, v))
+}
+
+// RoleIDLT applies the LT predicate on the "role_id" field.
+func RoleIDLT(v int64) predicate.RoleMenu {
+	return predicate.RoleMenu(sql.FieldLT(FieldRoleID, v))
+}
+
+// RoleIDLTE applies the LTE predicate on the "role_id" field.
+func RoleIDLTE(v int64) predicate.RoleMenu {
+	return predicate.RoleMenu(sql.FieldLTE(FieldRoleID, v))
+}
+
 // MenuIDEQ applies the EQ predicate on the "menu_id" field.
 func MenuIDEQ(v int64) predicate.RoleMenu {
 	return predicate.RoleMenu(sql.FieldEQ(FieldMenuID, v))
@@ -108,6 +127,26 @@ func MenuIDIn(vs ...int64) predicate.RoleMenu {
 // MenuIDNotIn applies the NotIn predicate on the "menu_id" field.
 func MenuIDNotIn(vs ...int64) predicate.RoleMenu {
 	return predicate.RoleMenu(sql.FieldNotIn(FieldMenuID, vs...))
+}
+
+// MenuIDGT applies the GT predicate on the "menu_id" field.
+func MenuIDGT(v int64) predicate.RoleMenu {
+	return predicate.RoleMenu(sql.FieldGT(FieldMenuID, v))
+}
+
+// MenuIDGTE applies the GTE predicate on the "menu_id" field.
+func MenuIDGTE(v int64) predicate.RoleMenu {
+	return predicate.RoleMenu(sql.FieldGTE(FieldMenuID, v))
+}
+
+// MenuIDLT applies the LT predicate on the "menu_id" field.
+func MenuIDLT(v int64) predicate.RoleMenu {
+	return predicate.RoleMenu(sql.FieldLT(FieldMenuID, v))
+}
+
+// MenuIDLTE applies the LTE predicate on the "menu_id" field.
+func MenuIDLTE(v int64) predicate.RoleMenu {
+	return predicate.RoleMenu(sql.FieldLTE(FieldMenuID, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -148,52 +187,6 @@ func CreatedAtLT(v time.Time) predicate.RoleMenu {
 // CreatedAtLTE applies the LTE predicate on the "created_at" field.
 func CreatedAtLTE(v time.Time) predicate.RoleMenu {
 	return predicate.RoleMenu(sql.FieldLTE(FieldCreatedAt, v))
-}
-
-// HasRole applies the HasEdge predicate on the "role" edge.
-func HasRole() predicate.RoleMenu {
-	return predicate.RoleMenu(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, RoleTable, RoleColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasRoleWith applies the HasEdge predicate on the "role" edge with a given conditions (other predicates).
-func HasRoleWith(preds ...predicate.Role) predicate.RoleMenu {
-	return predicate.RoleMenu(func(s *sql.Selector) {
-		step := newRoleStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
-// HasMenu applies the HasEdge predicate on the "menu" edge.
-func HasMenu() predicate.RoleMenu {
-	return predicate.RoleMenu(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, MenuTable, MenuColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasMenuWith applies the HasEdge predicate on the "menu" edge with a given conditions (other predicates).
-func HasMenuWith(preds ...predicate.Menu) predicate.RoleMenu {
-	return predicate.RoleMenu(func(s *sql.Selector) {
-		step := newMenuStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
 }
 
 // And groups predicates with the AND operator between them.

@@ -361,10 +361,24 @@ func syncRolePermissionsFromMenus(ctx context.Context, client *model.Client, nod
 		if role.Code == constant.AdminRoleCode {
 			continue
 		}
-		menus, err := client.RoleMenu.Query().
-			Where(roleMenuModel.RoleIDEQ(role.ID)).
-			QueryMenu().
-			All(ctx)
+		links, err := client.RoleMenu.Query().Where(roleMenuModel.RoleIDEQ(role.ID)).All(ctx)
+		if err != nil {
+			logz.Error("查询角色菜单失败", logz.String("code", role.Code), logz.Err(err))
+			return fmt.Errorf("查询角色菜单失败")
+		}
+		menuIDs := make([]int64, 0, len(links))
+		seenMenu := make(map[int64]struct{}, len(links))
+		for _, link := range links {
+			if _, ok := seenMenu[link.MenuID]; ok {
+				continue
+			}
+			seenMenu[link.MenuID] = struct{}{}
+			menuIDs = append(menuIDs, link.MenuID)
+		}
+		var menus []*model.Menu
+		if len(menuIDs) > 0 {
+			menus, err = client.Menu.Query().Where(menuModel.IDIn(menuIDs...)).All(ctx)
+		}
 		if err != nil {
 			logz.Error("查询角色菜单失败", logz.String("code", role.Code), logz.Err(err))
 			return fmt.Errorf("查询角色菜单失败")

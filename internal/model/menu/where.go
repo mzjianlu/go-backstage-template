@@ -3,11 +3,11 @@
 package menu
 
 import (
-	"github.com/mzjianlu/go-backstage-template/common/enum"
-	"github.com/mzjianlu/go-backstage-template/internal/model/predicate"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
+	"github.com/mzjianlu/go-backstage-template/common/enum"
+	"github.com/mzjianlu/go-backstage-template/internal/model/predicate"
 )
 
 // ID filters vertices based on their ID field.

@@ -4,8 +4,8 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
-	"github.com/mzjianlu/go-databasts/ent_database/fields"
 	"github.com/mzjianlu/go-backstage-template/common/enum"
+	"github.com/mzjianlu/go-databasts/ent_database/fields"
 )
 
 // File 文件实体，字段对应汤圆本地上传结果。
@@ -45,11 +45,6 @@ func (File) Fields() []ent.Field {
 			Comment("后缀"),
 		fields.CreatedAt(),
 	}
-}
-
-// Edges 文件关联。
-func (File) Edges() []ent.Edge {
-	return nil
 }
 
 // Indexes 文件索引。

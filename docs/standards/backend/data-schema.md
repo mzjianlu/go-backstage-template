@@ -48,8 +48,6 @@ go generate ./schema/...
 |------|------|
 | `internal/dao/dao.go` | 汇总各表 Dao，缓存前缀 `SQL:` |
 | `internal/dao/<表>` | 该表的查询、写入、清缓存 |
-| `internal/dao/operate` | 把 `sql.Selector` 扫进切片 |
-| `internal/dao/<表>/*Row.go` | 只给本包分页扫描用的行结构 |
 
 新表要加 Dao 时，在领域包里实现，并挂到 `dao.Dao` 和 `dao.New`。不要在 Logic 里新建 ent client。
 
@@ -77,9 +75,15 @@ func (d *Dao) db(tx *model.Tx) *model.Client {
 
 - 找不到记录用 `model.IsNotFound`，对调用方返回 `nil, nil`。不要把「没有这条数据」当成系统错误。
 - 唯一约束冲突用 `model.IsConstraintError`。Logic 把它变成中文业务错误，例如「手机号已存在」。Dao 只返回 ent 或驱动错误。
-- 列表没有行时返回空切片，不返回 `nil` 切片。`operate.SQL` 已经做了这件事。
-- 分页先按主表计数和 `LIMIT`，再关联角色等多行数据，避免一条主记录因为关联被拆成多页。
-- 复杂条件用 ent 的 `sql.Selector`，经 `operate.SQL` 扫描。谓词放在 Dao 的未导出方法里。不要在 Logic 里拼 SQL。
+- 列表没有行时返回空切片，不返回 `nil` 切片。
+- 单表条件放在 Dao 里。不要在 Logic 里拼 SQL。
+
+关联查询不要 JOIN。
+
+- schema 不写 `Edges`。`UserRole`、`RoleMenu`、`RolePermission` 只保留外键列。
+- 先查中间表，抽出对方主键，再用 `IDIn` 查目标表。
+- 分页先对主表计数和 `LIMIT`，再按本页主键用上面的方式补关联。这样一条主记录不会因为多行关联被拆成多页。
+- 不要写 `JOIN` 或 `LEFT JOIN`。不要用 ent 的 `QueryXxx`、`WithXxx`，也不要用 `sql.Selector` 把关联表拼进同一次查询。
 
 读方法使用请求的 `context.Context`，不要另起 `context.Background()`。
 
@@ -101,6 +105,5 @@ func (d *Dao) db(tx *model.Tx) *model.Client {
 | `schema/model` | 表字段与长度 |
 | `internal/svc/instruct/migrate.go` | 启动迁移 |
 | `internal/dao/user/userDao.go` | `db`、创建、分页、`SetSql`、按 ID 删缓存 |
-| `internal/dao/operate/operate.go` | 选择器扫描 |
 | `internal/logic/user/createUserLogic.go` | 单表写入传 `nil`，约束错误转成中文 |
 | `internal/logic/init/createInitLogic.go` | 事务的开启、回滚和提交 |

@@ -5,14 +5,14 @@ package model
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/mzjianlu/go-backstage-template/common/enum"
-	"github.com/mzjianlu/go-backstage-template/common/types"
-	"github.com/mzjianlu/go-backstage-template/internal/model/permission"
 	"strings"
 	"time"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/mzjianlu/go-backstage-template/common/enum"
+	"github.com/mzjianlu/go-backstage-template/common/types"
+	"github.com/mzjianlu/go-backstage-template/internal/model/permission"
 )
 
 // Permission is the model entity for the Permission schema.

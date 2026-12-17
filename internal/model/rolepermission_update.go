@@ -6,12 +6,12 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/mzjianlu/go-backstage-template/internal/model/predicate"
-	"github.com/mzjianlu/go-backstage-template/internal/model/rolepermission"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/mzjianlu/go-backstage-template/internal/model/predicate"
+	"github.com/mzjianlu/go-backstage-template/internal/model/rolepermission"
 )
 
 // RolePermissionUpdate is the builder for updating RolePermission entities.
@@ -59,21 +59,7 @@ func (_u *RolePermissionUpdate) ExecX(ctx context.Context) {
 	}
 }
 
-// check runs all checks and user-defined validators on the builder.
-func (_u *RolePermissionUpdate) check() error {
-	if _u.mutation.RoleCleared() && len(_u.mutation.RoleIDs()) > 0 {
-		return errors.New(`model: clearing a required unique edge "RolePermission.role"`)
-	}
-	if _u.mutation.PermissionCleared() && len(_u.mutation.PermissionIDs()) > 0 {
-		return errors.New(`model: clearing a required unique edge "RolePermission.permission"`)
-	}
-	return nil
-}
-
 func (_u *RolePermissionUpdate) sqlSave(ctx context.Context) (_node int, err error) {
-	if err := _u.check(); err != nil {
-		return _node, err
-	}
 	_spec := sqlgraph.NewUpdateSpec(rolepermission.Table, rolepermission.Columns, sqlgraph.NewFieldSpec(rolepermission.FieldID, field.TypeInt64))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
@@ -147,21 +133,7 @@ func (_u *RolePermissionUpdateOne) ExecX(ctx context.Context) {
 	}
 }
 
-// check runs all checks and user-defined validators on the builder.
-func (_u *RolePermissionUpdateOne) check() error {
-	if _u.mutation.RoleCleared() && len(_u.mutation.RoleIDs()) > 0 {
-		return errors.New(`model: clearing a required unique edge "RolePermission.role"`)
-	}
-	if _u.mutation.PermissionCleared() && len(_u.mutation.PermissionIDs()) > 0 {
-		return errors.New(`model: clearing a required unique edge "RolePermission.permission"`)
-	}
-	return nil
-}
-
 func (_u *RolePermissionUpdateOne) sqlSave(ctx context.Context) (_node *RolePermission, err error) {
-	if err := _u.check(); err != nil {
-		return _node, err
-	}
 	_spec := sqlgraph.NewUpdateSpec(rolepermission.Table, rolepermission.Columns, sqlgraph.NewFieldSpec(rolepermission.FieldID, field.TypeInt64))
 	id, ok := _u.mutation.ID()
 	if !ok {
