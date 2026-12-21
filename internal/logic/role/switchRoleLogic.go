@@ -2,13 +2,13 @@ package role
 
 import (
 	"fmt"
+	"strconv"
 
-	"github.com/mzjianlu/go-backstage-template/common/constant"
-	"github.com/mzjianlu/go-backstage-template/common/enum"
+	"github.com/mzjianlu/go-backstage-template/internal/common/constant"
+	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
 	"github.com/mzjianlu/go-backstage-template/internal/types/req/role"
-	"github.com/mzjianlu/gokit/convert/typeconv"
 	"github.com/mzjianlu/tangyuan/core/httpx"
 	"github.com/mzjianlu/tangyuan/core/logz"
 )
@@ -26,7 +26,7 @@ func NewSwitchRoleLogic(c httpx.Context, svctx *svc.ServiceContext) *SwitchRoleL
 
 // SwitchRole 按 ID 更新角色启用/禁用状态，并刷新 Casbin 策略。
 func (l *SwitchRoleLogic) SwitchRole(r *role.RoleSwitchRequest) error {
-	id := typeconv.ParseInt64(r.ID)
+	id, _ := strconv.ParseInt(r.ID, 10, 64)
 	ctx := l.c.Request.Context()
 
 	role, err := l.svctx.Dao.Role.FindByID(ctx, id)

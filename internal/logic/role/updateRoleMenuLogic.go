@@ -2,13 +2,13 @@ package role
 
 import (
 	"fmt"
+	"strconv"
 
-	"github.com/mzjianlu/go-backstage-template/common/constant"
+	"github.com/mzjianlu/go-backstage-template/internal/common/constant"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
 	"github.com/mzjianlu/go-backstage-template/internal/types/req/role"
 	database "github.com/mzjianlu/go-databasts/ent_database"
-	"github.com/mzjianlu/gokit/convert/typeconv"
 	"github.com/mzjianlu/tangyuan/core/httpx"
 	"github.com/mzjianlu/tangyuan/core/logz"
 )
@@ -26,7 +26,7 @@ func NewUpdateRoleMenuLogic(c httpx.Context, svctx *svc.ServiceContext) *UpdateR
 
 // UpdateRoleMenu 覆盖保存角色菜单，并按菜单绑定的权限编码同步接口权限。
 func (l *UpdateRoleMenuLogic) UpdateRoleMenu(r *role.RoleMenuRequest) error {
-	roleID := typeconv.ParseInt64(r.ID)
+	roleID, _ := strconv.ParseInt(r.ID, 10, 64)
 	ctx := l.c.Request.Context()
 
 	role, err := l.svctx.Dao.Role.FindByID(ctx, roleID)
@@ -122,7 +122,7 @@ func uniqueMenuIDs(ids []string) []int64 {
 	out := make([]int64, 0, len(ids))
 	seen := make(map[int64]struct{}, len(ids))
 	for _, s := range ids {
-		id := typeconv.ParseInt64(s)
+		id, _ := strconv.ParseInt(s, 10, 64)
 		if _, ok := seen[id]; ok {
 			continue
 		}

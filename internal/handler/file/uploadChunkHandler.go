@@ -2,18 +2,21 @@ package file
 
 import (
 	"net/http"
+	"strconv"
 
-	"github.com/mzjianlu/gokit/convert/typeconv"
-	"github.com/mzjianlu/tangyuan/core/httpx"
-	"github.com/mzjianlu/go-backstage-template/common/constant"
+	"github.com/mzjianlu/go-backstage-template/internal/common/constant"
 	logicfile "github.com/mzjianlu/go-backstage-template/internal/logic/file"
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
 	reqfile "github.com/mzjianlu/go-backstage-template/internal/types/req/file"
+	"github.com/mzjianlu/tangyuan/core/httpx"
 )
 
 func parseFormInt(raw string) (int, bool) {
-	n := typeconv.ParseInt(raw)
-	return n, raw != "" && typeconv.FormatInt(n) == raw
+	n, err := strconv.Atoi(raw)
+	if err != nil {
+		return 0, false
+	}
+	return n, raw != "" && strconv.Itoa(n) == raw
 }
 
 // UploadChunkHandler 上传单个分片。

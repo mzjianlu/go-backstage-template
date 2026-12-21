@@ -10,7 +10,7 @@ import (
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/mzjianlu/go-backstage-template/common/enum"
+	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
 	"github.com/mzjianlu/go-backstage-template/internal/model/role"
 )
 

@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/mzjianlu/go-backstage-template/common/constant"
-	"github.com/mzjianlu/go-backstage-template/common/enum"
+	"github.com/mzjianlu/go-backstage-template/internal/common/constant"
+	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
 	"github.com/mzjianlu/gokit/snowflake"
 	"github.com/mzjianlu/tangyuan/core/logz"

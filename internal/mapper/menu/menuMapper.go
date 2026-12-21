@@ -1,7 +1,8 @@
 package menu
 
 import (
-	"github.com/mzjianlu/gokit/convert/typeconv"
+	"strconv"
+
 	"github.com/mzjianlu/go-backstage-template/internal/dto"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
 )
@@ -12,8 +13,8 @@ func MenuConverDto(m *model.Menu) dto.MenuDto {
 		return dto.MenuDto{}
 	}
 	return dto.MenuDto{
-		ID:       typeconv.FormatInt64(m.ID),
-		ParentID: typeconv.FormatInt64(m.ParentID),
+		ID:       strconv.FormatInt(m.ID, 10),
+		ParentID: strconv.FormatInt(m.ParentID, 10),
 		Name:     m.Name,
 		Type:     m.Type,
 		Path:     m.Path,

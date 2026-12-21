@@ -3,7 +3,7 @@ package role
 import (
 	"github.com/mzjianlu/gokit/validate"
 	"github.com/mzjianlu/gokit/validate/rules"
-	"github.com/mzjianlu/go-backstage-template/common/enum"
+	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
 )
 
 // RoleSwitchRequest 切换角色启用状态。

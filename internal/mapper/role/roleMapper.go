@@ -1,10 +1,11 @@
 package role
 
 import (
+	"strconv"
+
 	"github.com/mzjianlu/go-backstage-template/internal/dto"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
 	"github.com/mzjianlu/gokit/convert/timeconv"
-	"github.com/mzjianlu/gokit/convert/typeconv"
 )
 
 // RoleConverDto 将角色 model 与菜单列表转为 RoleDto；r 为 nil 时返回零值。
@@ -16,7 +17,7 @@ func RoleConverDto(r *model.Role, menus []dto.MenuDto) dto.RoleDto {
 		menus = []dto.MenuDto{}
 	}
 	return dto.RoleDto{
-		ID:          typeconv.FormatInt64(r.ID),
+		ID:          strconv.FormatInt(r.ID, 10),
 		Name:        r.Name,
 		Code:        r.Code,
 		Description: r.Description,

@@ -2,13 +2,13 @@ package user
 
 import (
 	"fmt"
+	"strconv"
 
-	"github.com/mzjianlu/go-backstage-template/common/enum"
+	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
 	"github.com/mzjianlu/go-backstage-template/internal/types/req/user"
 	database "github.com/mzjianlu/go-databasts/ent_database"
-	"github.com/mzjianlu/gokit/convert/typeconv"
 	"github.com/mzjianlu/tangyuan/core/httpx"
 	"github.com/mzjianlu/tangyuan/core/logz"
 )
@@ -27,7 +27,7 @@ func NewDeleteUserLogic(c httpx.Context, svctx *svc.ServiceContext) *DeleteUserL
 // DeleteUser 按主键删除单个用户。
 func (l *DeleteUserLogic) DeleteUser(r *user.UserDeleteRequest) error {
 	ctx := l.c.Request.Context()
-	id := typeconv.ParseInt64(r.ID)
+	id, _ := strconv.ParseInt(r.ID, 10, 64)
 
 	exist, err := l.svctx.Dao.User.FindByID(ctx, id)
 	if err != nil {

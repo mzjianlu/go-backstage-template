@@ -2,13 +2,13 @@ package role
 
 import (
 	"fmt"
+	"strconv"
 
-	"github.com/mzjianlu/go-backstage-template/common/constant"
+	"github.com/mzjianlu/go-backstage-template/internal/common/constant"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
 	"github.com/mzjianlu/go-backstage-template/internal/types/req/role"
 	database "github.com/mzjianlu/go-databasts/ent_database"
-	"github.com/mzjianlu/gokit/convert/typeconv"
 	"github.com/mzjianlu/tangyuan/core/httpx"
 	"github.com/mzjianlu/tangyuan/core/logz"
 )
@@ -33,7 +33,7 @@ func (l *BulkDeleteRoleLogic) BulkDeleteRole(r *role.RoleBulkDeleteRequest) erro
 	seen := make(map[int64]struct{}, len(r.IDs))
 	seenUsers := make(map[int64]struct{})
 	for _, raw := range r.IDs {
-		id := typeconv.ParseInt64(raw)
+		id, _ := strconv.ParseInt(raw, 10, 64)
 		if _, ok := seen[id]; ok {
 			continue
 		}

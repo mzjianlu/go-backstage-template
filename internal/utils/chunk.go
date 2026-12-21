@@ -2,10 +2,10 @@ package utils
 
 import (
 	"os"
+	"strconv"
 	"strings"
 
-	"github.com/mzjianlu/go-backstage-template/common/constant"
-	"github.com/mzjianlu/gokit/convert/typeconv"
+	"github.com/mzjianlu/go-backstage-template/internal/common/constant"
 	kitdir "github.com/mzjianlu/gokit/path/dir"
 	kitfile "github.com/mzjianlu/gokit/path/file"
 )
@@ -28,7 +28,7 @@ func ChunkPath(hash string, index int) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return kitdir.Join(dir, typeconv.FormatInt(index))
+	return kitdir.Join(dir, strconv.Itoa(index))
 }
 
 // ListUploaded 读取临时目录里已上传的分片序号。目录不存在时返回空切片。
@@ -53,8 +53,8 @@ func ListUploaded(hash string) ([]int, error) {
 		if strings.ContainsAny(name, `/\`) {
 			continue
 		}
-		idx := typeconv.ParseInt(name)
-		if typeconv.FormatInt(idx) != name || idx < 0 {
+		idx, err := strconv.Atoi(name)
+		if err != nil || strconv.Itoa(idx) != name || idx < 0 {
 			continue
 		}
 		out = append(out, idx)

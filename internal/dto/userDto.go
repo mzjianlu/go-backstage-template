@@ -1,8 +1,8 @@
 package dto
 
 import (
-	"github.com/mzjianlu/go-backstage-template/common/enum"
-	"github.com/mzjianlu/go-backstage-template/common/types"
+	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
+	"github.com/mzjianlu/go-backstage-template/internal/common/types"
 )
 
 // UserMenuDto 登录用户可见菜单，仅含前端展示与鉴权所需字段。

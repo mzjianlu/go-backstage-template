@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"reflect"
 
-	"github.com/mzjianlu/go-backstage-template/common/types"
+	"github.com/mzjianlu/go-backstage-template/internal/common/types"
 	"github.com/mzjianlu/go-backstage-template/etc"
 	"github.com/mzjianlu/gokit/serializable/json"
 	"github.com/mzjianlu/tangyuan/core/logz"

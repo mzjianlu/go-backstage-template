@@ -10,7 +10,7 @@
 
 请求类型不要直接当响应返回。model 不要直接交给 Handler。
 
-对外 ID 用十进制字符串。库内和雪花节点使用 `int64`。转换用 `gokit/convert/typeconv` 的 `FormatInt64`。
+对外 ID 用十进制字符串。库内和雪花节点使用 `int64`。转换用标准库 `strconv` 的 `FormatInt`。
 
 结构体字段使用 `json` 标签，与现有请求保持蛇形或已有名字，不要同一资源两套字段名。
 

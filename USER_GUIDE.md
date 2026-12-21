@@ -44,7 +44,7 @@ go run .
 
 | 方法 | 路径 | 作用 |
 |------|------|------|
-| `GET` | `/file/:mode/:name` | 读取已上传文件 |
+| `GET` | `/file/:name` | 读取已上传文件 |
 | `POST` | `/file/chunk/init` | 初始化分片 |
 | `POST` | `/file/chunk` | 上传一片 |
 | `GET` | `/file/chunk/:hash` | 查询已上传分片 |

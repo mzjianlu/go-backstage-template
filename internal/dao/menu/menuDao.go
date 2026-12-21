@@ -5,7 +5,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/mzjianlu/go-backstage-template/common/enum"
+	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
 	"github.com/mzjianlu/go-backstage-template/internal/dto"
 	menuMapper "github.com/mzjianlu/go-backstage-template/internal/mapper/menu"
 	"github.com/mzjianlu/go-backstage-template/internal/model"

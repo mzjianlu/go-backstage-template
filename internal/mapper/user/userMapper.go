@@ -1,10 +1,11 @@
 package user
 
 import (
+	"strconv"
+
 	"github.com/mzjianlu/go-backstage-template/internal/dto"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
 	"github.com/mzjianlu/gokit/convert/timeconv"
-	"github.com/mzjianlu/gokit/convert/typeconv"
 )
 
 // UserConverDto 将用户 model、角色编码、角色 ID、可见菜单与权限编码转为 UserDto；u 为 nil 时返回零值。
@@ -25,7 +26,7 @@ func UserConverDto(u *model.User, roleCodes, roleIDs []string, menus []dto.UserM
 		permissionCodes = []string{}
 	}
 	return dto.UserDto{
-		ID:              typeconv.FormatInt64(u.ID),
+		ID:              strconv.FormatInt(u.ID, 10),
 		Nickname:        u.Nickname,
 		Phone:           u.Phone,
 		Extra:           u.Extra,

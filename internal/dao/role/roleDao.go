@@ -4,10 +4,11 @@ import (
 	"context"
 	"errors"
 	"sort"
+	"strconv"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
-	"github.com/mzjianlu/go-backstage-template/common/enum"
+	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
 	"github.com/mzjianlu/go-backstage-template/internal/dto"
 	menuMapper "github.com/mzjianlu/go-backstage-template/internal/mapper/menu"
 	roleMapper "github.com/mzjianlu/go-backstage-template/internal/mapper/role"
@@ -20,7 +21,6 @@ import (
 	"github.com/mzjianlu/go-backstage-template/internal/types/req/role"
 	"github.com/mzjianlu/go-backstage-template/internal/types/resp"
 	"github.com/mzjianlu/go-redis/client"
-	"github.com/mzjianlu/gokit/convert/typeconv"
 	"github.com/mzjianlu/gokit/system"
 )
 
@@ -186,7 +186,7 @@ func (d *Dao) FindByCode(ctx context.Context, code string) (*dto.RoleDto, error)
 // FindByID 按主键查询角色及菜单；通过 SetSql 读缓存，未命中则查库并回写。
 // 缓存不可用时返回系统错误，不打穿数据库。不存在时返回 nil, nil。
 func (d *Dao) FindByID(ctx context.Context, id int64) (*dto.RoleDto, error) {
-	key := d.cacheKey + system.CallerName() + ":" + typeconv.FormatInt64(id)
+	key := d.cacheKey + system.CallerName() + ":" + strconv.FormatInt(id, 10)
 
 	var out dto.RoleDto
 	err := d.rdb.SetSql(ctx, key, &out, func(ctx context.Context) (any, error) {
@@ -359,7 +359,7 @@ func (d *Dao) Selector(ctx context.Context) ([]resp.Option[string], error) {
 	items := make([]resp.Option[string], 0, len(rows))
 	for _, row := range rows {
 		items = append(items, resp.Option[string]{
-			Value: typeconv.FormatInt64(row.ID),
+			Value: strconv.FormatInt(row.ID, 10),
 			Label: row.Name,
 		})
 	}
@@ -380,7 +380,7 @@ func (d *Dao) DelCache(ctx context.Context) (int64, error) {
 
 // DelCacheByID 删除指定角色 ID 的 SQL 缓存。缓存未启用时为空操作。
 func (d *Dao) DelCacheByID(ctx context.Context, id int64) (int64, error) {
-	return d.delCacheBySuffix(ctx, typeconv.FormatInt64(id))
+	return d.delCacheBySuffix(ctx, strconv.FormatInt(id, 10))
 }
 
 // DelCacheByCode 删除指定角色编码的 SQL 缓存。缓存未启用时为空操作。

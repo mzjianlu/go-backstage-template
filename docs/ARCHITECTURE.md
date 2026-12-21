@@ -64,7 +64,7 @@ sequenceDiagram
 | 分组 | 中间件 | 例子 |
 |------|--------|------|
 | 公开 | 无 | `POST /login`、`POST /refresh/token`、`POST /init`、`GET /init/status` |
-| 已登录 | JWT | `GET /menu/tree`、`GET /user/current`、`GET /file/:mode/:name`、分片上传 |
+| 已登录 | JWT | `GET /menu/tree`、`GET /user/current`、`GET /file/:name`、分片上传 |
 | `/user`、`/role` | JWT 和 Casbin | 用户与角色的增删改查 |
 
 访问令牌和刷新令牌存在 Redis，键按用户 ID。退出、改密码、禁用用户时删除这对令牌。
@@ -84,7 +84,7 @@ sequenceDiagram
 | 初始化 | `/init` | 创始人用户 |
 | 用户 | `/user` | `users`、`user_roles` |
 | 角色 | `/role` | `roles`、`role_menus`、`role_permissions` |
-| 文件 | `/file` | `files`，磁盘目录按存储模式 |
+| 文件 | `/file` | `files`，磁盘在 `resources/file` |
 
 用户、角色、权限、菜单的关系是：用户对角色，角色对权限，角色对菜单。权限和菜单的初始内容在 `etc/casbin/`，权限和菜单 JSON 编译进二进制。
 

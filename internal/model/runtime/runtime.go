@@ -5,8 +5,8 @@ package runtime
 import (
 	"time"
 
-	"github.com/mzjianlu/go-backstage-template/common/enum"
-	"github.com/mzjianlu/go-backstage-template/common/types"
+	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
+	"github.com/mzjianlu/go-backstage-template/internal/common/types"
 	"github.com/mzjianlu/go-backstage-template/internal/model/file"
 	"github.com/mzjianlu/go-backstage-template/internal/model/menu"
 	"github.com/mzjianlu/go-backstage-template/internal/model/permission"

@@ -5,7 +5,7 @@ import (
 
 	"github.com/mzjianlu/gokit/path/file"
 	"github.com/mzjianlu/gokit/validate/rules"
-	"github.com/mzjianlu/go-backstage-template/common/constant"
+	"github.com/mzjianlu/go-backstage-template/internal/common/constant"
 )
 
 // ChunkInitRequest 初始化切片上传。

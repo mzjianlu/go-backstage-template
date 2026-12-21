@@ -8,6 +8,8 @@ const (
 
 	// ResourcesDir 资源目录名。用 gokit/path/file 的 RunJoin 拼到运行目录下。
 	ResourcesDir = "resources"
+	// FileDir resources 下已合并文件的目录名。
+	FileDir = "file"
 	// ChunkTempDir resources 下切片临时目录名。
 	ChunkTempDir = "temp/chunk"
 	// MaxChunkCount 单次切片上传最大分片数。

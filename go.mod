@@ -7,7 +7,7 @@ require (
 	github.com/casbin/casbin/v2 v2.135.0
 	github.com/mzjianlu/go-databasts v0.0.0-20261215092042-e886caabdefb
 	github.com/mzjianlu/go-redis v0.0.0-20261215100429-b3b81e690510
-	github.com/mzjianlu/gokit v0.0.0-20261216072758-a0b603b3d4b4
+	github.com/mzjianlu/gokit v0.0.0-20261221080249-1255f1f09ac8
 	github.com/mzjianlu/tangyuan v0.0.0-20261216060106-f35128e8ad8a
 )
 

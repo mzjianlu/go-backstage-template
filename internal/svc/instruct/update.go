@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/mzjianlu/go-backstage-template/common/constant"
-	"github.com/mzjianlu/go-backstage-template/common/enum"
+	"github.com/mzjianlu/go-backstage-template/internal/common/constant"
+	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
 	menuModel "github.com/mzjianlu/go-backstage-template/internal/model/menu"
 	permissionModel "github.com/mzjianlu/go-backstage-template/internal/model/permission"

@@ -1,6 +1,6 @@
 package dto
 
-import "github.com/mzjianlu/go-backstage-template/common/enum"
+import "github.com/mzjianlu/go-backstage-template/internal/common/enum"
 
 // RoleDto 角色对外传输对象。
 type RoleDto struct {

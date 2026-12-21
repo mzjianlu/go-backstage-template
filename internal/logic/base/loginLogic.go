@@ -2,17 +2,17 @@ package base
 
 import (
 	"fmt"
+	"strconv"
 
+	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
+	"github.com/mzjianlu/go-backstage-template/internal/svc"
+	"github.com/mzjianlu/go-backstage-template/internal/types/req/base"
+	"github.com/mzjianlu/go-backstage-template/internal/types/resp"
 	"github.com/mzjianlu/go-redis/client"
-	"github.com/mzjianlu/gokit/convert/typeconv"
 	"github.com/mzjianlu/gokit/crypto/argon2"
 	"github.com/mzjianlu/tangyuan/core/httpx"
 	"github.com/mzjianlu/tangyuan/core/jwt"
 	"github.com/mzjianlu/tangyuan/core/logz"
-	"github.com/mzjianlu/go-backstage-template/common/enum"
-	"github.com/mzjianlu/go-backstage-template/internal/svc"
-	"github.com/mzjianlu/go-backstage-template/internal/types/req/base"
-	"github.com/mzjianlu/go-backstage-template/internal/types/resp"
 )
 
 // LoginLogic 登录业务。
@@ -80,7 +80,7 @@ func (l *LoginLogic) Login(r *base.LoginRequest) (*resp.LoginResponse, error) {
 		Refresh:       refreshToken,
 		Expire:        jwtConf.ExpireDuration(),
 		RefreshExpire: jwtConf.RefreshExpireDuration(),
-	}, typeconv.FormatInt64(u.ID))
+	}, strconv.FormatInt(u.ID, 10))
 	if err != nil {
 		logz.Error("保存令牌失败", logz.Err(err))
 		return nil, fmt.Errorf("登录失败")

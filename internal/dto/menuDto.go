@@ -1,6 +1,6 @@
 package dto
 
-import "github.com/mzjianlu/go-backstage-template/common/enum"
+import "github.com/mzjianlu/go-backstage-template/internal/common/enum"
 
 // MenuDto 菜单对外传输对象。
 type MenuDto struct {

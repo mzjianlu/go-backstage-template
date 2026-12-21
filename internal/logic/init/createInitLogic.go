@@ -2,15 +2,15 @@ package init
 
 import (
 	"fmt"
+	"strconv"
 
-	"github.com/mzjianlu/go-backstage-template/common/constant"
-	"github.com/mzjianlu/go-backstage-template/common/enum"
+	"github.com/mzjianlu/go-backstage-template/internal/common/constant"
+	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
 	"github.com/mzjianlu/go-backstage-template/internal/dto"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
 	initreq "github.com/mzjianlu/go-backstage-template/internal/types/req/init"
 	database "github.com/mzjianlu/go-databasts/ent_database"
-	"github.com/mzjianlu/gokit/convert/typeconv"
 	"github.com/mzjianlu/gokit/crypto/argon2"
 	"github.com/mzjianlu/tangyuan/core/httpx"
 	"github.com/mzjianlu/tangyuan/core/logz"
@@ -71,7 +71,8 @@ func (l *CreateInitLogic) CreateInit(r *initreq.CreateRequest) (*dto.FounderDto,
 		Founder:  enum.FounderYes,
 	}
 	err = database.Transaction(ctx, l.svctx.DB.Client, func(tx *model.Tx) error {
-		return l.svctx.Dao.User.Create(ctx, tx, row, []int64{typeconv.ParseInt64(role.ID)}, []int64{l.svctx.Snowflake.NextID()})
+		roleID, _ := strconv.ParseInt(role.ID, 10, 64)
+		return l.svctx.Dao.User.Create(ctx, tx, row, []int64{roleID}, []int64{l.svctx.Snowflake.NextID()})
 	})
 	if err != nil {
 		if model.IsConstraintError(err) {
@@ -82,7 +83,7 @@ func (l *CreateInitLogic) CreateInit(r *initreq.CreateRequest) (*dto.FounderDto,
 	}
 
 	return &dto.FounderDto{
-		ID:       typeconv.FormatInt64(row.ID),
+		ID:       strconv.FormatInt(row.ID, 10),
 		Nickname: row.Nickname,
 		Phone:    row.Phone,
 	}, nil

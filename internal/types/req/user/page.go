@@ -4,7 +4,7 @@ import (
 	"github.com/mzjianlu/gokit/validate"
 	"github.com/mzjianlu/gokit/validate/rules"
 	"github.com/mzjianlu/tangyuan/core/httpx"
-	"github.com/mzjianlu/go-backstage-template/common/enum"
+	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
 )
 
 // UserPageQuery 用户分页查询条件。

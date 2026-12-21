@@ -16,7 +16,7 @@ go generate ./schema/...
 
 字段 `Comment` 只写短名称，不写取值示例。
 
-共享、非表字段的类型放 `common`。枚举用已有的 `common/enum`。
+共享、非表字段的类型放 `internal/common`。枚举用已有的 `internal/common/enum`。
 
 ## 迁移
 

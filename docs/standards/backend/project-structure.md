@@ -3,7 +3,7 @@
 ## 依赖方向
 
 ```text
-common
+internal/common
 schema/model
     -> go generate -> internal/model
 internal/dao 使用 model、dto、mapper
@@ -13,7 +13,7 @@ internal/svc 组装以上依赖
 main 只负责加载配置和启动
 ```
 
-下层不引用 Handler。`common` 只放枚举和与存储无关的共享类型。
+下层不引用 Handler。`internal/common` 只放枚举和与存储无关的共享类型。
 
 ## 目录
 
@@ -33,7 +33,7 @@ main 只负责加载配置和启动
 | `internal/middleware` | JWT、Casbin |
 | `internal/svc` | 连接、雪花、权限、启动迁移 |
 | `internal/utils` | 全站通用、与具体业务无关的函数。分片临时目录也放这里 |
-| `common` | 状态、菜单类型等枚举 |
+| `internal/common` | 状态、菜单类型等枚举 |
 
 ## 文件
 

@@ -7,16 +7,14 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strconv"
 
-	"github.com/mzjianlu/go-backstage-template/common/constant"
-	"github.com/mzjianlu/go-backstage-template/common/enum"
+	"github.com/mzjianlu/go-backstage-template/internal/common/constant"
 	"github.com/mzjianlu/go-backstage-template/internal/dto"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
 	reqfile "github.com/mzjianlu/go-backstage-template/internal/types/req/file"
 	"github.com/mzjianlu/go-backstage-template/internal/utils"
-	database "github.com/mzjianlu/go-databasts/ent_database"
-	"github.com/mzjianlu/gokit/convert/typeconv"
 	kitdir "github.com/mzjianlu/gokit/path/dir"
 	"github.com/mzjianlu/gokit/path/file"
 	"github.com/mzjianlu/tangyuan/core/httpx"
@@ -58,7 +56,7 @@ func (l *MergeChunkLogic) MergeChunk(r *reqfile.ChunkMergeRequest) (*dto.FileDto
 		return nil, fmt.Errorf("合并分片失败")
 	}
 
-	dir, err := l.fileStorageDir(r.Mode)
+	dir, err := l.fileStorageDir()
 	if err != nil {
 		logz.Error("创建文件目录失败", logz.Err(err))
 		return nil, fmt.Errorf("合并分片失败")
@@ -121,51 +119,34 @@ func (l *MergeChunkLogic) MergeChunk(r *reqfile.ChunkMergeRequest) (*dto.FileDto
 
 	fileID := l.svctx.Snowflake.NextID()
 	ctx := l.c.Request.Context()
-	fileURL := fmt.Sprintf("/file/%d/%s", r.Mode, name)
-	err = database.Transaction(ctx, l.svctx.DB.Client, func(tx *model.Tx) error {
-		if err := l.svctx.Dao.File.Create(ctx, tx, &model.File{
-			ID:         fileID,
-			OperatorID: operatorID,
-			Type:       enum.UploadTypeLocal,
-			Name:       name,
-			OrigName:   orig,
-			Path:       filepath.ToSlash(rel),
-			Size:       written,
-			Ext:        ext,
-		}); err != nil {
-			return err
-		}
-		if r.Mode != enum.StorageModeAvatar {
-			return nil
-		}
-		return l.svctx.Dao.User.UpdateAvatar(ctx, tx, operatorID, fileURL)
-	})
-	if err != nil {
+	if err = l.svctx.Dao.File.Create(ctx, nil, &model.File{
+		ID:         fileID,
+		OperatorID: operatorID,
+		Type:       r.Type,
+		Name:       name,
+		OrigName:   orig,
+		Path:       filepath.ToSlash(rel),
+		Size:       written,
+		Ext:        ext,
+	}); err != nil {
 		_ = os.Remove(dst)
 		logz.Error("写入文件记录失败", logz.Err(err))
 		return nil, fmt.Errorf("合并分片失败")
 	}
-	if r.Mode == enum.StorageModeAvatar {
-		if _, err = l.svctx.Dao.User.DelCacheByID(ctx, operatorID); err != nil {
-			logz.Error("清理用户缓存失败", logz.Err(err))
-			return nil, fmt.Errorf("合并分片失败")
-		}
-	}
 
 	utils.RemoveChunkDir(r.Hash)
 	return &dto.FileDto{
-		ID:       typeconv.FormatInt64(fileID),
+		ID:       strconv.FormatInt(fileID, 10),
 		Name:     name,
 		OrigName: orig,
-		Mode:     int8(r.Mode),
 		Path:     filepath.ToSlash(rel),
 		Size:     written,
 		Ext:      ext,
 	}, nil
 }
 
-func (l *MergeChunkLogic) fileStorageDir(mode enum.StorageMode) (string, error) {
-	dir, err := file.RunJoin(constant.ResourcesDir, mode.Dir())
+func (l *MergeChunkLogic) fileStorageDir() (string, error) {
+	dir, err := file.RunJoin(constant.ResourcesDir, constant.FileDir)
 	if err != nil {
 		return "", err
 	}

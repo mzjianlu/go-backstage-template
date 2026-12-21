@@ -2,12 +2,12 @@ package user
 
 import (
 	"fmt"
+	"strconv"
 
-	"github.com/mzjianlu/go-backstage-template/common/enum"
+	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
 	"github.com/mzjianlu/go-backstage-template/internal/types/req/user"
-	"github.com/mzjianlu/gokit/convert/typeconv"
 	"github.com/mzjianlu/tangyuan/core/httpx"
 	"github.com/mzjianlu/tangyuan/core/logz"
 )
@@ -25,7 +25,7 @@ func NewSwitchUserLogic(c httpx.Context, svctx *svc.ServiceContext) *SwitchUserL
 
 // SwitchUser 按 ID 更新用户启用/禁用状态。
 func (l *SwitchUserLogic) SwitchUser(r *user.UserSwitchRequest) error {
-	id := typeconv.ParseInt64(r.ID)
+	id, _ := strconv.ParseInt(r.ID, 10, 64)
 	ctx := l.c.Request.Context()
 
 	user, err := l.svctx.Dao.User.FindByID(ctx, id)

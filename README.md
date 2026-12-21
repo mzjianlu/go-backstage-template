@@ -52,4 +52,4 @@ go run .
 
 接口地址：`http://localhost:8080`。
 
-公开接口：`POST /login`、`POST /refresh/token`、`POST /init`、`GET /init/status`。读取文件 `GET /file/:mode/:name` 需要登录。
+公开接口：`POST /login`、`POST /refresh/token`、`POST /init`、`GET /init/status`。读取文件 `GET /file/:name` 需要登录。

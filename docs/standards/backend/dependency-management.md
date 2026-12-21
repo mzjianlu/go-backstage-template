@@ -56,7 +56,7 @@
 | 请求校验 | `gokit/validate`、`gokit/validate/rules` |
 | 雪花 ID | `gokit/snowflake` |
 | 密码哈希 | `gokit/crypto/argon2` |
-| 整数与字符串 | `gokit/convert/typeconv` |
+| 整数与字符串 | 标准库 `strconv` |
 | JSON | `gokit/serializable/json` |
 | 目录 | `gokit/path/dir` |
 | 文件路径与分片数据 | `gokit/path/file` |
@@ -68,7 +68,7 @@
 
 分片初始化请求的类型是 `gokit/path/file.Chunk`，校验用 `rules.Chunk`。
 
-资源文件落在 `resources`。拼接用 `gokit/path/file` 的 `RunJoin` 和 `common/constant.ResourcesDir`。`go run` 时根目录是启动时的当前目录，直接运行编译好的程序时是可执行文件所在目录。创建目录仍用 `gokit/path/dir` 的 `Ensure`，不要再包一层。
+资源文件落在 `resources`。拼接用 `gokit/path/file` 的 `RunJoin` 和 `internal/common/constant.ResourcesDir`。`go run` 时根目录是启动时的当前目录，直接运行编译好的程序时是可执行文件所在目录。创建目录仍用 `gokit/path/dir` 的 `Ensure`，不要再包一层。
 
 ### JSON
 

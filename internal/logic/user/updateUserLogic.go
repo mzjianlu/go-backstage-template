@@ -2,15 +2,15 @@ package user
 
 import (
 	"fmt"
+	"strconv"
 
-	"github.com/mzjianlu/go-backstage-template/common/enum"
+	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
 	"github.com/mzjianlu/go-backstage-template/internal/dto"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
 	"github.com/mzjianlu/go-backstage-template/internal/types/req/user"
 	"github.com/mzjianlu/go-backstage-template/internal/utils"
 	database "github.com/mzjianlu/go-databasts/ent_database"
-	"github.com/mzjianlu/gokit/convert/typeconv"
 	"github.com/mzjianlu/tangyuan/core/httpx"
 	"github.com/mzjianlu/tangyuan/core/logz"
 )
@@ -28,7 +28,7 @@ func NewUpdateUserLogic(c httpx.Context, svctx *svc.ServiceContext) *UpdateUserL
 
 // UpdateUser 同步更新用户昵称、手机号和角色。
 func (l *UpdateUserLogic) UpdateUser(r *user.UserUpdateRequest) (*dto.UserDto, error) {
-	id := typeconv.ParseInt64(r.ID)
+	id, _ := strconv.ParseInt(r.ID, 10, 64)
 	ctx := l.c.Request.Context()
 
 	user, err := l.svctx.Dao.User.FindByID(ctx, id)
@@ -106,7 +106,7 @@ func (l *UpdateUserLogic) uniqueRoleIDs(ids []string) []int64 {
 	out := make([]int64, 0, len(ids))
 	seen := make(map[int64]struct{}, len(ids))
 	for _, s := range ids {
-		id := typeconv.ParseInt64(s)
+		id, _ := strconv.ParseInt(s, 10, 64)
 		if _, ok := seen[id]; ok {
 			continue
 		}
@@ -122,7 +122,8 @@ func sameRoleIDs(current []string, next []int64) bool {
 	}
 	seen := make(map[int64]struct{}, len(current))
 	for _, raw := range current {
-		seen[typeconv.ParseInt64(raw)] = struct{}{}
+		id, _ := strconv.ParseInt(raw, 10, 64)
+		seen[id] = struct{}{}
 	}
 	if len(seen) != len(next) {
 		return false

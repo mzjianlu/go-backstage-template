@@ -5,7 +5,7 @@ import (
 
 	"github.com/mzjianlu/gokit/validate"
 	"github.com/mzjianlu/gokit/validate/rules"
-	"github.com/mzjianlu/go-backstage-template/common/constant"
+	"github.com/mzjianlu/go-backstage-template/internal/common/constant"
 )
 
 // ChunkUploadRequest 上传单个分片。

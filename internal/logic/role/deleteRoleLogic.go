@@ -2,13 +2,13 @@ package role
 
 import (
 	"fmt"
+	"strconv"
 
-	"github.com/mzjianlu/go-backstage-template/common/constant"
+	"github.com/mzjianlu/go-backstage-template/internal/common/constant"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
 	"github.com/mzjianlu/go-backstage-template/internal/types/req/role"
 	database "github.com/mzjianlu/go-databasts/ent_database"
-	"github.com/mzjianlu/gokit/convert/typeconv"
 	"github.com/mzjianlu/tangyuan/core/httpx"
 	"github.com/mzjianlu/tangyuan/core/logz"
 )
@@ -27,7 +27,7 @@ func NewDeleteRoleLogic(c httpx.Context, svctx *svc.ServiceContext) *DeleteRoleL
 // DeleteRole 按主键删除单个角色，并刷新 Casbin 策略。
 func (l *DeleteRoleLogic) DeleteRole(r *role.RoleDeleteRequest) error {
 	ctx := l.c.Request.Context()
-	id := typeconv.ParseInt64(r.ID)
+	id, _ := strconv.ParseInt(r.ID, 10, 64)
 
 	exist, err := l.svctx.Dao.Role.FindByID(ctx, id)
 	if err != nil {

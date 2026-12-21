@@ -2,13 +2,13 @@ package user
 
 import (
 	"fmt"
+	"strconv"
 
-	"github.com/mzjianlu/go-backstage-template/common/enum"
+	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
 	"github.com/mzjianlu/go-backstage-template/internal/types/req/user"
 	database "github.com/mzjianlu/go-databasts/ent_database"
-	"github.com/mzjianlu/gokit/convert/typeconv"
 	"github.com/mzjianlu/tangyuan/core/httpx"
 	"github.com/mzjianlu/tangyuan/core/logz"
 )
@@ -30,7 +30,7 @@ func (l *BulkDeleteUserLogic) BulkDeleteUser(r *user.UserBulkDeleteRequest) erro
 	ids := make([]int64, 0, len(r.IDs))
 	seen := make(map[int64]struct{}, len(r.IDs))
 	for _, raw := range r.IDs {
-		id := typeconv.ParseInt64(raw)
+		id, _ := strconv.ParseInt(raw, 10, 64)
 		if _, ok := seen[id]; ok {
 			continue
 		}

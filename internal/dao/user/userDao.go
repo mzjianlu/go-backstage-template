@@ -4,10 +4,11 @@ import (
 	"context"
 	"errors"
 	"sort"
+	"strconv"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
-	"github.com/mzjianlu/go-backstage-template/common/enum"
+	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
 	"github.com/mzjianlu/go-backstage-template/internal/dto"
 	userMapper "github.com/mzjianlu/go-backstage-template/internal/mapper/user"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
@@ -20,7 +21,6 @@ import (
 	userRoleModel "github.com/mzjianlu/go-backstage-template/internal/model/userrole"
 	"github.com/mzjianlu/go-backstage-template/internal/types/req/user"
 	"github.com/mzjianlu/go-redis/client"
-	"github.com/mzjianlu/gokit/convert/typeconv"
 	"github.com/mzjianlu/gokit/system"
 )
 
@@ -129,18 +129,6 @@ func (d *Dao) UpdatePassword(ctx context.Context, tx *model.Tx, id int64, passwo
 	return d.db(tx).User.UpdateOneID(id).SetPassword(password).Exec(ctx)
 }
 
-// UpdateAvatar 更新用户头像访问路径，保留其他信息里的其余字段。tx 为空时直接使用 client。
-func (d *Dao) UpdateAvatar(ctx context.Context, tx *model.Tx, id int64, avatar string) error {
-	c := d.db(tx)
-	u, err := c.User.Get(ctx, id)
-	if err != nil {
-		return err
-	}
-	extra := u.Extra
-	extra.Avatar = avatar
-	return c.User.UpdateOneID(id).SetExtra(extra).Exec(ctx)
-}
-
 // FindFounder 查询创始人用户；不存在时返回 nil, nil。
 func (d *Dao) FindFounder(ctx context.Context) (*model.User, error) {
 	u, err := d.client.User.Query().Where(userModel.FounderEQ(enum.FounderYes)).First(ctx)
@@ -173,7 +161,7 @@ func (d *Dao) SwitchStatus(ctx context.Context, tx *model.Tx, id int64, status e
 // FindByID 按主键查询用户及角色；通过 SetSql 读缓存，未命中则查库并回写。
 // 缓存不可用时返回系统错误，不打穿数据库。不存在时返回 nil, nil。
 func (d *Dao) FindByID(ctx context.Context, id int64) (*dto.UserDto, error) {
-	key := d.cacheKey + system.CallerName() + ":" + typeconv.FormatInt64(id)
+	key := d.cacheKey + system.CallerName() + ":" + strconv.FormatInt(id, 10)
 
 	var out dto.UserDto
 	err := d.rdb.SetSql(ctx, key, &out, func(ctx context.Context) (any, error) {
@@ -197,7 +185,7 @@ func (d *Dao) FindByID(ctx context.Context, id int64) (*dto.UserDto, error) {
 		roleIDs := make([]int64, 0, len(roles))
 		roleIDStrs := make([]string, 0, len(roles))
 		for _, r := range roles {
-			roleIDStrs = append(roleIDStrs, typeconv.FormatInt64(r.ID))
+			roleIDStrs = append(roleIDStrs, strconv.FormatInt(r.ID, 10))
 			if r.Status != enum.StatusEnabled {
 				continue
 			}
@@ -306,7 +294,7 @@ func (d *Dao) Page(ctx context.Context, pageReq *user.UserPageRequest) ([]dto.Us
 				continue
 			}
 			codes = append(codes, role.Code)
-			roleIDStrs = append(roleIDStrs, typeconv.FormatInt64(role.ID))
+			roleIDStrs = append(roleIDStrs, strconv.FormatInt(role.ID, 10))
 		}
 		items = append(items, userMapper.UserConverDto(u, codes, roleIDStrs, nil, nil))
 	}
@@ -331,7 +319,7 @@ func (d *Dao) applyUserPageFilter(ctx context.Context, q *model.UserQuery, input
 	}
 	roleIDs := make([]int64, len(input.Roles))
 	for i, s := range input.Roles {
-		roleIDs[i] = typeconv.ParseInt64(s)
+		roleIDs[i], _ = strconv.ParseInt(s, 10, 64)
 	}
 	links, err := d.client.UserRole.Query().Where(userRoleModel.RoleIDIn(roleIDs...)).All(ctx)
 	if err != nil {
@@ -490,7 +478,7 @@ func (d *Dao) DelCache(ctx context.Context) (int64, error) {
 
 // DelCacheByID 删除指定用户 ID 的 SQL 缓存。缓存未启用时为空操作。
 func (d *Dao) DelCacheByID(ctx context.Context, id int64) (int64, error) {
-	n, err := d.rdb.DelByPrefix(ctx, d.cacheKey+"*:"+typeconv.FormatInt64(id))
+	n, err := d.rdb.DelByPrefix(ctx, d.cacheKey+"*:"+strconv.FormatInt(id, 10))
 	if err != nil {
 		if errors.Is(err, client.ErrNotReady) {
 			return 0, nil

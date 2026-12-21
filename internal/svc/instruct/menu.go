@@ -3,7 +3,7 @@ package instruct
 import (
 	"fmt"
 
-	"github.com/mzjianlu/go-backstage-template/common/enum"
+	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
 	"github.com/mzjianlu/go-backstage-template/etc"
 	"github.com/mzjianlu/gokit/serializable/json"
 	"github.com/mzjianlu/tangyuan/core/logz"

@@ -20,7 +20,7 @@ func RegisterHandlers(server *gs.Server, svctx *svc.ServiceContext) {
 	public.POST("/refresh/token", base.RefreshTokenHandler(svctx))
 
 	authed := server.Group("", middleware.JwtMiddleware(svctx))
-	authed.GET("/file/:mode/:name", file.GetFileHandler(svctx))
+	authed.GET("/file/:name", file.GetFileHandler(svctx))
 	authed.POST("/file/chunk", file.UploadChunkHandler(svctx))
 	authed.GET("/file/chunk/:hash", file.GetChunkStatusHandler(svctx))
 	authed.POST("/file/chunk/init", file.InitChunkHandler(svctx))

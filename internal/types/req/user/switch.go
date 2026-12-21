@@ -3,7 +3,7 @@ package user
 import (
 	"github.com/mzjianlu/gokit/validate"
 	"github.com/mzjianlu/gokit/validate/rules"
-	"github.com/mzjianlu/go-backstage-template/common/enum"
+	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
 )
 
 // UserSwitchRequest 切换用户启用状态。

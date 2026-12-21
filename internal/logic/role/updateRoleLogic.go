@@ -2,12 +2,12 @@ package role
 
 import (
 	"fmt"
+	"strconv"
 
-	"github.com/mzjianlu/go-backstage-template/common/constant"
+	"github.com/mzjianlu/go-backstage-template/internal/common/constant"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
 	"github.com/mzjianlu/go-backstage-template/internal/types/req/role"
-	"github.com/mzjianlu/gokit/convert/typeconv"
 	"github.com/mzjianlu/tangyuan/core/httpx"
 	"github.com/mzjianlu/tangyuan/core/logz"
 )
@@ -25,7 +25,7 @@ func NewUpdateRoleLogic(c httpx.Context, svctx *svc.ServiceContext) *UpdateRoleL
 
 // UpdateRole 仅更新角色名称和描述。
 func (l *UpdateRoleLogic) UpdateRole(r *role.RoleUpdateRequest) error {
-	id := typeconv.ParseInt64(r.ID)
+	id, _ := strconv.ParseInt(r.ID, 10, 64)
 	ctx := l.c.Request.Context()
 
 	role, err := l.svctx.Dao.Role.FindByID(ctx, id)

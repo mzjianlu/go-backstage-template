@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/mzjianlu/go-backstage-template/common/enum"
+	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
 	userModel "github.com/mzjianlu/go-backstage-template/internal/model/user"
 	"github.com/mzjianlu/tangyuan/core/logz"

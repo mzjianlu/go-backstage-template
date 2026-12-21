@@ -6,8 +6,8 @@ import (
 
 	"github.com/casbin/casbin/v2"
 	casbinmodel "github.com/casbin/casbin/v2/model"
-	"github.com/mzjianlu/go-backstage-template/common/enum"
-	"github.com/mzjianlu/go-backstage-template/common/types"
+	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
+	"github.com/mzjianlu/go-backstage-template/internal/common/types"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
 	permissionModel "github.com/mzjianlu/go-backstage-template/internal/model/permission"
 	roleModel "github.com/mzjianlu/go-backstage-template/internal/model/role"
