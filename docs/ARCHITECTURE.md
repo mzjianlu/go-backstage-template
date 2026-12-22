@@ -86,7 +86,7 @@ sequenceDiagram
 | 角色 | `/role` | `roles`、`role_menus`、`role_permissions` |
 | 文件 | `/file` | `files`，磁盘在 `resources/file` |
 
-用户、角色、权限、菜单的关系是：用户对角色，角色对权限，角色对菜单。权限和菜单的初始内容在 `etc/casbin/`，权限和菜单 JSON 编译进二进制。
+用户、角色、权限、菜单的关系是：用户对角色，角色对权限，角色对菜单。权限和菜单的初始内容在 `etc/casbin/`，模型、权限和菜单都编译进二进制。
 
 ## 持久化
 

@@ -6,6 +6,7 @@ import (
 
 	"github.com/casbin/casbin/v2"
 	casbinmodel "github.com/casbin/casbin/v2/model"
+	"github.com/mzjianlu/go-backstage-template/etc"
 	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
 	"github.com/mzjianlu/go-backstage-template/internal/common/types"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
@@ -14,8 +15,6 @@ import (
 	"github.com/mzjianlu/gokit/syncs/atomic"
 	"github.com/mzjianlu/tangyuan/core/logz"
 )
-
-const casbinModelFile = "etc/casbin/model.conf"
 
 // Permission 进程内权限依赖，内部持有 Casbin 执行器。
 type Permission struct {
@@ -137,7 +136,7 @@ func casbinPolicies(roleCode string, resources []types.PermissionResource) [][]s
 }
 
 func newEnforcer() (*casbin.Enforcer, error) {
-	m, err := casbinmodel.NewModelFromFile(casbinModelFile)
+	m, err := casbinmodel.NewModelFromString(string(etc.Model))
 	if err != nil {
 		logz.Error("加载 Casbin 模型失败", logz.Err(err))
 		return nil, fmt.Errorf("加载 Casbin 模型失败")
