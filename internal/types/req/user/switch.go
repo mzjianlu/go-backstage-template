@@ -1,9 +1,9 @@
 package user
 
 import (
-	"github.com/mzjianlu/gokit/validate"
-	"github.com/mzjianlu/gokit/validate/rules"
+	validation "github.com/go-ozzo/ozzo-validation/v4"
 	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
+	"github.com/mzjianlu/gokit/validate/ozzorules"
 )
 
 // UserSwitchRequest 切换用户启用状态。
@@ -14,8 +14,8 @@ type UserSwitchRequest struct {
 
 // Validate 校验切换用户状态请求。
 func (r UserSwitchRequest) Validate() error {
-	if err := validate.Validate(r.ID, rules.Required("用户不能为空"), rules.SnowflakeID); err != nil {
+	if err := validation.Validate(r.ID, validation.Required.Error("用户不能为空"), ozzorules.SnowflakeID); err != nil {
 		return err
 	}
-	return validate.Validate(r.Status, rules.In("状态不合法", enum.StatusDisabled, enum.StatusEnabled))
+	return validation.Validate(r.Status, validation.In(enum.StatusDisabled, enum.StatusEnabled).Error("状态不合法"))
 }

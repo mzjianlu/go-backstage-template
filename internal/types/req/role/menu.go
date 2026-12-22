@@ -1,8 +1,8 @@
 package role
 
 import (
-	"github.com/mzjianlu/gokit/validate"
-	"github.com/mzjianlu/gokit/validate/rules"
+	validation "github.com/go-ozzo/ozzo-validation/v4"
+	"github.com/mzjianlu/gokit/validate/ozzorules"
 )
 
 // RoleMenuRequest 修改角色菜单。
@@ -13,8 +13,13 @@ type RoleMenuRequest struct {
 
 // Validate 校验修改角色菜单请求。
 func (r RoleMenuRequest) Validate() error {
-	if err := validate.Validate(r.ID, rules.Required("角色不能为空"), rules.SnowflakeID); err != nil {
+	if err := validation.Validate(r.ID, validation.Required.Error("角色不能为空"), ozzorules.SnowflakeID); err != nil {
 		return err
 	}
-	return validate.Validate(r.MenuIDs, rules.Each(rules.SnowflakeID))
+	for _, id := range r.MenuIDs {
+		if err := validation.Validate(id, validation.Required.Error("菜单不能为空"), ozzorules.SnowflakeID); err != nil {
+			return err
+		}
+	}
+	return nil
 }

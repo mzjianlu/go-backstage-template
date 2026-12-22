@@ -59,7 +59,7 @@ handler -> logic -> dao -> model
 ## 不要
 
 - [ ] 不要手改 `internal/model`
-- [ ] 不要在业务里直接 import kit 或 tangyuan 的传递依赖，除非公开 API 不够
+- [ ] 不要在业务里直接 import kit 或 tangyuan 的传递依赖，除非公开 API 不够。请求校验的通用规则按 gokit 约定直接用 `ozzo-validation`
 - [ ] 不要用 `null` 式的空错误假装成功；没有数据就返回明确的业务错误或空集合
 - [ ] 不要把只在一个包里用的函数抽到 `internal/utils`
 - [ ] 不要为了对齐文档去改已经跑着的路由形状

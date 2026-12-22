@@ -1,8 +1,8 @@
 package user
 
 import (
-	"github.com/mzjianlu/gokit/validate"
-	"github.com/mzjianlu/gokit/validate/rules"
+	validation "github.com/go-ozzo/ozzo-validation/v4"
+	"github.com/mzjianlu/gokit/validate/ozzorules"
 )
 
 // UserPasswordRequest 修改当前用户密码。
@@ -14,17 +14,11 @@ type UserPasswordRequest struct {
 
 // Validate 校验修改密码请求。
 func (r UserPasswordRequest) Validate() error {
-	if err := validate.Validate(r.OldPassword, rules.Required("旧密码不能为空"), rules.Length(1, 64, "旧密码不能超过64个字符")); err != nil {
+	if err := validation.Validate(r.OldPassword, validation.Required.Error("旧密码不能为空"), validation.Length(1, 64).Error("旧密码不能超过64个字符")); err != nil {
 		return err
 	}
-	if err := validate.Validate(r.NewPassword, rules.Required("新密码不能为空"), rules.Length(1, 64, "新密码不能超过64个字符")); err != nil {
+	if err := validation.Validate(r.NewPassword, validation.Required.Error("新密码不能为空"), validation.Length(1, 64).Error("新密码不能超过64个字符")); err != nil {
 		return err
 	}
-	return validate.Validate(r.ConfirmPassword, rules.Required("确认密码不能为空"), func(value any) error {
-		confirm, _ := value.(string)
-		if confirm != r.NewPassword {
-			return validate.NewError("validation_password_confirm", "两次输入的密码不一致")
-		}
-		return nil
-	})
+	return validation.Validate(r.ConfirmPassword, validation.Required.Error("确认密码不能为空"), ozzorules.Equal(r.NewPassword).Error("两次输入的密码不一致"))
 }

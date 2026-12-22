@@ -1,10 +1,10 @@
 package user
 
 import (
-	"github.com/mzjianlu/gokit/validate"
-	"github.com/mzjianlu/gokit/validate/rules"
-	"github.com/mzjianlu/tangyuan/core/httpx"
+	validation "github.com/go-ozzo/ozzo-validation/v4"
 	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
+	"github.com/mzjianlu/gokit/validate/ozzorules"
+	"github.com/mzjianlu/tangyuan/core/httpx"
 )
 
 // UserPageQuery 用户分页查询条件。
@@ -25,17 +25,22 @@ func (r UserPageRequest) Offset() int {
 
 // Validate 校验用户分页请求。
 func (r UserPageRequest) Validate() error {
-	if err := validate.Validate(r.Current, rules.Required("页码不能为空"), rules.Min(1, "页码不能小于1")); err != nil {
+	if err := validation.Validate(r.Current, validation.Required.Error("页码不能为空"), validation.Min(1).Error("页码不能小于1")); err != nil {
 		return err
 	}
-	if err := validate.Validate(r.Size, rules.Required("每页条数不能为空"), rules.Min(1, "每页条数不能小于1"), rules.Max(100, "每页条数不能超过100")); err != nil {
+	if err := validation.Validate(r.Size, validation.Required.Error("每页条数不能为空"), validation.Min(1).Error("每页条数不能小于1"), validation.Max(100).Error("每页条数不能超过100")); err != nil {
 		return err
 	}
 	if r.Input == nil {
 		return nil
 	}
-	if err := validate.Validate(r.Input.Status, rules.In("状态不合法", enum.StatusDisabled, enum.StatusEnabled)); err != nil {
+	if err := validation.Validate(r.Input.Status, validation.In(enum.StatusDisabled, enum.StatusEnabled).Error("状态不合法")); err != nil {
 		return err
 	}
-	return validate.Validate(r.Input.Roles, rules.Each(rules.SnowflakeID))
+	for _, id := range r.Input.Roles {
+		if err := validation.Validate(id, validation.Required.Error("角色不能为空"), ozzorules.SnowflakeID); err != nil {
+			return err
+		}
+	}
+	return nil
 }

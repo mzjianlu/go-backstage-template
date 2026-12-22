@@ -5,7 +5,7 @@
 | 模块 | 优先用来做 |
 |------|------------|
 | `github.com/mzjianlu/tangyuan` | HTTP、配置加载、JWT、日志 |
-| `github.com/mzjianlu/gokit` | 校验、雪花 ID、密码哈希、路径、JSON、类型转换 |
+| `github.com/mzjianlu/gokit` | 校验、雪花 ID、密码哈希、路径、JSON |
 | `github.com/mzjianlu/go-databasts` | Postgres 连接、ent 字段、事务 |
 | `github.com/mzjianlu/go-redis` | Redis 连接与缓存操作 |
 
@@ -15,7 +15,7 @@
 2. 没有，再写在本仓库对应层。
 3. 仍不够，才新增别的第三方模块。
 
-这些库带进来的传递依赖，业务代码默认不要直接 import。公开 API 确实不够时，只在用到的文件里引用，范围保持最小。
+这些库带进来的传递依赖，业务代码默认不要直接 import。公开 API 确实不够时，只在用到的文件里引用，范围保持最小。请求校验的通用规则按 gokit 的约定直接用 `ozzo-validation`。
 
 ## tangyuan
 
@@ -53,7 +53,7 @@
 
 | 能力 | 包 |
 |------|----|
-| 请求校验 | `gokit/validate`、`gokit/validate/rules` |
+| 请求校验 | `ozzo-validation`、`gokit/validate/ozzorules` |
 | 雪花 ID | `gokit/snowflake` |
 | 密码哈希 | `gokit/crypto/argon2` |
 | 整数与字符串 | 标准库 `strconv` |
@@ -64,9 +64,9 @@
 
 已有密码是 Argon2id，哈希和校验都用 `crypto/argon2`。不要改用 bcrypt 或 scrypt。
 
-字符数用 `rules.RuneLength`。空字符串会通过长度校验，必填字段仍要先 `rules.Required`。
+通用规则直接用 `github.com/go-ozzo/ozzo-validation/v4`。字符数用 `validation.RuneLength`。空字符串会通过长度校验，必填字段仍要先 `validation.Required`。
 
-分片初始化请求的类型是 `gokit/path/file.Chunk`，校验用 `rules.Chunk`。
+手机号、雪花 ID、分片数据和值比较用 `gokit/validate/ozzorules`。`ChineseMobile` 和 `SnowflakeID` 会放过空值，必填字段仍要先 `Required`。分片初始化请求的类型是 `gokit/path/file.Chunk`，校验用 `ozzorules.Chunk`。
 
 资源文件落在 `resources`。拼接用 `gokit/path/file` 的 `RunJoin` 和 `internal/common/constant.ResourcesDir`。`go run` 时根目录是启动时的当前目录，直接运行编译好的程序时是可执行文件所在目录。创建目录仍用 `gokit/path/dir` 的 `Ensure`，不要再包一层。
 

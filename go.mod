@@ -5,9 +5,10 @@ go 1.27.0
 require (
 	entgo.io/ent v0.14.6
 	github.com/casbin/casbin/v2 v2.135.0
+	github.com/go-ozzo/ozzo-validation/v4 v4.7.0
 	github.com/mzjianlu/go-databasts v0.0.0-20261215092042-e886caabdefb
 	github.com/mzjianlu/go-redis v0.0.0-20261215100429-b3b81e690510
-	github.com/mzjianlu/gokit v0.0.0-20261221080249-1255f1f09ac8
+	github.com/mzjianlu/gokit v0.0.0-20261222022440-27afafe2d583
 	github.com/mzjianlu/tangyuan v0.0.0-20261222022241-8eadfe8cb36e
 )
 
@@ -17,7 +18,6 @@ require (
 	github.com/agext/levenshtein v1.2.3 // indirect
 	github.com/apparentlymart/go-textseg/v15 v15.0.0 // indirect
 	github.com/apparentlymart/go-textseg/v17 v17.0.1 // indirect
-	github.com/asaskevich/govalidator v0.0.0-20210307081110-f21760c49a8d // indirect
 	github.com/bmatcuk/doublestar v1.3.4 // indirect
 	github.com/bmatcuk/doublestar/v4 v4.10.2 // indirect
 	github.com/bwmarrin/snowflake v0.3.0 // indirect
@@ -35,7 +35,6 @@ require (
 	github.com/gin-contrib/timeout v1.2.3 // indirect
 	github.com/gin-gonic/gin v1.12.0 // indirect
 	github.com/go-openapi/inflect v1.0.1 // indirect
-	github.com/go-ozzo/ozzo-validation/v4 v4.5.0 // indirect
 	github.com/go-playground/locales v0.14.2 // indirect
 	github.com/go-playground/universal-translator v0.18.2 // indirect
 	github.com/go-playground/validator/v10 v10.30.5 // indirect

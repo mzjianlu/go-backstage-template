@@ -1,8 +1,7 @@
 package base
 
 import (
-	"github.com/mzjianlu/gokit/validate"
-	"github.com/mzjianlu/gokit/validate/rules"
+	validation "github.com/go-ozzo/ozzo-validation/v4"
 )
 
 // LoginRequest 登录请求：仅支持手机号。
@@ -13,8 +12,8 @@ type LoginRequest struct {
 
 // Validate 校验登录请求。
 func (r LoginRequest) Validate() error {
-	if err := validate.Validate(r.Phone, rules.Required("手机号不能为空")); err != nil {
+	if err := validation.Validate(r.Phone, validation.Required.Error("手机号不能为空")); err != nil {
 		return err
 	}
-	return validate.Validate(r.Password, rules.Required("密码不能为空"))
+	return validation.Validate(r.Password, validation.Required.Error("密码不能为空"))
 }

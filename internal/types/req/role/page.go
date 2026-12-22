@@ -1,10 +1,9 @@
 package role
 
 import (
-	"github.com/mzjianlu/gokit/validate"
-	"github.com/mzjianlu/gokit/validate/rules"
-	"github.com/mzjianlu/tangyuan/core/httpx"
+	validation "github.com/go-ozzo/ozzo-validation/v4"
 	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
+	"github.com/mzjianlu/tangyuan/core/httpx"
 )
 
 // RolePageQuery 角色分页查询条件。
@@ -24,14 +23,14 @@ func (r RolePageRequest) Offset() int {
 
 // Validate 校验角色分页请求。
 func (r RolePageRequest) Validate() error {
-	if err := validate.Validate(r.Current, rules.Required("页码不能为空"), rules.Min(1, "页码不能小于1")); err != nil {
+	if err := validation.Validate(r.Current, validation.Required.Error("页码不能为空"), validation.Min(1).Error("页码不能小于1")); err != nil {
 		return err
 	}
-	if err := validate.Validate(r.Size, rules.Required("每页条数不能为空"), rules.Min(1, "每页条数不能小于1"), rules.Max(100, "每页条数不能超过100")); err != nil {
+	if err := validation.Validate(r.Size, validation.Required.Error("每页条数不能为空"), validation.Min(1).Error("每页条数不能小于1"), validation.Max(100).Error("每页条数不能超过100")); err != nil {
 		return err
 	}
 	if r.Input == nil {
 		return nil
 	}
-	return validate.Validate(r.Input.Status, rules.In("状态不合法", enum.StatusDisabled, enum.StatusEnabled))
+	return validation.Validate(r.Input.Status, validation.In(enum.StatusDisabled, enum.StatusEnabled).Error("状态不合法"))
 }

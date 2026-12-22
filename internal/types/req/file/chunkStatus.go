@@ -1,8 +1,8 @@
 package file
 
 import (
-	"github.com/mzjianlu/gokit/validate"
-	"github.com/mzjianlu/gokit/validate/rules"
+	validation "github.com/go-ozzo/ozzo-validation/v4"
+	"github.com/mzjianlu/gokit/validate/ozzorules"
 )
 
 // ChunkStatusRequest 查询切片上传进度。
@@ -12,5 +12,5 @@ type ChunkStatusRequest struct {
 
 // Validate 校验分片进度查询参数。
 func (r ChunkStatusRequest) Validate() error {
-	return validate.Validate(r.Hash, rules.Required("文件哈希不能为空"), rules.Match(rules.ChunkHashPattern, "文件哈希不合法"))
+	return validation.Validate(r.Hash, validation.Required.Error("文件哈希不能为空"), validation.Match(ozzorules.ChunkHashPattern).Error("文件哈希不合法"))
 }

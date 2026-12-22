@@ -35,7 +35,7 @@ go generate ./schema/...
 面向中文的字符串用 rune 长度。
 
 - schema：`MinRuneLen`、`MaxRuneLen`。`MaxRuneLen` 同时决定数据库 varchar 的字符数。
-- 请求：`rules.RuneLength`。
+- 请求：`validation.RuneLength`。
 - 前端：`min` / `max` 与 `maxLength` 使用同一字符数。
 
 昵称是 2 到 5 个字符，列宽为 5。

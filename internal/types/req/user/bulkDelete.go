@@ -1,8 +1,8 @@
 package user
 
 import (
-	"github.com/mzjianlu/gokit/validate"
-	"github.com/mzjianlu/gokit/validate/rules"
+	validation "github.com/go-ozzo/ozzo-validation/v4"
+	"github.com/mzjianlu/gokit/validate/ozzorules"
 )
 
 // UserBulkDeleteRequest 按主键列表批量删除用户。
@@ -12,5 +12,13 @@ type UserBulkDeleteRequest struct {
 
 // Validate 校验批量删除用户请求。
 func (r UserBulkDeleteRequest) Validate() error {
-	return validate.Validate(r.IDs, rules.Required("用户不能为空"), rules.Each(rules.SnowflakeID))
+	if err := validation.Validate(r.IDs, validation.Required.Error("用户不能为空")); err != nil {
+		return err
+	}
+	for _, id := range r.IDs {
+		if err := validation.Validate(id, validation.Required.Error("用户不能为空"), ozzorules.SnowflakeID); err != nil {
+			return err
+		}
+	}
+	return nil
 }

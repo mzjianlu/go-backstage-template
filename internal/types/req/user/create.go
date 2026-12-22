@@ -1,8 +1,8 @@
 package user
 
 import (
-	"github.com/mzjianlu/gokit/validate"
-	"github.com/mzjianlu/gokit/validate/rules"
+	validation "github.com/go-ozzo/ozzo-validation/v4"
+	"github.com/mzjianlu/gokit/validate/ozzorules"
 )
 
 // UserCreateRequest 创建用户。
@@ -14,11 +14,16 @@ type UserCreateRequest struct {
 
 // Validate 校验创建用户请求。
 func (r UserCreateRequest) Validate() error {
-	if err := validate.Validate(r.Phone, rules.Required("手机号不能为空"), rules.ChineseMobile); err != nil {
+	if err := validation.Validate(r.Phone, validation.Required.Error("手机号不能为空"), ozzorules.ChineseMobile); err != nil {
 		return err
 	}
-	if err := validate.Validate(r.Nickname, rules.Required("昵称不能为空"), rules.RuneLength(2, 5, "昵称需要2到5个字符")); err != nil {
+	if err := validation.Validate(r.Nickname, validation.Required.Error("昵称不能为空"), validation.RuneLength(2, 5).Error("昵称需要2到5个字符")); err != nil {
 		return err
 	}
-	return validate.Validate(r.Roles, rules.Each(rules.SnowflakeID))
+	for _, id := range r.Roles {
+		if err := validation.Validate(id, validation.Required.Error("角色不能为空"), ozzorules.SnowflakeID); err != nil {
+			return err
+		}
+	}
+	return nil
 }

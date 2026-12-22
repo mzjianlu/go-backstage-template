@@ -1,8 +1,8 @@
 package role
 
 import (
-	"github.com/mzjianlu/gokit/validate"
-	"github.com/mzjianlu/gokit/validate/rules"
+	validation "github.com/go-ozzo/ozzo-validation/v4"
+	"github.com/mzjianlu/gokit/validate/ozzorules"
 )
 
 // RoleBulkDeleteRequest 按主键列表批量删除角色。
@@ -12,5 +12,13 @@ type RoleBulkDeleteRequest struct {
 
 // Validate 校验批量删除角色请求。
 func (r RoleBulkDeleteRequest) Validate() error {
-	return validate.Validate(r.IDs, rules.Required("角色不能为空"), rules.Each(rules.SnowflakeID))
+	if err := validation.Validate(r.IDs, validation.Required.Error("角色不能为空")); err != nil {
+		return err
+	}
+	for _, id := range r.IDs {
+		if err := validation.Validate(id, validation.Required.Error("角色不能为空"), ozzorules.SnowflakeID); err != nil {
+			return err
+		}
+	}
+	return nil
 }

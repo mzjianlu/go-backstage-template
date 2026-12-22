@@ -45,12 +45,12 @@ Handler 不写查询、哈希、事务。辅助逻辑写在当前文件里，不
 
 ## 校验
 
-请求类型放在 `internal/types/req/<领域>`，导出方法 `Validate() error`。规则用 `gokit/validate`。
+请求类型放在 `internal/types/req/<领域>`，导出方法 `Validate() error`。通用规则用 `ozzo-validation`，kit 规则用 `gokit/validate/ozzorules`。
 
-- 必填用 `rules.Required`。
-- 字符数用 `rules.RuneLength`，不用按字节计的 `rules.Length`，除非字段本来就是字节长度。
-- 手机号用 `rules.ChineseMobile`，雪花 ID 用 `rules.SnowflakeID`。
-- 空字符串在 `RuneLength` 里会通过，所以必填字段仍要先 `Required`。
+- 必填用 `validation.Required`。
+- 字符数用 `validation.RuneLength`，不用按字节计的 `validation.Length`，除非字段本来就是字节长度。
+- 手机号用 `ozzorules.ChineseMobile`，雪花 ID 用 `ozzorules.SnowflakeID`。
+- 空字符串在 `RuneLength`、`ChineseMobile`、`SnowflakeID` 里会通过，所以必填字段仍要先 `Required`。列表里的雪花 ID 也要先 `Required`。
 
 错误文案是中文，例如「昵称需要2到5个字符」。
 
