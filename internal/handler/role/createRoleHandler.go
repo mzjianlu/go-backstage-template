@@ -3,10 +3,10 @@ package role
 import (
 	"net/http"
 
-	"github.com/mzjianlu/tangyuan/core/httpx"
 	logicrole "github.com/mzjianlu/go-backstage-template/internal/logic/role"
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
 	"github.com/mzjianlu/go-backstage-template/internal/types/req/role"
+	"github.com/mzjianlu/tangyuan/core/httpx"
 )
 
 // CreateRoleHandler 创建角色。
@@ -24,6 +24,6 @@ func CreateRoleHandler(svctx *svc.ServiceContext) httpx.HandlerFunc {
 			c.JSON(http.StatusOK, httpx.Error[any](err.Error(), nil))
 			return
 		}
-		c.JSON(http.StatusOK, httpx.Success("成功", created))
+		c.JSON(http.StatusOK, httpx.DefaultSuccess(created))
 	}
 }

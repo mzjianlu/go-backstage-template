@@ -48,6 +48,6 @@ func UploadChunkHandler(svctx *svc.ServiceContext) httpx.HandlerFunc {
 			c.JSON(http.StatusOK, httpx.Error[any](err.Error(), nil))
 			return
 		}
-		c.JSON(http.StatusOK, httpx.Success[any]("成功", nil))
+		c.JSON(http.StatusOK, httpx.DefaultSuccess[any](nil))
 	}
 }

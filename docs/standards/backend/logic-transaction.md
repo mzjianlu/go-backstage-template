@@ -10,7 +10,7 @@ Logic 可以：
 - 调用 `Snowflake.NextID`
 - 调用 Dao，并把 `tx` 传进去；不需要事务时传 `nil`
 
-Logic 不解析 HTTP，不组装 `httpx.Success`。辅助逻辑写在当前文件里，不要抽成同包公共函数。
+Logic 不解析 HTTP，不组装 `httpx.DefaultSuccess`。辅助逻辑写在当前文件里，不要抽成同包公共函数。
 
 ## 错误
 

@@ -3,10 +3,10 @@ package init
 import (
 	"net/http"
 
-	"github.com/mzjianlu/tangyuan/core/httpx"
 	logicinit "github.com/mzjianlu/go-backstage-template/internal/logic/init"
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
 	initreq "github.com/mzjianlu/go-backstage-template/internal/types/req/init"
+	"github.com/mzjianlu/tangyuan/core/httpx"
 )
 
 // CreateInitHandler 提交初始化表单，创建创始人。
@@ -22,6 +22,6 @@ func CreateInitHandler(svctx *svc.ServiceContext) httpx.HandlerFunc {
 			c.JSON(http.StatusOK, httpx.Error[any](err.Error(), nil))
 			return
 		}
-		c.JSON(http.StatusOK, httpx.Success("成功", founder))
+		c.JSON(http.StatusOK, httpx.DefaultSuccess(founder))
 	}
 }

@@ -3,9 +3,9 @@ package base
 import (
 	"net/http"
 
-	"github.com/mzjianlu/tangyuan/core/httpx"
 	logicbase "github.com/mzjianlu/go-backstage-template/internal/logic/base"
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
+	"github.com/mzjianlu/tangyuan/core/httpx"
 )
 
 // GetMenuTreeHandler 获取菜单树（白名单）。
@@ -17,6 +17,6 @@ func GetMenuTreeHandler(svctx *svc.ServiceContext) httpx.HandlerFunc {
 			c.JSON(http.StatusOK, httpx.Error[any](err.Error(), nil))
 			return
 		}
-		c.JSON(http.StatusOK, httpx.Success("成功", &tree))
+		c.JSON(http.StatusOK, httpx.DefaultSuccess(&tree))
 	}
 }

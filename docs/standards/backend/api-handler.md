@@ -10,7 +10,7 @@
 2. 解析失败时 `httpx.Error`，HTTP 状态仍是 200。
 3. `NewXxxLogic(c, svctx)` 后调用业务方法。
 4. 业务错误同样 `httpx.Error(err.Error(), nil)`。
-5. 成功 `httpx.Success`，分页用 `httpx.SuccessPage`。
+5. 没有特殊说明时，成功用 `httpx.DefaultSuccess`，分页用 `httpx.DefaultSuccessPage`。需要自定义提示时再用 `httpx.Success` / `SuccessPage`，并传入 `TypeSuccess`。
 
 Handler 不写查询、哈希、事务。辅助逻辑写在当前文件里，不要抽成同包公共函数。
 
@@ -32,13 +32,12 @@ Handler 不写查询、哈希、事务。辅助逻辑写在当前文件里，不
 
 ## 响应
 
-业务 JSON：
+业务 JSON 含 `code`、`type`、`message`、`data`：
 
-| code | 含义 | 构造 |
+| 字段 | 取值 | 构造 |
 |------|------|------|
-| `0` | 成功 | `httpx.Success` / `SuccessPage` |
-| `-1` | 错误 | `httpx.Error` |
-| `1` | 警告 | `httpx.Warning` |
+| `code` | `0` 成功，`-1` 错误 | 成功用 `httpx.DefaultSuccess` / `DefaultSuccessPage`，错误用 `httpx.Error` |
+| `type` | `0` 信息，`1` 成功，`2` 警告，`3` 错误 | 默认成功写成 `TypeSuccess`，错误由 `httpx.Error` 写成 `TypeError` |
 
 框架和中间件返回的 401、403、404 是纯文本。业务 Handler 不要模仿成纯文本。
 

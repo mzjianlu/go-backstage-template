@@ -4,10 +4,10 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/mzjianlu/tangyuan/core/httpx"
 	logicuser "github.com/mzjianlu/go-backstage-template/internal/logic/user"
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
 	"github.com/mzjianlu/go-backstage-template/internal/types/req/user"
+	"github.com/mzjianlu/tangyuan/core/httpx"
 )
 
 // UpdatePasswordHandler 修改当前用户密码。
@@ -29,6 +29,6 @@ func UpdatePasswordHandler(svctx *svc.ServiceContext) httpx.HandlerFunc {
 			c.JSON(http.StatusOK, httpx.Error[any](err.Error(), nil))
 			return
 		}
-		c.JSON(http.StatusOK, httpx.Success[any]("成功", nil))
+		c.JSON(http.StatusOK, httpx.DefaultSuccess[any](nil))
 	}
 }

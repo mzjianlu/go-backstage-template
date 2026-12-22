@@ -4,9 +4,9 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/mzjianlu/tangyuan/core/httpx"
 	logicbase "github.com/mzjianlu/go-backstage-template/internal/logic/base"
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
+	"github.com/mzjianlu/tangyuan/core/httpx"
 )
 
 // LogoutHandler 退出登录，删除当前用户令牌。
@@ -22,6 +22,6 @@ func LogoutHandler(svctx *svc.ServiceContext) httpx.HandlerFunc {
 			c.JSON(http.StatusOK, httpx.Error[any](err.Error(), nil))
 			return
 		}
-		c.JSON(http.StatusOK, httpx.Success[any]("成功", nil))
+		c.JSON(http.StatusOK, httpx.DefaultSuccess[any](nil))
 	}
 }

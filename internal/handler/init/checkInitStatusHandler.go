@@ -16,6 +16,6 @@ func CheckInitStatusHandler(svctx *svc.ServiceContext) httpx.HandlerFunc {
 			c.JSON(http.StatusOK, httpx.Error[any](err.Error(), nil))
 			return
 		}
-		c.JSON(http.StatusOK, httpx.Success("成功", &status))
+		c.JSON(http.StatusOK, httpx.DefaultSuccess(&status))
 	}
 }

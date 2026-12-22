@@ -41,7 +41,7 @@ handler -> logic -> dao -> model
 - 请求体在进入 Logic 前完成 `Validate()`。
 - 业务失败返回自己写的中文 `fmt.Errorf`，不使用 `%w`。
 - 系统错误用 `logz.Error` 记下原始错误，再返回笼统中文。详情看日志。
-- 成功和业务失败的 HTTP 状态使用 `200`，用 `httpx.Success` / `httpx.Error` 区分。鉴权中间件的 401、403 保持纯文本。
+- 成功和业务失败的 HTTP 状态使用 `200`，用 `httpx.DefaultSuccess` / `httpx.Error` 区分。鉴权中间件的 401、403 保持纯文本。
 - 新 ID 用 `ServiceContext.Snowflake`。
 - JSON 编解码见 [dependency-management.md](dependency-management.md)。密码哈希用 `gokit/crypto/argon2`。
 - 外部字符串保持原样。详见 [style.md](style.md)。

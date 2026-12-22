@@ -3,10 +3,10 @@ package role
 import (
 	"net/http"
 
-	"github.com/mzjianlu/tangyuan/core/httpx"
 	logicrole "github.com/mzjianlu/go-backstage-template/internal/logic/role"
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
 	"github.com/mzjianlu/go-backstage-template/internal/types/req/role"
+	"github.com/mzjianlu/tangyuan/core/httpx"
 )
 
 // SwitchRoleHandler 切换角色启用状态。
@@ -23,6 +23,6 @@ func SwitchRoleHandler(svctx *svc.ServiceContext) httpx.HandlerFunc {
 			c.JSON(http.StatusOK, httpx.Error[any](err.Error(), nil))
 			return
 		}
-		c.JSON(http.StatusOK, httpx.Success[any]("成功", nil))
+		c.JSON(http.StatusOK, httpx.DefaultSuccess[any](nil))
 	}
 }

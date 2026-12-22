@@ -49,7 +49,7 @@
 4. `CompareToken` 把令牌和 Redis 里该用户的访问令牌比对。参数顺序是令牌在前、用户 ID 在后。不一致或缓存出错都是 401。
 5. 通过后把访问令牌、用户 ID、手机号、角色编码写入上下文，再 `Next`。
 
-401 和 403 是纯文本，不是 `{ code, message, data }`。Logic 里需要当前用户时用 `internal/utils` 的 `UserID`、`UserIDInt64`、`Phone`、`Roles`。取不到 ID 就按「当前用户无效」处理，不要再读一次请求头。
+401 和 403 是纯文本，不是 `{ code, type, message, data }`。Logic 里需要当前用户时用 `internal/utils` 的 `UserID`、`UserIDInt64`、`Phone`、`Roles`。取不到 ID 就按「当前用户无效」处理，不要再读一次请求头。
 
 登录用手机号查用户。账号禁用、口令不对，都返回中文错误。签发时 `roles` 是当时已启用角色的编码。访问令牌和刷新令牌用 `SaveToken` 按用户 ID 写入 Redis，过期时间跟 JWT 配置一致。
 
