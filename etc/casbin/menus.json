@@ -6,7 +6,7 @@
     "sort": 1,
     "children": [
       {
-        "name": "用户管理",
+        "name": "用户列表",
         "type": 2,
         "path": "/system/users",
         "sort": 1,
@@ -42,7 +42,7 @@
         ]
       },
       {
-        "name": "角色管理",
+        "name": "角色列表",
         "type": 2,
         "path": "/system/roles",
         "sort": 2,

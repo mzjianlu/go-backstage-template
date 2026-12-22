@@ -50,6 +50,7 @@ Handler 不写查询、哈希、事务。辅助逻辑写在当前文件里，不
 - 必填用 `validation.Required`。
 - 字符数用 `validation.RuneLength`，不用按字节计的 `validation.Length`，除非字段本来就是字节长度。
 - 手机号用 `ozzorules.ChineseMobile`，雪花 ID 用 `ozzorules.SnowflakeID`。
+- 角色编码用 `is.Alpha`，只允许英文字母。
 - 空字符串在 `RuneLength`、`ChineseMobile`、`SnowflakeID` 里会通过，所以必填字段仍要先 `Required`。列表里的雪花 ID 也要先 `Required`。
 
 错误文案是中文，例如「昵称需要2到5个字符」。
