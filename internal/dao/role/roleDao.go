@@ -55,7 +55,8 @@ func (d *Dao) Create(ctx context.Context, tx *model.Tx, r *model.Role) (*dto.Rol
 		SetID(r.ID).
 		SetName(r.Name).
 		SetCode(r.Code).
-		SetStatus(enum.StatusEnabled)
+		SetStatus(enum.StatusEnabled).
+		SetBuiltin(enum.FounderNo)
 	if r.Description != "" {
 		builder.SetDescription(r.Description)
 	}

@@ -61,6 +61,20 @@ func (_c *RoleCreate) SetNillableStatus(v *enum.Status) *RoleCreate {
 	return _c
 }
 
+// SetBuiltin sets the "builtin" field.
+func (_c *RoleCreate) SetBuiltin(v enum.Founder) *RoleCreate {
+	_c.mutation.SetBuiltin(v)
+	return _c
+}
+
+// SetNillableBuiltin sets the "builtin" field if the given value is not nil.
+func (_c *RoleCreate) SetNillableBuiltin(v *enum.Founder) *RoleCreate {
+	if v != nil {
+		_c.SetBuiltin(*v)
+	}
+	return _c
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (_c *RoleCreate) SetCreatedAt(v time.Time) *RoleCreate {
 	_c.mutation.SetCreatedAt(v)
@@ -150,6 +164,10 @@ func (_c *RoleCreate) defaults() error {
 		v := role.DefaultStatus
 		_c.mutation.SetStatus(v)
 	}
+	if _, ok := _c.mutation.Builtin(); !ok {
+		v := role.DefaultBuiltin
+		_c.mutation.SetBuiltin(v)
+	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		if role.DefaultCreatedAt == nil {
 			return fmt.Errorf("model: uninitialized role.DefaultCreatedAt (forgotten import model/runtime?)")
@@ -196,6 +214,9 @@ func (_c *RoleCreate) check() error {
 	}
 	if _, ok := _c.mutation.Status(); !ok {
 		return &ValidationError{Name: "status", err: errors.New(`model: missing required field "Role.status"`)}
+	}
+	if _, ok := _c.mutation.Builtin(); !ok {
+		return &ValidationError{Name: "builtin", err: errors.New(`model: missing required field "Role.builtin"`)}
 	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		return &ValidationError{Name: "created_at", err: errors.New(`model: missing required field "Role.created_at"`)}
@@ -263,6 +284,10 @@ func (_c *RoleCreate) createSpec() (*Role, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Status(); ok {
 		_spec.SetField(role.FieldStatus, field.TypeInt8, value)
 		_node.Status = value
+	}
+	if value, ok := _c.mutation.Builtin(); ok {
+		_spec.SetField(role.FieldBuiltin, field.TypeInt8, value)
+		_node.Builtin = value
 	}
 	if value, ok := _c.mutation.CreatedAt(); ok {
 		_spec.SetField(role.FieldCreatedAt, field.TypeTime, value)

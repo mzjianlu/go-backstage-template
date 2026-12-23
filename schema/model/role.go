@@ -34,6 +34,10 @@ func (Role) Fields() []ent.Field {
 			GoType(enum.Status(0)).
 			Default(int8(enum.StatusEnabled)).
 			Comment("状态"),
+		field.Int8("builtin").
+			GoType(enum.Founder(0)).
+			Default(int8(enum.FounderNo)).
+			Comment("系统默认"),
 		fields.CreatedAt(),
 		fields.UpdatedAt(),
 		fields.Version(),

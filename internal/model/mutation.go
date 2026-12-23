@@ -2634,6 +2634,8 @@ type RoleMutation struct {
 	description   *string
 	status        *enum.Status
 	addstatus     *enum.Status
+	builtin       *enum.Founder
+	addbuiltin    *enum.Founder
 	created_at    *time.Time
 	updated_at    *time.Time
 	version       *int64
@@ -2925,6 +2927,62 @@ func (m *RoleMutation) ResetStatus() {
 	m.addstatus = nil
 }
 
+// SetBuiltin sets the "builtin" field.
+func (m *RoleMutation) SetBuiltin(e enum.Founder) {
+	m.builtin = &e
+	m.addbuiltin = nil
+}
+
+// Builtin returns the value of the "builtin" field in the mutation.
+func (m *RoleMutation) Builtin() (r enum.Founder, exists bool) {
+	v := m.builtin
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBuiltin returns the old "builtin" field's value of the Role entity.
+// If the Role object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RoleMutation) OldBuiltin(ctx context.Context) (v enum.Founder, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBuiltin is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBuiltin requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBuiltin: %w", err)
+	}
+	return oldValue.Builtin, nil
+}
+
+// AddBuiltin adds e to the "builtin" field.
+func (m *RoleMutation) AddBuiltin(e enum.Founder) {
+	if m.addbuiltin != nil {
+		*m.addbuiltin += e
+	} else {
+		m.addbuiltin = &e
+	}
+}
+
+// AddedBuiltin returns the value that was added to the "builtin" field in this mutation.
+func (m *RoleMutation) AddedBuiltin() (r enum.Founder, exists bool) {
+	v := m.addbuiltin
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetBuiltin resets all changes to the "builtin" field.
+func (m *RoleMutation) ResetBuiltin() {
+	m.builtin = nil
+	m.addbuiltin = nil
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (m *RoleMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
@@ -3087,7 +3145,7 @@ func (m *RoleMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *RoleMutation) Fields() []string {
-	fields := make([]string, 0, 7)
+	fields := make([]string, 0, 8)
 	if m.name != nil {
 		fields = append(fields, role.FieldName)
 	}
@@ -3099,6 +3157,9 @@ func (m *RoleMutation) Fields() []string {
 	}
 	if m.status != nil {
 		fields = append(fields, role.FieldStatus)
+	}
+	if m.builtin != nil {
+		fields = append(fields, role.FieldBuiltin)
 	}
 	if m.created_at != nil {
 		fields = append(fields, role.FieldCreatedAt)
@@ -3125,6 +3186,8 @@ func (m *RoleMutation) Field(name string) (ent.Value, bool) {
 		return m.Description()
 	case role.FieldStatus:
 		return m.Status()
+	case role.FieldBuiltin:
+		return m.Builtin()
 	case role.FieldCreatedAt:
 		return m.CreatedAt()
 	case role.FieldUpdatedAt:
@@ -3148,6 +3211,8 @@ func (m *RoleMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldDescription(ctx)
 	case role.FieldStatus:
 		return m.OldStatus(ctx)
+	case role.FieldBuiltin:
+		return m.OldBuiltin(ctx)
 	case role.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
 	case role.FieldUpdatedAt:
@@ -3191,6 +3256,13 @@ func (m *RoleMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetStatus(v)
 		return nil
+	case role.FieldBuiltin:
+		v, ok := value.(enum.Founder)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBuiltin(v)
+		return nil
 	case role.FieldCreatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -3223,6 +3295,9 @@ func (m *RoleMutation) AddedFields() []string {
 	if m.addstatus != nil {
 		fields = append(fields, role.FieldStatus)
 	}
+	if m.addbuiltin != nil {
+		fields = append(fields, role.FieldBuiltin)
+	}
 	if m.addversion != nil {
 		fields = append(fields, role.FieldVersion)
 	}
@@ -3236,6 +3311,8 @@ func (m *RoleMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case role.FieldStatus:
 		return m.AddedStatus()
+	case role.FieldBuiltin:
+		return m.AddedBuiltin()
 	case role.FieldVersion:
 		return m.AddedVersion()
 	}
@@ -3253,6 +3330,13 @@ func (m *RoleMutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddStatus(v)
+		return nil
+	case role.FieldBuiltin:
+		v, ok := value.(enum.Founder)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddBuiltin(v)
 		return nil
 	case role.FieldVersion:
 		v, ok := value.(int64)
@@ -3308,6 +3392,9 @@ func (m *RoleMutation) ResetField(name string) error {
 		return nil
 	case role.FieldStatus:
 		m.ResetStatus()
+		return nil
+	case role.FieldBuiltin:
+		m.ResetBuiltin()
 		return nil
 	case role.FieldCreatedAt:
 		m.ResetCreatedAt()

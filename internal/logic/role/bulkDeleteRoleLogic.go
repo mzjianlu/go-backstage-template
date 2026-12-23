@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strconv"
 
-	"github.com/mzjianlu/go-backstage-template/internal/common/constant"
+	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
 	"github.com/mzjianlu/go-backstage-template/internal/types/req/role"
@@ -47,8 +47,8 @@ func (l *BulkDeleteRoleLogic) BulkDeleteRole(r *role.RoleBulkDeleteRequest) erro
 		if exist == nil {
 			return fmt.Errorf("角色不存在")
 		}
-		if exist.Code == constant.AdminRoleCode {
-			return fmt.Errorf("不能删除ADMIN角色")
+		if exist.Builtin == enum.FounderYes {
+			return fmt.Errorf("不能删除系统默认角色")
 		}
 		found, err := l.svctx.Dao.UserRole.FindUserIDsByRoleID(ctx, id)
 		if err != nil {

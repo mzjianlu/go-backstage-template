@@ -27,6 +27,8 @@ type Role struct {
 	Description string `json:"description,omitempty"`
 	// 状态
 	Status enum.Status `json:"status,omitempty"`
+	// 系统默认
+	Builtin enum.Founder `json:"builtin,omitempty"`
 	// 创建时间
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// 更新时间
@@ -41,7 +43,7 @@ func (*Role) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case role.FieldID, role.FieldStatus, role.FieldVersion:
+		case role.FieldID, role.FieldStatus, role.FieldBuiltin, role.FieldVersion:
 			values[i] = new(sql.NullInt64)
 		case role.FieldName, role.FieldCode, role.FieldDescription:
 			values[i] = new(sql.NullString)
@@ -91,6 +93,12 @@ func (_m *Role) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field status", values[i])
 			} else if value.Valid {
 				_m.Status = enum.Status(value.Int64)
+			}
+		case role.FieldBuiltin:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field builtin", values[i])
+			} else if value.Valid {
+				_m.Builtin = enum.Founder(value.Int64)
 			}
 		case role.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -157,6 +165,9 @@ func (_m *Role) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("status=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Status))
+	builder.WriteString(", ")
+	builder.WriteString("builtin=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Builtin))
 	builder.WriteString(", ")
 	builder.WriteString("created_at=")
 	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))

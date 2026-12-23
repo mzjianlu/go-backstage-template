@@ -23,6 +23,7 @@ func RoleConverDto(r *model.Role, menus []dto.MenuDto) dto.RoleDto {
 		Description: r.Description,
 		Menus:       menus,
 		Status:      r.Status,
+		Builtin:     r.Builtin,
 		CreatedAt:   timeconv.FormatDateTime(r.CreatedAt),
 	}
 }

@@ -126,6 +126,7 @@ var (
 		{Name: "code", Type: field.TypeString, Unique: true, Size: 64},
 		{Name: "description", Type: field.TypeString, Nullable: true, Size: 255},
 		{Name: "status", Type: field.TypeInt8, Default: 1},
+		{Name: "builtin", Type: field.TypeInt8, Default: 0},
 		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"mysql": "datetime", "postgres": "timestamp", "sqlite3": "datetime"}},
 		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"mysql": "datetime", "postgres": "timestamp", "sqlite3": "datetime"}},
 		{Name: "version", Type: field.TypeInt64, Default: 0},

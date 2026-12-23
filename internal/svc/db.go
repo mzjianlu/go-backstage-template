@@ -4,12 +4,12 @@ import (
 	"context"
 
 	"entgo.io/ent/dialect"
+	"github.com/mzjianlu/go-backstage-template/internal/model"
+	"github.com/mzjianlu/go-backstage-template/internal/svc/instruct"
 	"github.com/mzjianlu/go-databasts/conf/postgres"
 	"github.com/mzjianlu/go-databasts/ent_database"
 	"github.com/mzjianlu/go-redis/client"
 	"github.com/mzjianlu/gokit/snowflake"
-	"github.com/mzjianlu/go-backstage-template/internal/model"
-	"github.com/mzjianlu/go-backstage-template/internal/svc/instruct"
 )
 
 // DB 进程内数据库依赖，持有 ent 驱动并创建客户端。

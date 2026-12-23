@@ -98,6 +98,27 @@ func (_u *RoleUpdate) AddStatus(v enum.Status) *RoleUpdate {
 	return _u
 }
 
+// SetBuiltin sets the "builtin" field.
+func (_u *RoleUpdate) SetBuiltin(v enum.Founder) *RoleUpdate {
+	_u.mutation.ResetBuiltin()
+	_u.mutation.SetBuiltin(v)
+	return _u
+}
+
+// SetNillableBuiltin sets the "builtin" field if the given value is not nil.
+func (_u *RoleUpdate) SetNillableBuiltin(v *enum.Founder) *RoleUpdate {
+	if v != nil {
+		_u.SetBuiltin(*v)
+	}
+	return _u
+}
+
+// AddBuiltin adds value to the "builtin" field.
+func (_u *RoleUpdate) AddBuiltin(v enum.Founder) *RoleUpdate {
+	_u.mutation.AddBuiltin(v)
+	return _u
+}
+
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *RoleUpdate) SetUpdatedAt(v time.Time) *RoleUpdate {
 	_u.mutation.SetUpdatedAt(v)
@@ -227,6 +248,12 @@ func (_u *RoleUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.AddedStatus(); ok {
 		_spec.AddField(role.FieldStatus, field.TypeInt8, value)
 	}
+	if value, ok := _u.mutation.Builtin(); ok {
+		_spec.SetField(role.FieldBuiltin, field.TypeInt8, value)
+	}
+	if value, ok := _u.mutation.AddedBuiltin(); ok {
+		_spec.AddField(role.FieldBuiltin, field.TypeInt8, value)
+	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(role.FieldUpdatedAt, field.TypeTime, value)
 	}
@@ -322,6 +349,27 @@ func (_u *RoleUpdateOne) SetNillableStatus(v *enum.Status) *RoleUpdateOne {
 // AddStatus adds value to the "status" field.
 func (_u *RoleUpdateOne) AddStatus(v enum.Status) *RoleUpdateOne {
 	_u.mutation.AddStatus(v)
+	return _u
+}
+
+// SetBuiltin sets the "builtin" field.
+func (_u *RoleUpdateOne) SetBuiltin(v enum.Founder) *RoleUpdateOne {
+	_u.mutation.ResetBuiltin()
+	_u.mutation.SetBuiltin(v)
+	return _u
+}
+
+// SetNillableBuiltin sets the "builtin" field if the given value is not nil.
+func (_u *RoleUpdateOne) SetNillableBuiltin(v *enum.Founder) *RoleUpdateOne {
+	if v != nil {
+		_u.SetBuiltin(*v)
+	}
+	return _u
+}
+
+// AddBuiltin adds value to the "builtin" field.
+func (_u *RoleUpdateOne) AddBuiltin(v enum.Founder) *RoleUpdateOne {
+	_u.mutation.AddBuiltin(v)
 	return _u
 }
 
@@ -483,6 +531,12 @@ func (_u *RoleUpdateOne) sqlSave(ctx context.Context) (_node *Role, err error) {
 	}
 	if value, ok := _u.mutation.AddedStatus(); ok {
 		_spec.AddField(role.FieldStatus, field.TypeInt8, value)
+	}
+	if value, ok := _u.mutation.Builtin(); ok {
+		_spec.SetField(role.FieldBuiltin, field.TypeInt8, value)
+	}
+	if value, ok := _u.mutation.AddedBuiltin(); ok {
+		_spec.AddField(role.FieldBuiltin, field.TypeInt8, value)
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(role.FieldUpdatedAt, field.TypeTime, value)

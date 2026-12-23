@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"strconv"
 
-	"github.com/mzjianlu/go-backstage-template/internal/common/constant"
 	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
@@ -37,8 +36,8 @@ func (l *SwitchRoleLogic) SwitchRole(r *role.RoleSwitchRequest) error {
 	if role == nil {
 		return fmt.Errorf("角色不存在")
 	}
-	if r.Status == enum.StatusDisabled && role.Code == constant.AdminRoleCode {
-		return fmt.Errorf("不能禁用ADMIN角色")
+	if r.Status == enum.StatusDisabled && role.Builtin == enum.FounderYes {
+		return fmt.Errorf("不能禁用系统默认角色")
 	}
 
 	if err := l.svctx.Dao.Role.SwitchStatus(ctx, nil, id, r.Status); err != nil {

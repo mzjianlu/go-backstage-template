@@ -76,6 +76,12 @@ func Status(v enum.Status) predicate.Role {
 	return predicate.Role(sql.FieldEQ(FieldStatus, vc))
 }
 
+// Builtin applies equality check predicate on the "builtin" field. It's identical to BuiltinEQ.
+func Builtin(v enum.Founder) predicate.Role {
+	vc := int8(v)
+	return predicate.Role(sql.FieldEQ(FieldBuiltin, vc))
+}
+
 // CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
 func CreatedAt(v time.Time) predicate.Role {
 	return predicate.Role(sql.FieldEQ(FieldCreatedAt, v))
@@ -348,6 +354,60 @@ func StatusLT(v enum.Status) predicate.Role {
 func StatusLTE(v enum.Status) predicate.Role {
 	vc := int8(v)
 	return predicate.Role(sql.FieldLTE(FieldStatus, vc))
+}
+
+// BuiltinEQ applies the EQ predicate on the "builtin" field.
+func BuiltinEQ(v enum.Founder) predicate.Role {
+	vc := int8(v)
+	return predicate.Role(sql.FieldEQ(FieldBuiltin, vc))
+}
+
+// BuiltinNEQ applies the NEQ predicate on the "builtin" field.
+func BuiltinNEQ(v enum.Founder) predicate.Role {
+	vc := int8(v)
+	return predicate.Role(sql.FieldNEQ(FieldBuiltin, vc))
+}
+
+// BuiltinIn applies the In predicate on the "builtin" field.
+func BuiltinIn(vs ...enum.Founder) predicate.Role {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = int8(vs[i])
+	}
+	return predicate.Role(sql.FieldIn(FieldBuiltin, v...))
+}
+
+// BuiltinNotIn applies the NotIn predicate on the "builtin" field.
+func BuiltinNotIn(vs ...enum.Founder) predicate.Role {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = int8(vs[i])
+	}
+	return predicate.Role(sql.FieldNotIn(FieldBuiltin, v...))
+}
+
+// BuiltinGT applies the GT predicate on the "builtin" field.
+func BuiltinGT(v enum.Founder) predicate.Role {
+	vc := int8(v)
+	return predicate.Role(sql.FieldGT(FieldBuiltin, vc))
+}
+
+// BuiltinGTE applies the GTE predicate on the "builtin" field.
+func BuiltinGTE(v enum.Founder) predicate.Role {
+	vc := int8(v)
+	return predicate.Role(sql.FieldGTE(FieldBuiltin, vc))
+}
+
+// BuiltinLT applies the LT predicate on the "builtin" field.
+func BuiltinLT(v enum.Founder) predicate.Role {
+	vc := int8(v)
+	return predicate.Role(sql.FieldLT(FieldBuiltin, vc))
+}
+
+// BuiltinLTE applies the LTE predicate on the "builtin" field.
+func BuiltinLTE(v enum.Founder) predicate.Role {
+	vc := int8(v)
+	return predicate.Role(sql.FieldLTE(FieldBuiltin, vc))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.

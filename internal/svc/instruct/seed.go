@@ -116,6 +116,7 @@ func createAdminRole(ctx context.Context, client *model.Client, node *snowflake.
 		SetCode(constant.AdminRoleCode).
 		SetDescription(roleAdminDescription).
 		SetStatus(enum.StatusEnabled).
+		SetBuiltin(enum.FounderYes).
 		Save(ctx)
 	if err != nil {
 		logz.Error("创建管理员角色失败", logz.Err(err))

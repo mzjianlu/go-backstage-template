@@ -2,9 +2,7 @@ package utils
 
 import (
 	"encoding/json"
-	"slices"
 
-	"github.com/mzjianlu/go-backstage-template/internal/common/constant"
 	"github.com/mzjianlu/tangyuan/core/httpx"
 )
 
@@ -115,17 +113,4 @@ func Roles(c httpx.Context) []string {
 		out = append(out, s)
 	}
 	return out
-}
-
-// HasRole 判断上下文角色编码列表是否包含指定 code。
-func HasRole(c httpx.Context, code string) bool {
-	if code == "" {
-		return false
-	}
-	return slices.Contains(Roles(c), code)
-}
-
-// IsAdmin 判断当前用户是否具备内置 ADMIN 角色。
-func IsAdmin(c httpx.Context) bool {
-	return HasRole(c, constant.AdminRoleCode)
 }
