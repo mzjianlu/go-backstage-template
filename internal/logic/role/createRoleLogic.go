@@ -3,12 +3,12 @@ package role
 import (
 	"fmt"
 
-	"github.com/mzjianlu/tangyuan/core/httpx"
-	"github.com/mzjianlu/tangyuan/core/logz"
-	"github.com/mzjianlu/go-backstage-template/internal/dto"
+	roleDto "github.com/mzjianlu/go-backstage-template/internal/dto/role"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
 	"github.com/mzjianlu/go-backstage-template/internal/types/req/role"
+	"github.com/mzjianlu/tangyuan/core/httpx"
+	"github.com/mzjianlu/tangyuan/core/logz"
 )
 
 // CreateRoleLogic 创建角色业务。
@@ -23,7 +23,7 @@ func NewCreateRoleLogic(c httpx.Context, svctx *svc.ServiceContext) *CreateRoleL
 }
 
 // CreateRole 创建角色，默认启用。
-func (l *CreateRoleLogic) CreateRole(r *role.RoleCreateRequest) (*dto.RoleDto, error) {
+func (l *CreateRoleLogic) CreateRole(r *role.RoleCreateRequest) (*roleDto.RoleDto, error) {
 	ctx := l.c.Request.Context()
 	exist, err := l.svctx.Dao.Role.FindByCode(ctx, r.Code)
 	if err != nil {

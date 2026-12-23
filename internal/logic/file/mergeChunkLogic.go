@@ -10,7 +10,7 @@ import (
 	"strconv"
 
 	"github.com/mzjianlu/go-backstage-template/internal/common/constant"
-	"github.com/mzjianlu/go-backstage-template/internal/dto"
+	fileDto "github.com/mzjianlu/go-backstage-template/internal/dto/file"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
 	reqfile "github.com/mzjianlu/go-backstage-template/internal/types/req/file"
@@ -33,7 +33,7 @@ func NewMergeChunkLogic(c httpx.Context, svctx *svc.ServiceContext) *MergeChunkL
 }
 
 // MergeChunk 按序合并分片、落盘并写入文件记录。
-func (l *MergeChunkLogic) MergeChunk(r *reqfile.ChunkMergeRequest) (*dto.FileDto, error) {
+func (l *MergeChunkLogic) MergeChunk(r *reqfile.ChunkMergeRequest) (*fileDto.FileDto, error) {
 	operatorID := utils.UserIDInt64(l.c)
 	if operatorID == 0 {
 		return nil, fmt.Errorf("未登录")
@@ -135,7 +135,7 @@ func (l *MergeChunkLogic) MergeChunk(r *reqfile.ChunkMergeRequest) (*dto.FileDto
 	}
 
 	utils.RemoveChunkDir(r.Hash)
-	return &dto.FileDto{
+	return &fileDto.FileDto{
 		ID:       strconv.FormatInt(fileID, 10),
 		Name:     name,
 		OrigName: orig,

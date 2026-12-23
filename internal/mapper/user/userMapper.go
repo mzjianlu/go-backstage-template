@@ -3,15 +3,15 @@ package user
 import (
 	"strconv"
 
-	"github.com/mzjianlu/go-backstage-template/internal/dto"
+	userDto "github.com/mzjianlu/go-backstage-template/internal/dto/user"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
 	"github.com/mzjianlu/gokit/convert/timeconv"
 )
 
 // UserConverDto 将用户 model、角色编码、角色 ID、可见菜单与权限编码转为 UserDto；u 为 nil 时返回零值。
-func UserConverDto(u *model.User, roleCodes, roleIDs []string, menus []dto.UserMenuDto, permissionCodes []string) dto.UserDto {
+func UserConverDto(u *model.User, roleCodes, roleIDs []string, menus []userDto.UserMenuDto, permissionCodes []string) userDto.UserDto {
 	if u == nil {
-		return dto.UserDto{}
+		return userDto.UserDto{}
 	}
 	if roleCodes == nil {
 		roleCodes = []string{}
@@ -20,12 +20,12 @@ func UserConverDto(u *model.User, roleCodes, roleIDs []string, menus []dto.UserM
 		roleIDs = []string{}
 	}
 	if menus == nil {
-		menus = []dto.UserMenuDto{}
+		menus = []userDto.UserMenuDto{}
 	}
 	if permissionCodes == nil {
 		permissionCodes = []string{}
 	}
-	return dto.UserDto{
+	return userDto.UserDto{
 		ID:              strconv.FormatInt(u.ID, 10),
 		Nickname:        u.Nickname,
 		Phone:           u.Phone,
@@ -41,11 +41,11 @@ func UserConverDto(u *model.User, roleCodes, roleIDs []string, menus []dto.UserM
 }
 
 // UserMenuConverDto 将菜单 model 转为用户可见菜单；m 为 nil 时返回零值。
-func UserMenuConverDto(m *model.Menu) dto.UserMenuDto {
+func UserMenuConverDto(m *model.Menu) userDto.UserMenuDto {
 	if m == nil {
-		return dto.UserMenuDto{}
+		return userDto.UserMenuDto{}
 	}
-	return dto.UserMenuDto{
+	return userDto.UserMenuDto{
 		Name: m.Name,
 		Type: m.Type,
 		Path: m.Path,
@@ -54,8 +54,8 @@ func UserMenuConverDto(m *model.Menu) dto.UserMenuDto {
 }
 
 // UserMenusFromModels 将去重后的扁平菜单转为用户可见列表。入参宜已按 sort 升序。
-func UserMenusFromModels(menus []*model.Menu) []dto.UserMenuDto {
-	out := make([]dto.UserMenuDto, 0, len(menus))
+func UserMenusFromModels(menus []*model.Menu) []userDto.UserMenuDto {
+	out := make([]userDto.UserMenuDto, 0, len(menus))
 	for _, m := range menus {
 		if m == nil {
 			continue

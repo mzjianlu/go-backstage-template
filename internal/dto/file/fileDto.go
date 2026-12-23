@@ -1,4 +1,4 @@
-package dto
+package file
 
 // FileDto 已落盘文件信息。
 type FileDto struct {

@@ -5,7 +5,7 @@ import (
 	"strconv"
 
 	"github.com/mzjianlu/go-backstage-template/internal/common/constant"
-	"github.com/mzjianlu/go-backstage-template/internal/dto"
+	userDto "github.com/mzjianlu/go-backstage-template/internal/dto/user"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
 	"github.com/mzjianlu/go-backstage-template/internal/types/req/user"
@@ -27,7 +27,7 @@ func NewCreateUserLogic(c httpx.Context, svctx *svc.ServiceContext) *CreateUserL
 }
 
 // CreateUser 创建用户，默认启用，密码为默认初始密码。
-func (l *CreateUserLogic) CreateUser(r *user.UserCreateRequest) (*dto.UserDto, error) {
+func (l *CreateUserLogic) CreateUser(r *user.UserCreateRequest) (*userDto.UserDto, error) {
 	ctx := l.c.Request.Context()
 	exist, err := l.svctx.Dao.User.FindByPhone(ctx, r.Phone)
 	if err != nil {

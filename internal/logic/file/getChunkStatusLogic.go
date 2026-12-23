@@ -3,7 +3,7 @@ package file
 import (
 	"fmt"
 
-	"github.com/mzjianlu/go-backstage-template/internal/dto"
+	fileDto "github.com/mzjianlu/go-backstage-template/internal/dto/file"
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
 	"github.com/mzjianlu/go-backstage-template/internal/utils"
 	"github.com/mzjianlu/tangyuan/core/httpx"
@@ -22,7 +22,7 @@ func NewGetChunkStatusLogic(c httpx.Context, svctx *svc.ServiceContext) *GetChun
 }
 
 // GetChunkStatus 返回已上传分片索引。
-func (l *GetChunkStatusLogic) GetChunkStatus(hash string) (*dto.ChunkStatusDto, error) {
+func (l *GetChunkStatusLogic) GetChunkStatus(hash string) (*fileDto.ChunkStatusDto, error) {
 	if utils.UserIDInt64(l.c) == 0 {
 		return nil, fmt.Errorf("未登录")
 	}
@@ -31,5 +31,5 @@ func (l *GetChunkStatusLogic) GetChunkStatus(hash string) (*dto.ChunkStatusDto, 
 		logz.Error("读取已上传分片失败", logz.Err(err))
 		return nil, fmt.Errorf("查询分片进度失败")
 	}
-	return &dto.ChunkStatusDto{Hash: hash, Uploaded: uploaded}, nil
+	return &fileDto.ChunkStatusDto{Hash: hash, Uploaded: uploaded}, nil
 }

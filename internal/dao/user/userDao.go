@@ -9,7 +9,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
-	"github.com/mzjianlu/go-backstage-template/internal/dto"
+	userDto "github.com/mzjianlu/go-backstage-template/internal/dto/user"
 	userMapper "github.com/mzjianlu/go-backstage-template/internal/mapper/user"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
 	menuModel "github.com/mzjianlu/go-backstage-template/internal/model/menu"
@@ -160,10 +160,10 @@ func (d *Dao) SwitchStatus(ctx context.Context, tx *model.Tx, id int64, status e
 
 // FindByID 按主键查询用户及角色；通过 SetSql 读缓存，未命中则查库并回写。
 // 缓存不可用时返回系统错误，不打穿数据库。不存在时返回 nil, nil。
-func (d *Dao) FindByID(ctx context.Context, id int64) (*dto.UserDto, error) {
+func (d *Dao) FindByID(ctx context.Context, id int64) (*userDto.UserDto, error) {
 	key := d.cacheKey + system.CallerName() + ":" + strconv.FormatInt(id, 10)
 
-	var out dto.UserDto
+	var out userDto.UserDto
 	err := d.rdb.SetSql(ctx, key, &out, func(ctx context.Context) (any, error) {
 		u, err := d.client.User.Get(ctx, id)
 		if err != nil {
@@ -227,20 +227,20 @@ func (d *Dao) FindByPhone(ctx context.Context, phone string) (*model.User, error
 }
 
 // Page 先按用户分页，再按用户 ID 查角色关联，最后按角色 ID 查角色。
-func (d *Dao) Page(ctx context.Context, pageReq *user.UserPageRequest) ([]dto.UserDto, int, error) {
+func (d *Dao) Page(ctx context.Context, pageReq *user.UserPageRequest) ([]userDto.UserDto, int, error) {
 	q, empty, err := d.applyUserPageFilter(ctx, d.client.User.Query(), pageReq.Input)
 	if err != nil {
 		return nil, 0, err
 	}
 	if empty {
-		return []dto.UserDto{}, 0, nil
+		return []userDto.UserDto{}, 0, nil
 	}
 	total, err := q.Count(ctx)
 	if err != nil {
 		return nil, 0, err
 	}
 	if total == 0 {
-		return []dto.UserDto{}, 0, nil
+		return []userDto.UserDto{}, 0, nil
 	}
 	users, err := q.
 		Order(userModel.ByCreatedAt(sql.OrderDesc()), userModel.ByID(sql.OrderDesc())).
@@ -251,7 +251,7 @@ func (d *Dao) Page(ctx context.Context, pageReq *user.UserPageRequest) ([]dto.Us
 		return nil, 0, err
 	}
 	if len(users) == 0 {
-		return []dto.UserDto{}, total, nil
+		return []userDto.UserDto{}, total, nil
 	}
 
 	userIDs := make([]int64, len(users))
@@ -282,7 +282,7 @@ func (d *Dao) Page(ctx context.Context, pageReq *user.UserPageRequest) ([]dto.Us
 		roleByID[role.ID] = role
 	}
 
-	items := make([]dto.UserDto, 0, len(users))
+	items := make([]userDto.UserDto, 0, len(users))
 	for _, u := range users {
 		relIDs := append([]int64(nil), byUser[u.ID]...)
 		sort.Slice(relIDs, func(i, j int) bool { return relIDs[i] < relIDs[j] })
@@ -366,9 +366,9 @@ func userIDsOf(links []*model.UserRole) []int64 {
 }
 
 // userMenus 汇总用户全部角色的菜单，按 ID 去重后返回扁平列表。
-func (d *Dao) userMenus(ctx context.Context, roleIDs []int64) ([]dto.UserMenuDto, error) {
+func (d *Dao) userMenus(ctx context.Context, roleIDs []int64) ([]userDto.UserMenuDto, error) {
 	if len(roleIDs) == 0 {
-		return []dto.UserMenuDto{}, nil
+		return []userDto.UserMenuDto{}, nil
 	}
 	links, err := d.client.RoleMenu.Query().Where(roleMenuModel.RoleIDIn(roleIDs...)).All(ctx)
 	if err != nil {
@@ -376,7 +376,7 @@ func (d *Dao) userMenus(ctx context.Context, roleIDs []int64) ([]dto.UserMenuDto
 	}
 	menuIDs := menuIDsOf(links)
 	if len(menuIDs) == 0 {
-		return []dto.UserMenuDto{}, nil
+		return []userDto.UserMenuDto{}, nil
 	}
 	menus, err := d.client.Menu.Query().
 		Where(menuModel.IDIn(menuIDs...), menuModel.StatusEQ(enum.StatusEnabled)).

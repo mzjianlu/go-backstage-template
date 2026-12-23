@@ -1,12 +1,12 @@
 package resp
 
-import "github.com/mzjianlu/go-backstage-template/internal/dto"
+import userDto "github.com/mzjianlu/go-backstage-template/internal/dto/user"
 
 // LoginResponse 登录响应。
 type LoginResponse struct {
-	Token        string       `json:"token"`
-	RefreshToken string       `json:"refresh_token"`
-	User         *dto.UserDto `json:"user"`
+	Token        string           `json:"token"`
+	RefreshToken string           `json:"refresh_token"`
+	User         *userDto.UserDto `json:"user"`
 }
 
 // RefreshTokenResponse 刷新令牌响应。

@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
-	"github.com/mzjianlu/go-backstage-template/internal/dto"
+	menuDto "github.com/mzjianlu/go-backstage-template/internal/dto/menu"
 	menuMapper "github.com/mzjianlu/go-backstage-template/internal/mapper/menu"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
 	menuModel "github.com/mzjianlu/go-backstage-template/internal/model/menu"
@@ -75,10 +75,10 @@ func (d *Dao) FindByRoleID(ctx context.Context, roleID int64) ([]*model.Menu, er
 
 // GetTree 查询全部启用菜单并组装为树；通过 SetSql 读缓存，未命中则查库并回写。
 // 缓存不可用时返回系统错误，不打穿数据库。
-func (d *Dao) GetTree(ctx context.Context) ([]dto.MenuDto, error) {
+func (d *Dao) GetTree(ctx context.Context) ([]menuDto.MenuDto, error) {
 	key := d.cacheKey + system.CallerName()
 
-	var out []dto.MenuDto
+	var out []menuDto.MenuDto
 	err := d.rdb.SetSql(ctx, key, &out, func(ctx context.Context) (any, error) {
 		menus, err := d.client.Menu.Query().
 			Where(menuModel.StatusEQ(enum.StatusEnabled)).
@@ -93,7 +93,7 @@ func (d *Dao) GetTree(ctx context.Context) ([]dto.MenuDto, error) {
 		return nil, err
 	}
 	if out == nil {
-		out = []dto.MenuDto{}
+		out = []menuDto.MenuDto{}
 	}
 	return out, nil
 }

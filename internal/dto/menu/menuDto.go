@@ -1,4 +1,4 @@
-package dto
+package menu
 
 import "github.com/mzjianlu/go-backstage-template/internal/common/enum"
 

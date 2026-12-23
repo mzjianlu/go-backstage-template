@@ -5,7 +5,7 @@
 | 种类 | 位置 | 用途 |
 |------|------|------|
 | 请求 | `internal/types/req/<领域>` | 入参，带 `Validate` |
-| 响应 DTO | `internal/dto` | 返回给前端的字段 |
+| 响应 DTO | `internal/dto/<领域>` | 返回给前端的字段 |
 | 映射 | `internal/mapper/<领域>` | 从 ent model 填 DTO |
 
 请求类型不要直接当响应返回。model 不要直接交给 Handler。
@@ -22,7 +22,7 @@ Logic 里字段已经在手上、没有再查 model 时，可以直接组装 DTO
 
 ## Mapper
 
-按领域分包，例如 `internal/mapper/user`。Dao 用别名引用，例如 `userMapper`。
+DTO 和 Mapper 都按领域分包，例如 `internal/dto/user`、`internal/mapper/user`。引用时用别名，例如 `userDto`、`userMapper`。
 
 单条转换函数沿用现有名字 `XxxConverDto`，例如 `UserConverDto`、`RoleConverDto`、`MenuConverDto`。列表或树用 `XxxFromModels`，例如 `UserMenusFromModels`、`MenuTreeFromModels`。
 

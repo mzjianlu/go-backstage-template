@@ -6,7 +6,7 @@ import (
 
 	"github.com/mzjianlu/go-backstage-template/internal/common/constant"
 	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
-	"github.com/mzjianlu/go-backstage-template/internal/dto"
+	userDto "github.com/mzjianlu/go-backstage-template/internal/dto/user"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
 	initreq "github.com/mzjianlu/go-backstage-template/internal/types/req/init"
@@ -28,7 +28,7 @@ func NewCreateInitLogic(c httpx.Context, svctx *svc.ServiceContext) *CreateInitL
 }
 
 // CreateInit 创建创始人并关联超管角色。已有创始人时拒绝。
-func (l *CreateInitLogic) CreateInit(r *initreq.CreateRequest) (*dto.FounderDto, error) {
+func (l *CreateInitLogic) CreateInit(r *initreq.CreateRequest) (*userDto.FounderDto, error) {
 	ctx := l.c.Request.Context()
 	founder, err := l.svctx.Dao.User.FindFounder(ctx)
 	if err != nil {
@@ -82,7 +82,7 @@ func (l *CreateInitLogic) CreateInit(r *initreq.CreateRequest) (*dto.FounderDto,
 		return nil, fmt.Errorf("初始化失败")
 	}
 
-	return &dto.FounderDto{
+	return &userDto.FounderDto{
 		ID:       strconv.FormatInt(row.ID, 10),
 		Nickname: row.Nickname,
 		Phone:    row.Phone,

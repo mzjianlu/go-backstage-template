@@ -9,7 +9,8 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
-	"github.com/mzjianlu/go-backstage-template/internal/dto"
+	menuDto "github.com/mzjianlu/go-backstage-template/internal/dto/menu"
+	roleDto "github.com/mzjianlu/go-backstage-template/internal/dto/role"
 	menuMapper "github.com/mzjianlu/go-backstage-template/internal/mapper/menu"
 	roleMapper "github.com/mzjianlu/go-backstage-template/internal/mapper/role"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
@@ -50,7 +51,7 @@ func (d *Dao) db(tx *model.Tx) *model.Client {
 }
 
 // Create 创建角色，状态固定为启用。返回不含菜单的 RoleDto。tx 为空时直接使用 client。
-func (d *Dao) Create(ctx context.Context, tx *model.Tx, r *model.Role) (*dto.RoleDto, error) {
+func (d *Dao) Create(ctx context.Context, tx *model.Tx, r *model.Role) (*roleDto.RoleDto, error) {
 	builder := d.db(tx).Role.Create().
 		SetID(r.ID).
 		SetName(r.Name).
@@ -163,10 +164,10 @@ func (d *Dao) CountByIDs(ctx context.Context, ids []int64) (int, error) {
 
 // FindByCode 按角色编码查询；通过 SetSql 读缓存，未命中则查库并回写。
 // 缓存不可用时返回系统错误，不打穿数据库。不存在时返回 nil, nil。
-func (d *Dao) FindByCode(ctx context.Context, code string) (*dto.RoleDto, error) {
+func (d *Dao) FindByCode(ctx context.Context, code string) (*roleDto.RoleDto, error) {
 	key := d.cacheKey + system.CallerName() + ":" + code
 
-	var out dto.RoleDto
+	var out roleDto.RoleDto
 	err := d.rdb.SetSql(ctx, key, &out, func(ctx context.Context) (any, error) {
 		r, err := d.client.Role.Query().Where(roleModel.CodeEQ(code)).Only(ctx)
 		if err != nil {
@@ -186,10 +187,10 @@ func (d *Dao) FindByCode(ctx context.Context, code string) (*dto.RoleDto, error)
 
 // FindByID 按主键查询角色及菜单；通过 SetSql 读缓存，未命中则查库并回写。
 // 缓存不可用时返回系统错误，不打穿数据库。不存在时返回 nil, nil。
-func (d *Dao) FindByID(ctx context.Context, id int64) (*dto.RoleDto, error) {
+func (d *Dao) FindByID(ctx context.Context, id int64) (*roleDto.RoleDto, error) {
 	key := d.cacheKey + system.CallerName() + ":" + strconv.FormatInt(id, 10)
 
-	var out dto.RoleDto
+	var out roleDto.RoleDto
 	err := d.rdb.SetSql(ctx, key, &out, func(ctx context.Context) (any, error) {
 		r, err := d.client.Role.Get(ctx, id)
 		if err != nil {
@@ -201,7 +202,7 @@ func (d *Dao) FindByID(ctx context.Context, id int64) (*dto.RoleDto, error) {
 			return nil, err
 		}
 
-		menuDtos := make([]dto.MenuDto, 0, len(menus))
+		menuDtos := make([]menuDto.MenuDto, 0, len(menus))
 		for _, m := range menus {
 			menuDtos = append(menuDtos, menuMapper.MenuConverDto(m))
 		}
@@ -239,14 +240,14 @@ func (d *Dao) FindByUserID(ctx context.Context, userID int64) ([]*model.Role, er
 }
 
 // Page 先按角色分页，再按角色 ID 查菜单关联，最后按菜单 ID 查菜单。
-func (d *Dao) Page(ctx context.Context, pageReq *role.RolePageRequest) ([]dto.RoleDto, int, error) {
+func (d *Dao) Page(ctx context.Context, pageReq *role.RolePageRequest) ([]roleDto.RoleDto, int, error) {
 	q := d.applyRolePageFilter(d.client.Role.Query(), pageReq.Input)
 	total, err := q.Count(ctx)
 	if err != nil {
 		return nil, 0, err
 	}
 	if total == 0 {
-		return []dto.RoleDto{}, 0, nil
+		return []roleDto.RoleDto{}, 0, nil
 	}
 	roles, err := q.
 		Order(roleModel.ByCreatedAt(sql.OrderDesc()), roleModel.ByID(sql.OrderDesc())).
@@ -257,7 +258,7 @@ func (d *Dao) Page(ctx context.Context, pageReq *role.RolePageRequest) ([]dto.Ro
 		return nil, 0, err
 	}
 	if len(roles) == 0 {
-		return []dto.RoleDto{}, total, nil
+		return []roleDto.RoleDto{}, total, nil
 	}
 
 	roleIDs := make([]int64, len(roles))
@@ -281,7 +282,7 @@ func (d *Dao) Page(ctx context.Context, pageReq *role.RolePageRequest) ([]dto.Ro
 		byRole[link.RoleID] = append(byRole[link.RoleID], link.MenuID)
 	}
 
-	items := make([]dto.RoleDto, 0, len(roles))
+	items := make([]roleDto.RoleDto, 0, len(roles))
 	for _, r := range roles {
 		menuIDs := append([]int64(nil), byRole[r.ID]...)
 		sort.Slice(menuIDs, func(i, j int) bool {
@@ -294,7 +295,7 @@ func (d *Dao) Page(ctx context.Context, pageReq *role.RolePageRequest) ([]dto.Ro
 			}
 			return left.ID < right.ID
 		})
-		roleMenus := make([]dto.MenuDto, 0, len(menuIDs))
+		roleMenus := make([]menuDto.MenuDto, 0, len(menuIDs))
 		for _, menuID := range menuIDs {
 			m := menuByID[menuID]
 			if m == nil {

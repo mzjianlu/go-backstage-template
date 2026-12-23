@@ -4,12 +4,12 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/mzjianlu/tangyuan/core/httpx"
-	"github.com/mzjianlu/tangyuan/core/logz"
 	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
-	"github.com/mzjianlu/go-backstage-template/internal/dto"
+	userDto "github.com/mzjianlu/go-backstage-template/internal/dto/user"
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
 	"github.com/mzjianlu/go-backstage-template/internal/utils"
+	"github.com/mzjianlu/tangyuan/core/httpx"
+	"github.com/mzjianlu/tangyuan/core/logz"
 )
 
 var ErrCurrentUserGone = errors.New("当前用户无效")
@@ -26,7 +26,7 @@ func NewGetCurrentUserLogic(c httpx.Context, svctx *svc.ServiceContext) *GetCurr
 }
 
 // GetCurrentUser 按令牌中的用户 ID 查询最新用户信息。
-func (l *GetCurrentUserLogic) GetCurrentUser() (*dto.UserDto, error) {
+func (l *GetCurrentUserLogic) GetCurrentUser() (*userDto.UserDto, error) {
 	id := utils.UserIDInt64(l.c)
 	if id == 0 {
 		return nil, ErrCurrentUserGone

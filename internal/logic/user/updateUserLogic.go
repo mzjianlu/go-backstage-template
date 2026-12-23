@@ -5,7 +5,7 @@ import (
 	"strconv"
 
 	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
-	"github.com/mzjianlu/go-backstage-template/internal/dto"
+	userDto "github.com/mzjianlu/go-backstage-template/internal/dto/user"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
 	"github.com/mzjianlu/go-backstage-template/internal/types/req/user"
@@ -27,7 +27,7 @@ func NewUpdateUserLogic(c httpx.Context, svctx *svc.ServiceContext) *UpdateUserL
 }
 
 // UpdateUser 同步更新用户昵称、手机号和角色。
-func (l *UpdateUserLogic) UpdateUser(r *user.UserUpdateRequest) (*dto.UserDto, error) {
+func (l *UpdateUserLogic) UpdateUser(r *user.UserUpdateRequest) (*userDto.UserDto, error) {
 	id, _ := strconv.ParseInt(r.ID, 10, 64)
 	ctx := l.c.Request.Context()
 

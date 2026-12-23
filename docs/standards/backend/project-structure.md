@@ -26,8 +26,8 @@ main 只负责加载配置和启动
 | `internal/handler` | 按领域分包的 Handler，路由集中在 `routes.go` |
 | `internal/logic` | 与 Handler 同领域的业务 |
 | `internal/dao` | 按表或聚合的数据访问 |
-| `internal/dto` | 返回给前端的结构 |
-| `internal/mapper` | model 转 DTO |
+| `internal/dto` | 按领域分包，返回给前端的结构 |
+| `internal/mapper` | 按领域分包，model 转 DTO |
 | `internal/types/req` | 请求体，含 `Validate` |
 | `internal/types/resp` | 少数不进 dto 的响应 |
 | `internal/middleware` | JWT、Casbin |

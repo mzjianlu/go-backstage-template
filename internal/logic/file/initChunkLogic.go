@@ -3,7 +3,7 @@ package file
 import (
 	"fmt"
 
-	"github.com/mzjianlu/go-backstage-template/internal/dto"
+	fileDto "github.com/mzjianlu/go-backstage-template/internal/dto/file"
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
 	reqfile "github.com/mzjianlu/go-backstage-template/internal/types/req/file"
 	"github.com/mzjianlu/go-backstage-template/internal/utils"
@@ -23,7 +23,7 @@ func NewInitChunkLogic(c httpx.Context, svctx *svc.ServiceContext) *InitChunkLog
 }
 
 // InitChunk 创建临时目录并返回已上传分片索引。
-func (l *InitChunkLogic) InitChunk(r *reqfile.ChunkInitRequest) (*dto.ChunkInitDto, error) {
+func (l *InitChunkLogic) InitChunk(r *reqfile.ChunkInitRequest) (*fileDto.ChunkInitDto, error) {
 	if utils.UserIDInt64(l.c) == 0 {
 		return nil, fmt.Errorf("未登录")
 	}
@@ -36,5 +36,5 @@ func (l *InitChunkLogic) InitChunk(r *reqfile.ChunkInitRequest) (*dto.ChunkInitD
 		logz.Error("读取已上传分片失败", logz.Err(err))
 		return nil, fmt.Errorf("初始化切片上传失败")
 	}
-	return &dto.ChunkInitDto{Hash: r.Hash, Uploaded: uploaded}, nil
+	return &fileDto.ChunkInitDto{Hash: r.Hash, Uploaded: uploaded}, nil
 }

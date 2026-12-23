@@ -3,11 +3,11 @@ package role
 import (
 	"fmt"
 
-	"github.com/mzjianlu/tangyuan/core/httpx"
-	"github.com/mzjianlu/tangyuan/core/logz"
-	"github.com/mzjianlu/go-backstage-template/internal/dto"
+	roleDto "github.com/mzjianlu/go-backstage-template/internal/dto/role"
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
 	"github.com/mzjianlu/go-backstage-template/internal/types/req/role"
+	"github.com/mzjianlu/tangyuan/core/httpx"
+	"github.com/mzjianlu/tangyuan/core/logz"
 )
 
 // GetRolePageLogic 获取角色分页业务。
@@ -22,19 +22,19 @@ func NewGetRolePageLogic(c httpx.Context, svctx *svc.ServiceContext) *GetRolePag
 }
 
 // GetRolePage 分页获取角色。
-func (l *GetRolePageLogic) GetRolePage(pageReq *role.RolePageRequest) (*httpx.Page[dto.RoleDto], error) {
+func (l *GetRolePageLogic) GetRolePage(pageReq *role.RolePageRequest) (*httpx.Page[roleDto.RoleDto], error) {
 	items, total, err := l.svctx.Dao.Role.Page(l.c.Request.Context(), pageReq)
 	if err != nil {
 		logz.Error("查询角色分页失败", logz.Err(err))
 		return nil, fmt.Errorf("获取角色分页失败")
 	}
 
-	records := make([]*dto.RoleDto, 0, len(items))
+	records := make([]*roleDto.RoleDto, 0, len(items))
 	for i := range items {
 		records = append(records, &items[i])
 	}
 
-	return &httpx.Page[dto.RoleDto]{
+	return &httpx.Page[roleDto.RoleDto]{
 		Current: pageReq.Current,
 		Size:    pageReq.Size,
 		Total:   total,
