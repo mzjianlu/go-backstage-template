@@ -1,4 +1,4 @@
-# 服务名。日志 Prefix 为空时用它做前缀。
+# 服务名。
 Name: go-backstage-template
 # 节点号。多服务时区分进程，范围 0–1023，同时作为雪花节点。
 Node: 1
@@ -20,7 +20,7 @@ Cors: []
 Log:
   # 最低级别：-1 debug，0 info，1 warn，2 error，4 panic，5 fatal。
   Level: -1
-  # 日志名称
+  # 日志名称。空字符串不写前缀。
   Prefix: ""
   # 保留天数。<=0 不删除。
   KeepDays: 0

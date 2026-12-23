@@ -82,7 +82,7 @@
 
 日志包是 `github.com/mzjianlu/tangyuan/core/logz`。错误用 `logz.Error("说明", logz.Err(err))`。字段用 `logz.String`、`logz.Int`。不要把错误拼进消息字符串。
 
-按配置装配用 `logz.New`。服务名作为日志前缀的回退放在 `internal/svc` 的启动逻辑里。
+按配置装配用 `logz.New`。`Log.Prefix` 为空时不写前缀。
 
 ## 不要
 

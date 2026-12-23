@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"strconv"
 
-	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
 	"github.com/mzjianlu/go-backstage-template/internal/types/req/role"
@@ -36,9 +35,6 @@ func (l *UpdateRoleMenuLogic) UpdateRoleMenu(r *role.RoleMenuRequest) error {
 	}
 	if role == nil {
 		return fmt.Errorf("角色不存在")
-	}
-	if role.Builtin == enum.FounderYes {
-		return fmt.Errorf("不能编辑系统默认角色")
 	}
 
 	menuIDs := uniqueMenuIDs(r.MenuIDs)
