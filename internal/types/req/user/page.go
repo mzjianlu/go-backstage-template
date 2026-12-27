@@ -37,10 +37,8 @@ func (r UserPageRequest) Validate() error {
 	if err := validation.Validate(r.Input.Status, validation.In(enum.StatusDisabled, enum.StatusEnabled).Error("状态不合法")); err != nil {
 		return err
 	}
-	for _, id := range r.Input.Roles {
-		if err := validation.Validate(id, validation.Required.Error("角色不能为空"), ozzorules.SnowflakeID); err != nil {
-			return err
-		}
+	if err := validation.Validate(r.Input.Roles, validation.Each(validation.Required.Error("角色不能为空"))); err != nil {
+		return ozzorules.EachError(err)
 	}
 	return nil
 }

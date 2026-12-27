@@ -66,7 +66,7 @@
 
 通用规则直接用 `github.com/go-ozzo/ozzo-validation/v4`。字符数用 `validation.RuneLength`。空字符串会通过长度校验，必填字段仍要先 `validation.Required`。
 
-手机号、雪花 ID、分片数据和值比较用 `gokit/validate/ozzorules`。`ChineseMobile` 和 `SnowflakeID` 会放过空值，必填字段仍要先 `Required`。分片初始化请求的类型是 `gokit/path/file.Chunk`，校验用 `ozzorules.Chunk`。
+手机号、分片数据和值比较用 `gokit/validate/ozzorules`。`ChineseMobile` 会放过空值，必填字段仍要先 `Required`。对外 ID 按字符串做必填校验，列表用 `validation.Each`。列表为空和元素为空分开写提示。`Each` 失败后用 `ozzorules.EachError` 写成从 1 开始的行号提示。分片初始化请求的类型是 `gokit/path/file.Chunk`，校验用 `ozzorules.Chunk`。
 
 资源文件落在 `resources`。拼接用 `gokit/path/file` 的 `RunJoin` 和 `internal/common/constant.ResourcesDir`。`go run` 时根目录是启动时的当前目录，直接运行编译好的程序时是可执行文件所在目录。创建目录仍用 `gokit/path/dir` 的 `Ensure`，不要再包一层。
 

@@ -3,7 +3,6 @@ package role
 import (
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
-	"github.com/mzjianlu/gokit/validate/ozzorules"
 )
 
 // RoleSwitchRequest 切换角色启用状态。
@@ -14,7 +13,7 @@ type RoleSwitchRequest struct {
 
 // Validate 校验切换角色状态请求。
 func (r RoleSwitchRequest) Validate() error {
-	if err := validation.Validate(r.ID, validation.Required.Error("角色不能为空"), ozzorules.SnowflakeID); err != nil {
+	if err := validation.Validate(r.ID, validation.Required.Error("角色不能为空")); err != nil {
 		return err
 	}
 	return validation.Validate(r.Status, validation.In(enum.StatusDisabled, enum.StatusEnabled).Error("状态不合法"))

@@ -8,7 +8,7 @@ require (
 	github.com/go-ozzo/ozzo-validation/v4 v4.7.0
 	github.com/mzjianlu/go-databasts v0.0.0-20261227091830-b32a062ea6c1
 	github.com/mzjianlu/go-redis v0.0.0-20261215100429-b3b81e690510
-	github.com/mzjianlu/gokit v0.0.0-20261222022440-27afafe2d583
+	github.com/mzjianlu/gokit v0.0.0-20261227095330-9ca00c495ef7
 	github.com/mzjianlu/tangyuan v0.0.0-20261222022241-8eadfe8cb36e
 )
 

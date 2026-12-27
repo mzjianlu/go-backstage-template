@@ -13,13 +13,11 @@ type RoleMenuRequest struct {
 
 // Validate 校验修改角色菜单请求。
 func (r RoleMenuRequest) Validate() error {
-	if err := validation.Validate(r.ID, validation.Required.Error("角色不能为空"), ozzorules.SnowflakeID); err != nil {
+	if err := validation.Validate(r.ID, validation.Required.Error("角色不能为空")); err != nil {
 		return err
 	}
-	for _, id := range r.MenuIDs {
-		if err := validation.Validate(id, validation.Required.Error("菜单不能为空"), ozzorules.SnowflakeID); err != nil {
-			return err
-		}
+	if err := validation.Validate(r.MenuIDs, validation.Each(validation.Required.Error("菜单不能为空"))); err != nil {
+		return ozzorules.EachError(err)
 	}
 	return nil
 }

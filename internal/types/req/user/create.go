@@ -20,10 +20,8 @@ func (r UserCreateRequest) Validate() error {
 	if err := validation.Validate(r.Nickname, validation.Required.Error("昵称不能为空"), validation.RuneLength(2, 5).Error("昵称需要2到5个字符")); err != nil {
 		return err
 	}
-	for _, id := range r.Roles {
-		if err := validation.Validate(id, validation.Required.Error("角色不能为空"), ozzorules.SnowflakeID); err != nil {
-			return err
-		}
+	if err := validation.Validate(r.Roles, validation.Each(validation.Required.Error("角色不能为空"))); err != nil {
+		return ozzorules.EachError(err)
 	}
 	return nil
 }

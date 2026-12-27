@@ -12,13 +12,11 @@ type UserBulkDeleteRequest struct {
 
 // Validate 校验批量删除用户请求。
 func (r UserBulkDeleteRequest) Validate() error {
-	if err := validation.Validate(r.IDs, validation.Required.Error("用户不能为空")); err != nil {
+	if err := validation.Validate(r.IDs, validation.Required.Error("用户列表不能为空")); err != nil {
 		return err
 	}
-	for _, id := range r.IDs {
-		if err := validation.Validate(id, validation.Required.Error("用户不能为空"), ozzorules.SnowflakeID); err != nil {
-			return err
-		}
+	if err := validation.Validate(r.IDs, validation.Each(validation.Required.Error("用户不能为空"))); err != nil {
+		return ozzorules.EachError(err)
 	}
 	return nil
 }
