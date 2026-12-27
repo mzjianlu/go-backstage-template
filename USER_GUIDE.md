@@ -4,7 +4,8 @@
 
 需要 Go 1.27+、PostgreSQL 和 Redis。编辑 `etc/config.yml`：
 
-- `Database` 使用 Postgres 字段：`Host`、`Port`、`User`、`Password`、`Database`、`SSLMode`。
+- `Database` 使用 Postgres 字段：`Host`、`Port`、`User`、`Password`、`Database`、`SSLMode`、`Node`。
+- `Database.Node` 是雪花节点号，范围 `0` 到 `1023`。多实例时每个进程用不同值。
 - `Redis` 使用 `Addr`，形如 `127.0.0.1:6379`。
 - `Jwt.Secret` 至少 8 个字符。生产环境改掉示例口令和密钥。
 

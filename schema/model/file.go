@@ -16,8 +16,11 @@ type File struct {
 // Fields 文件字段定义。
 func (File) Fields() []ent.Field {
 	return []ent.Field{
-		fields.Snowflake("id", true, "主键"),
-		fields.Snowflake("operator_id", false, "操作者"),
+		fields.Snowflake(),
+		field.Int64("operator_id").
+			Immutable().
+			Positive().
+			Comment("操作者"),
 		field.Int8("type").
 			GoType(enum.UploadType(0)).
 			Default(int8(enum.UploadTypeLocal)).
@@ -45,6 +48,11 @@ func (File) Fields() []ent.Field {
 			Comment("后缀"),
 		fields.CreatedAt(),
 	}
+}
+
+// Hooks 文件创建时写入雪花主键。
+func (File) Hooks() []ent.Hook {
+	return []ent.Hook{fields.SnowflakeHook()}
 }
 
 // Indexes 文件索引。

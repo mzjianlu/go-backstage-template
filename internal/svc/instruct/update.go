@@ -12,7 +12,7 @@ import (
 	roleModel "github.com/mzjianlu/go-backstage-template/internal/model/role"
 	roleMenuModel "github.com/mzjianlu/go-backstage-template/internal/model/rolemenu"
 	rolePermissionModel "github.com/mzjianlu/go-backstage-template/internal/model/rolepermission"
-	"github.com/mzjianlu/gokit/snowflake"
+	"github.com/mzjianlu/go-databasts/snowflake"
 	"github.com/mzjianlu/tangyuan/core/logz"
 )
 
@@ -20,11 +20,11 @@ import (
 // 权限以 code 为键，菜单以 path 为键：已存在则更新字段，不存在则插入并补齐超管关联；
 // JSON 中已移除的行会先删角色关联再删除，避免旧接口或旧菜单残留。
 // 非超管角色的接口权限按当前角色菜单上的 permission_code 覆盖写入。
-func Update(ctx context.Context, client *model.Client, node *snowflake.Node) error {
+func Update(ctx context.Context, client *model.Client) error {
 	if client == nil {
 		return nil
 	}
-	if node == nil {
+	if snowflake.Current() == nil {
 		return fmt.Errorf("雪花节点为空")
 	}
 
@@ -58,13 +58,13 @@ func Update(ctx context.Context, client *model.Client, node *snowflake.Node) err
 	logz.Info("开始同步权限与菜单", logz.Int("permissions", len(permDefs)), logz.Int("menus", len(menuDefs)))
 	tc := tx.Client()
 
-	if err := syncPermissions(ctx, tc, node, permDefs); err != nil {
+	if err := syncPermissions(ctx, tc, permDefs); err != nil {
 		return rollbackUpdate(tx, err)
 	}
-	if err := syncMenus(ctx, tc, node, menuDefs); err != nil {
+	if err := syncMenus(ctx, tc, menuDefs); err != nil {
 		return rollbackUpdate(tx, err)
 	}
-	if err := syncRolePermissionsFromMenus(ctx, tc, node); err != nil {
+	if err := syncRolePermissionsFromMenus(ctx, tc); err != nil {
 		return rollbackUpdate(tx, err)
 	}
 
@@ -85,7 +85,7 @@ func rollbackUpdate(tx *model.Tx, err error) error {
 	return err
 }
 
-func syncPermissions(ctx context.Context, client *model.Client, node *snowflake.Node, defs []permissionDef) error {
+func syncPermissions(ctx context.Context, client *model.Client, defs []permissionDef) error {
 	adminRole, err := client.Role.Query().Where(roleModel.CodeEQ(constant.AdminRoleCode)).Only(ctx)
 	if err != nil {
 		if model.IsNotFound(err) {
@@ -98,11 +98,11 @@ func syncPermissions(ctx context.Context, client *model.Client, node *snowflake.
 	keep := make(map[string]struct{}, len(defs))
 	for _, d := range defs {
 		keep[d.Code] = struct{}{}
-		perm, err := upsertPermission(ctx, client, node, d)
+		perm, err := upsertPermission(ctx, client, d)
 		if err != nil {
 			return err
 		}
-		if err = ensureAdminRolePermission(ctx, client, node, adminRole.ID, perm.ID); err != nil {
+		if err = ensureAdminRolePermission(ctx, client, adminRole.ID, perm.ID); err != nil {
 			return err
 		}
 	}
@@ -137,7 +137,7 @@ func prunePermissions(ctx context.Context, client *model.Client, keep map[string
 	return nil
 }
 
-func syncMenus(ctx context.Context, client *model.Client, node *snowflake.Node, defs []menuDef) error {
+func syncMenus(ctx context.Context, client *model.Client, defs []menuDef) error {
 	adminRole, err := client.Role.Query().Where(roleModel.CodeEQ(constant.AdminRoleCode)).Only(ctx)
 	if err != nil {
 		if model.IsNotFound(err) {
@@ -149,7 +149,7 @@ func syncMenus(ctx context.Context, client *model.Client, node *snowflake.Node, 
 
 	keep := make(map[string]struct{})
 	for _, d := range defs {
-		if err = upsertMenuTree(ctx, client, node, adminRole.ID, 0, d, keep); err != nil {
+		if err = upsertMenuTree(ctx, client, adminRole.ID, 0, d, keep); err != nil {
 			return err
 		}
 	}
@@ -159,28 +159,27 @@ func syncMenus(ctx context.Context, client *model.Client, node *snowflake.Node, 
 func upsertMenuTree(
 	ctx context.Context,
 	client *model.Client,
-	node *snowflake.Node,
 	roleID, parentID int64,
 	def menuDef,
 	keep map[string]struct{},
 ) error {
 	keep[def.Path] = struct{}{}
-	menu, err := upsertMenu(ctx, client, node, parentID, def)
+	menu, err := upsertMenu(ctx, client, parentID, def)
 	if err != nil {
 		return err
 	}
-	if err = ensureAdminRoleMenu(ctx, client, node, roleID, menu.ID); err != nil {
+	if err = ensureAdminRoleMenu(ctx, client, roleID, menu.ID); err != nil {
 		return err
 	}
 	for _, child := range def.Children {
-		if err = upsertMenuTree(ctx, client, node, roleID, menu.ID, child, keep); err != nil {
+		if err = upsertMenuTree(ctx, client, roleID, menu.ID, child, keep); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func upsertMenu(ctx context.Context, client *model.Client, node *snowflake.Node, parentID int64, d menuDef) (*model.Menu, error) {
+func upsertMenu(ctx context.Context, client *model.Client, parentID int64, d menuDef) (*model.Menu, error) {
 	exist, err := client.Menu.Query().Where(menuModel.PathEQ(d.Path)).Only(ctx)
 	if err == nil {
 		if exist.ParentID == parentID && exist.Name == d.Name && exist.Type == d.Type && exist.Sort == d.Sort && exist.PermissionCode == d.Permission {
@@ -210,7 +209,7 @@ func upsertMenu(ctx context.Context, client *model.Client, node *snowflake.Node,
 	}
 
 	builder := client.Menu.Create().
-		SetID(node.NextID()).
+		SetID(snowflake.NextID()).
 		SetParentID(parentID).
 		SetName(d.Name).
 		SetType(d.Type).
@@ -229,7 +228,7 @@ func upsertMenu(ctx context.Context, client *model.Client, node *snowflake.Node,
 	return created, nil
 }
 
-func ensureAdminRoleMenu(ctx context.Context, client *model.Client, node *snowflake.Node, roleID, menuID int64) error {
+func ensureAdminRoleMenu(ctx context.Context, client *model.Client, roleID, menuID int64) error {
 	exist, err := client.RoleMenu.Query().
 		Where(
 			roleMenuModel.RoleIDEQ(roleID),
@@ -246,7 +245,7 @@ func ensureAdminRoleMenu(ctx context.Context, client *model.Client, node *snowfl
 	}
 
 	_, err = client.RoleMenu.Create().
-		SetID(node.NextID()).
+		SetID(snowflake.NextID()).
 		SetRoleID(roleID).
 		SetMenuID(menuID).
 		Save(ctx)
@@ -285,7 +284,7 @@ func pruneMenus(ctx context.Context, client *model.Client, keep map[string]struc
 	return nil
 }
 
-func upsertPermission(ctx context.Context, client *model.Client, node *snowflake.Node, d permissionDef) (*model.Permission, error) {
+func upsertPermission(ctx context.Context, client *model.Client, d permissionDef) (*model.Permission, error) {
 	exist, err := client.Permission.Query().Where(permissionModel.CodeEQ(d.Code)).Only(ctx)
 	if err == nil {
 		if exist.Name == d.Name && resourcesEqual(exist.Resources, d.Resources) {
@@ -308,7 +307,7 @@ func upsertPermission(ctx context.Context, client *model.Client, node *snowflake
 	}
 
 	created, err := client.Permission.Create().
-		SetID(node.NextID()).
+		SetID(snowflake.NextID()).
 		SetCode(d.Code).
 		SetName(d.Name).
 		SetResources(d.Resources).
@@ -322,7 +321,7 @@ func upsertPermission(ctx context.Context, client *model.Client, node *snowflake
 	return created, nil
 }
 
-func ensureAdminRolePermission(ctx context.Context, client *model.Client, node *snowflake.Node, roleID, permissionID int64) error {
+func ensureAdminRolePermission(ctx context.Context, client *model.Client, roleID, permissionID int64) error {
 	exist, err := client.RolePermission.Query().
 		Where(
 			rolePermissionModel.RoleIDEQ(roleID),
@@ -339,7 +338,7 @@ func ensureAdminRolePermission(ctx context.Context, client *model.Client, node *
 	}
 
 	_, err = client.RolePermission.Create().
-		SetID(node.NextID()).
+		SetID(snowflake.NextID()).
 		SetRoleID(roleID).
 		SetPermissionID(permissionID).
 		Save(ctx)
@@ -350,7 +349,7 @@ func ensureAdminRolePermission(ctx context.Context, client *model.Client, node *
 	return nil
 }
 
-func syncRolePermissionsFromMenus(ctx context.Context, client *model.Client, node *snowflake.Node) error {
+func syncRolePermissionsFromMenus(ctx context.Context, client *model.Client) error {
 	roles, err := client.Role.Query().All(ctx)
 	if err != nil {
 		logz.Error("查询角色失败", logz.Err(err))
@@ -415,7 +414,7 @@ func syncRolePermissionsFromMenus(ctx context.Context, client *model.Client, nod
 		}
 		for _, p := range perms {
 			_, err = client.RolePermission.Create().
-				SetID(node.NextID()).
+				SetID(snowflake.NextID()).
 				SetRoleID(role.ID).
 				SetPermissionID(p.ID).
 				Save(ctx)

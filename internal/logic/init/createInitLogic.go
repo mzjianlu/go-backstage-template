@@ -11,6 +11,7 @@ import (
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
 	initreq "github.com/mzjianlu/go-backstage-template/internal/types/req/init"
 	database "github.com/mzjianlu/go-databasts/ent_database"
+	"github.com/mzjianlu/go-databasts/snowflake"
 	"github.com/mzjianlu/gokit/crypto/argon2"
 	"github.com/mzjianlu/tangyuan/core/httpx"
 	"github.com/mzjianlu/tangyuan/core/logz"
@@ -64,7 +65,7 @@ func (l *CreateInitLogic) CreateInit(r *initreq.CreateRequest) (*userDto.Founder
 	}
 
 	row := &model.User{
-		ID:       l.svctx.Snowflake.NextID(),
+		ID:       snowflake.NextID(),
 		Phone:    r.Phone,
 		Nickname: r.Nickname,
 		Password: hash,
@@ -72,7 +73,7 @@ func (l *CreateInitLogic) CreateInit(r *initreq.CreateRequest) (*userDto.Founder
 	}
 	err = database.Transaction(ctx, l.svctx.DB.Client, func(tx *model.Tx) error {
 		roleID, _ := strconv.ParseInt(role.ID, 10, 64)
-		return l.svctx.Dao.User.Create(ctx, tx, row, []int64{roleID}, []int64{l.svctx.Snowflake.NextID()})
+		return l.svctx.Dao.User.Create(ctx, tx, row, []int64{roleID}, []int64{snowflake.NextID()})
 	})
 	if err != nil {
 		if model.IsConstraintError(err) {

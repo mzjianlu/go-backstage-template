@@ -106,7 +106,9 @@ func (_c *FileCreate) Mutation() *FileMutation {
 
 // Save creates the File in the database.
 func (_c *FileCreate) Save(ctx context.Context) (*File, error) {
-	_c.defaults()
+	if err := _c.defaults(); err != nil {
+		return nil, err
+	}
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
@@ -133,7 +135,7 @@ func (_c *FileCreate) ExecX(ctx context.Context) {
 }
 
 // defaults sets the default values of the builder before save.
-func (_c *FileCreate) defaults() {
+func (_c *FileCreate) defaults() error {
 	if _, ok := _c.mutation.GetType(); !ok {
 		v := file.DefaultType
 		_c.mutation.SetType(v)
@@ -143,9 +145,13 @@ func (_c *FileCreate) defaults() {
 		_c.mutation.SetExt(v)
 	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
+		if file.DefaultCreatedAt == nil {
+			return fmt.Errorf("model: uninitialized file.DefaultCreatedAt (forgotten import model/runtime?)")
+		}
 		v := file.DefaultCreatedAt()
 		_c.mutation.SetCreatedAt(v)
 	}
+	return nil
 }
 
 // check runs all checks and user-defined validators on the builder.

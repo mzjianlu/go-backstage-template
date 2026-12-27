@@ -7,6 +7,7 @@ import (
 	"github.com/mzjianlu/go-backstage-template/internal/model"
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
 	"github.com/mzjianlu/go-backstage-template/internal/types/req/role"
+	"github.com/mzjianlu/go-databasts/snowflake"
 	"github.com/mzjianlu/tangyuan/core/httpx"
 	"github.com/mzjianlu/tangyuan/core/logz"
 )
@@ -35,7 +36,7 @@ func (l *CreateRoleLogic) CreateRole(r *role.RoleCreateRequest) (*roleDto.RoleDt
 	}
 
 	created, err := l.svctx.Dao.Role.Create(ctx, nil, &model.Role{
-		ID:          l.svctx.Snowflake.NextID(),
+		ID:          snowflake.NextID(),
 		Name:        r.Name,
 		Code:        r.Code,
 		Description: r.Description,

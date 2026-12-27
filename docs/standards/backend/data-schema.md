@@ -69,7 +69,7 @@ func (d *Dao) db(tx *model.Tx) *model.Client {
 - 失败时 `Rollback`。`defer` 只处理 panic 后的回滚，然后继续 `panic`。
 - Handler 不持有 `Tx`。
 
-主键在 Logic 里用雪花生成，Dao 用 `SetID` 写入，不依赖数据库自增。
+主键在 Logic 里用 `go-databasts/snowflake` 生成，Dao 用 `SetID` 写入。未写入时由 schema 上的 `fields.SnowflakeHook()` 补齐。雪花节点来自 `Database.Node`，连接数据库时由库初始化。不依赖数据库自增。
 
 ## 查询
 

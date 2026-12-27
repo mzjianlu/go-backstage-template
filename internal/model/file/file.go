@@ -5,6 +5,7 @@ package file
 import (
 	"time"
 
+	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
 )
@@ -57,7 +58,13 @@ func ValidColumn(column string) bool {
 	return false
 }
 
+// Note that the variables below are initialized by the runtime
+// package on the initialization of the application. Therefore,
+// it should be imported in the main as follows:
+//
+//	import _ "github.com/mzjianlu/go-backstage-template/internal/model/runtime"
 var (
+	Hooks [1]ent.Hook
 	// OperatorIDValidator is a validator for the "operator_id" field. It is called by the builders before save.
 	OperatorIDValidator func(int64) error
 	// DefaultType holds the default value on creation for the "type" field.

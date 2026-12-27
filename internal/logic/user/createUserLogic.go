@@ -10,6 +10,7 @@ import (
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
 	"github.com/mzjianlu/go-backstage-template/internal/types/req/user"
 	database "github.com/mzjianlu/go-databasts/ent_database"
+	"github.com/mzjianlu/go-databasts/snowflake"
 	"github.com/mzjianlu/gokit/crypto/argon2"
 	"github.com/mzjianlu/tangyuan/core/httpx"
 	"github.com/mzjianlu/tangyuan/core/logz"
@@ -58,11 +59,11 @@ func (l *CreateUserLogic) CreateUser(r *user.UserCreateRequest) (*userDto.UserDt
 
 	assocIDs := make([]int64, len(roleIDs))
 	for i := range roleIDs {
-		assocIDs[i] = l.svctx.Snowflake.NextID()
+		assocIDs[i] = snowflake.NextID()
 	}
 
 	row := &model.User{
-		ID:       l.svctx.Snowflake.NextID(),
+		ID:       snowflake.NextID(),
 		Phone:    r.Phone,
 		Nickname: r.Nickname,
 		Password: hash,

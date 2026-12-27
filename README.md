@@ -36,8 +36,8 @@
 |------|------|
 | Go 1.27+ | 语言与工具链 |
 | [tangyuan](https://github.com/mzjianlu/tangyuan) | HTTP、配置、JWT、日志 |
-| [gokit](https://github.com/mzjianlu/gokit) | 校验、雪花 ID、Argon2、路径、JSON |
-| [go-databasts](https://github.com/mzjianlu/go-databasts) | Postgres 连接、ent 字段、事务 |
+| [gokit](https://github.com/mzjianlu/gokit) | 校验、Argon2、路径、JSON |
+| [go-databasts](https://github.com/mzjianlu/go-databasts) | Postgres 连接、ent 字段、事务、雪花 ID |
 | [go-redis](https://github.com/mzjianlu/go-redis) | Redis |
 | ent | Schema 生成 `internal/model` |
 | Casbin | RBAC |

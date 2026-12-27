@@ -9,7 +9,6 @@ import (
 	"github.com/mzjianlu/go-databasts/conf/postgres"
 	"github.com/mzjianlu/go-databasts/ent_database"
 	"github.com/mzjianlu/go-redis/client"
-	"github.com/mzjianlu/gokit/snowflake"
 )
 
 // DB 进程内数据库依赖，持有 ent 驱动并创建客户端。
@@ -36,7 +35,7 @@ func (db *DB) Close() error {
 }
 
 // bootstrap 迁移表结构。没有创始人时灌入种子；种子已存在则先清空再灌入。已有创始人时同步并清除 SQL 缓存。不创建用户。
-func (db *DB) bootstrap(ctx context.Context, node *snowflake.Node, rdb *client.Cache) error {
+func (db *DB) bootstrap(ctx context.Context, rdb *client.Cache) error {
 	if err := instruct.Migrate(ctx, db.Client); err != nil {
 		return err
 	}
@@ -46,7 +45,7 @@ func (db *DB) bootstrap(ctx context.Context, node *snowflake.Node, rdb *client.C
 		return err
 	}
 	if founder {
-		if err = instruct.Update(ctx, db.Client, node); err != nil {
+		if err = instruct.Update(ctx, db.Client); err != nil {
 			return err
 		}
 		return instruct.FlushCache(ctx, rdb)
@@ -64,5 +63,5 @@ func (db *DB) bootstrap(ctx context.Context, node *snowflake.Node, rdb *client.C
 			return err
 		}
 	}
-	return instruct.Seed(ctx, db.Client, node)
+	return instruct.Seed(ctx, db.Client)
 }

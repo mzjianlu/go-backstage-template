@@ -11,6 +11,7 @@ import (
 	"github.com/mzjianlu/go-backstage-template/internal/types/req/user"
 	"github.com/mzjianlu/go-backstage-template/internal/utils"
 	database "github.com/mzjianlu/go-databasts/ent_database"
+	"github.com/mzjianlu/go-databasts/snowflake"
 	"github.com/mzjianlu/tangyuan/core/httpx"
 	"github.com/mzjianlu/tangyuan/core/logz"
 )
@@ -60,7 +61,7 @@ func (l *UpdateUserLogic) UpdateUser(r *user.UserUpdateRequest) (*userDto.UserDt
 
 	assocIDs := make([]int64, len(roleIDs))
 	for i := range roleIDs {
-		assocIDs[i] = l.svctx.Snowflake.NextID()
+		assocIDs[i] = snowflake.NextID()
 	}
 
 	err = database.Transaction(ctx, l.svctx.DB.Client, func(tx *model.Tx) error {

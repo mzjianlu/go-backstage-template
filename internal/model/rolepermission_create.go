@@ -59,7 +59,9 @@ func (_c *RolePermissionCreate) Mutation() *RolePermissionMutation {
 
 // Save creates the RolePermission in the database.
 func (_c *RolePermissionCreate) Save(ctx context.Context) (*RolePermission, error) {
-	_c.defaults()
+	if err := _c.defaults(); err != nil {
+		return nil, err
+	}
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
@@ -86,11 +88,15 @@ func (_c *RolePermissionCreate) ExecX(ctx context.Context) {
 }
 
 // defaults sets the default values of the builder before save.
-func (_c *RolePermissionCreate) defaults() {
+func (_c *RolePermissionCreate) defaults() error {
 	if _, ok := _c.mutation.CreatedAt(); !ok {
+		if rolepermission.DefaultCreatedAt == nil {
+			return fmt.Errorf("model: uninitialized rolepermission.DefaultCreatedAt (forgotten import model/runtime?)")
+		}
 		v := rolepermission.DefaultCreatedAt()
 		_c.mutation.SetCreatedAt(v)
 	}
+	return nil
 }
 
 // check runs all checks and user-defined validators on the builder.

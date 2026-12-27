@@ -59,7 +59,9 @@ func (_c *RoleMenuCreate) Mutation() *RoleMenuMutation {
 
 // Save creates the RoleMenu in the database.
 func (_c *RoleMenuCreate) Save(ctx context.Context) (*RoleMenu, error) {
-	_c.defaults()
+	if err := _c.defaults(); err != nil {
+		return nil, err
+	}
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
@@ -86,11 +88,15 @@ func (_c *RoleMenuCreate) ExecX(ctx context.Context) {
 }
 
 // defaults sets the default values of the builder before save.
-func (_c *RoleMenuCreate) defaults() {
+func (_c *RoleMenuCreate) defaults() error {
 	if _, ok := _c.mutation.CreatedAt(); !ok {
+		if rolemenu.DefaultCreatedAt == nil {
+			return fmt.Errorf("model: uninitialized rolemenu.DefaultCreatedAt (forgotten import model/runtime?)")
+		}
 		v := rolemenu.DefaultCreatedAt()
 		_c.mutation.SetCreatedAt(v)
 	}
+	return nil
 }
 
 // check runs all checks and user-defined validators on the builder.

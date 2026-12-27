@@ -17,7 +17,7 @@ type Permission struct {
 // Fields 权限字段定义。
 func (Permission) Fields() []ent.Field {
 	return []ent.Field{
-		fields.Snowflake("id", true, "主键"),
+		fields.Snowflake(),
 		field.String("code").
 			Unique().
 			NotEmpty().
@@ -41,9 +41,9 @@ func (Permission) Fields() []ent.Field {
 	}
 }
 
-// Hooks 权限更新时校验乐观锁。
+// Hooks 权限创建时写入雪花主键，更新时校验乐观锁。
 func (Permission) Hooks() []ent.Hook {
-	return []ent.Hook{fields.VersionHook()}
+	return []ent.Hook{fields.SnowflakeHook(), fields.VersionHook()}
 }
 
 // Indexes 权限索引。

@@ -22,6 +22,8 @@ import (
 // (default values, validators, hooks and policies) and stitches it
 // to their package variables.
 func init() {
+	fileHooks := model.File{}.Hooks()
+	file.Hooks[0] = fileHooks[0]
 	fileFields := model.File{}.Fields()
 	_ = fileFields
 	// fileDescOperatorID is the schema descriptor for operator_id field.
@@ -106,6 +108,7 @@ func init() {
 	file.IDValidator = fileDescID.Validators[0].(func(int64) error)
 	menuHooks := model.Menu{}.Hooks()
 	menu.Hooks[0] = menuHooks[0]
+	menu.Hooks[1] = menuHooks[1]
 	menuFields := model.Menu{}.Fields()
 	_ = menuFields
 	// menuDescParentID is the schema descriptor for parent_id field.
@@ -168,6 +171,7 @@ func init() {
 	menu.IDValidator = menuDescID.Validators[0].(func(int64) error)
 	permissionHooks := model.Permission{}.Hooks()
 	permission.Hooks[0] = permissionHooks[0]
+	permission.Hooks[1] = permissionHooks[1]
 	permissionFields := model.Permission{}.Fields()
 	_ = permissionFields
 	// permissionDescCode is the schema descriptor for code field.
@@ -236,6 +240,7 @@ func init() {
 	permission.IDValidator = permissionDescID.Validators[0].(func(int64) error)
 	roleHooks := model.Role{}.Hooks()
 	role.Hooks[0] = roleHooks[0]
+	role.Hooks[1] = roleHooks[1]
 	roleFields := model.Role{}.Fields()
 	_ = roleFields
 	// roleDescName is the schema descriptor for name field.
@@ -306,6 +311,8 @@ func init() {
 	roleDescID := roleFields[0].Descriptor()
 	// role.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	role.IDValidator = roleDescID.Validators[0].(func(int64) error)
+	rolemenuHooks := model.RoleMenu{}.Hooks()
+	rolemenu.Hooks[0] = rolemenuHooks[0]
 	rolemenuFields := model.RoleMenu{}.Fields()
 	_ = rolemenuFields
 	// rolemenuDescRoleID is the schema descriptor for role_id field.
@@ -324,6 +331,8 @@ func init() {
 	rolemenuDescID := rolemenuFields[0].Descriptor()
 	// rolemenu.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	rolemenu.IDValidator = rolemenuDescID.Validators[0].(func(int64) error)
+	rolepermissionHooks := model.RolePermission{}.Hooks()
+	rolepermission.Hooks[0] = rolepermissionHooks[0]
 	rolepermissionFields := model.RolePermission{}.Fields()
 	_ = rolepermissionFields
 	// rolepermissionDescRoleID is the schema descriptor for role_id field.
@@ -344,6 +353,7 @@ func init() {
 	rolepermission.IDValidator = rolepermissionDescID.Validators[0].(func(int64) error)
 	userHooks := model.User{}.Hooks()
 	user.Hooks[0] = userHooks[0]
+	user.Hooks[1] = userHooks[1]
 	userFields := model.User{}.Fields()
 	_ = userFields
 	// userDescPassword is the schema descriptor for password field.
@@ -429,6 +439,8 @@ func init() {
 	userDescID := userFields[0].Descriptor()
 	// user.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	user.IDValidator = userDescID.Validators[0].(func(int64) error)
+	userroleHooks := model.UserRole{}.Hooks()
+	userrole.Hooks[0] = userroleHooks[0]
 	userroleFields := model.UserRole{}.Fields()
 	_ = userroleFields
 	// userroleDescUserID is the schema descriptor for user_id field.

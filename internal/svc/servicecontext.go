@@ -3,11 +3,10 @@ package svc
 import (
 	"context"
 
-	"github.com/mzjianlu/gokit/snowflake"
-	"github.com/mzjianlu/tangyuan/core/appoint"
-	"github.com/mzjianlu/tangyuan/core/logz"
 	"github.com/mzjianlu/go-backstage-template/internal/config"
 	"github.com/mzjianlu/go-backstage-template/internal/dao"
+	"github.com/mzjianlu/tangyuan/core/appoint"
+	"github.com/mzjianlu/tangyuan/core/logz"
 )
 
 // ServiceContext 进程内共享依赖，供 handler 使用。
@@ -16,7 +15,6 @@ type ServiceContext struct {
 	DB         *DB
 	Dao        *dao.Dao
 	Cache      *Cache
-	Snowflake  *snowflake.Node
 	Permission *Permission
 }
 
@@ -25,8 +23,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	setupLog(c)
 	db := NewDB(c.Database)
 	cache := NewCache(c.Redis)
-	node := NewSnowflake(c.Node)
-	if err := db.bootstrap(context.Background(), node, cache.Client); err != nil {
+	if err := db.bootstrap(context.Background(), cache.Client); err != nil {
 		logz.Fatal("初始化数据失败", logz.Err(err))
 	}
 	s := &ServiceContext{
@@ -34,7 +31,6 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		DB:         db,
 		Dao:        dao.New(db.Client, cache.Client),
 		Cache:      cache,
-		Snowflake:  node,
 		Permission: NewPermission(db.Client),
 	}
 	appoint.AddFinishListener(s.close)

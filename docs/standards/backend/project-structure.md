@@ -31,7 +31,7 @@ main 只负责加载配置和启动
 | `internal/types/req` | 请求体，含 `Validate` |
 | `internal/types/resp` | 少数不进 dto 的响应 |
 | `internal/middleware` | JWT、Casbin |
-| `internal/svc` | 连接、雪花、权限、启动迁移 |
+| `internal/svc` | 连接、权限、启动迁移 |
 | `internal/utils` | 全站通用、与具体业务无关的函数。分片临时目录也放这里 |
 | `internal/common` | 状态、菜单类型等枚举 |
 

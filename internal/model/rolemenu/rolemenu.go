@@ -5,6 +5,7 @@ package rolemenu
 import (
 	"time"
 
+	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 )
 
@@ -41,7 +42,13 @@ func ValidColumn(column string) bool {
 	return false
 }
 
+// Note that the variables below are initialized by the runtime
+// package on the initialization of the application. Therefore,
+// it should be imported in the main as follows:
+//
+//	import _ "github.com/mzjianlu/go-backstage-template/internal/model/runtime"
 var (
+	Hooks [1]ent.Hook
 	// RoleIDValidator is a validator for the "role_id" field. It is called by the builders before save.
 	RoleIDValidator func(int64) error
 	// MenuIDValidator is a validator for the "menu_id" field. It is called by the builders before save.

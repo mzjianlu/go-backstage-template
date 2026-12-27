@@ -16,7 +16,7 @@ type Role struct {
 // Fields 角色字段定义。
 func (Role) Fields() []ent.Field {
 	return []ent.Field{
-		fields.Snowflake("id", true, "主键"),
+		fields.Snowflake(),
 		field.String("name").
 			NotEmpty().
 			MaxLen(64).
@@ -44,9 +44,9 @@ func (Role) Fields() []ent.Field {
 	}
 }
 
-// Hooks 角色更新时校验乐观锁。
+// Hooks 角色创建时写入雪花主键，更新时校验乐观锁。
 func (Role) Hooks() []ent.Hook {
-	return []ent.Hook{fields.VersionHook()}
+	return []ent.Hook{fields.SnowflakeHook(), fields.VersionHook()}
 }
 
 // Indexes 角色索引。

@@ -1,6 +1,6 @@
 # 服务名。
 Name: go-backstage-template
-# 节点号。多服务时区分进程，范围 0–1023，同时作为雪花节点。
+# 节点号。多服务时区分进程。
 Node: 1
 # 监听地址。
 Host: 0.0.0.0
@@ -36,6 +36,8 @@ Database:
   Database: go-backstage-template
   # TLS 模式：disable、allow、prefer、require、verify-ca、verify-full。空值不写入连接串。
   SSLMode: disable
+  # 雪花 ID 节点号。范围 0–1023。多实例时每个进程用不同值。
+  Node: 1
   # 最大打开连接数。<=0 不设置。
   MaxOpenConns: 100
   # 最大空闲连接数。<=0 不设置。

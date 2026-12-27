@@ -64,7 +64,7 @@ func ValidColumn(column string) bool {
 //
 //	import _ "github.com/mzjianlu/go-backstage-template/internal/model/runtime"
 var (
-	Hooks [1]ent.Hook
+	Hooks [2]ent.Hook
 	// NameValidator is a validator for the "name" field. It is called by the builders before save.
 	NameValidator func(string) error
 	// CodeValidator is a validator for the "code" field. It is called by the builders before save.

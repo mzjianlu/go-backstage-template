@@ -5,8 +5,8 @@
 | 模块 | 优先用来做 |
 |------|------------|
 | `github.com/mzjianlu/tangyuan` | HTTP、配置加载、JWT、日志 |
-| `github.com/mzjianlu/gokit` | 校验、雪花 ID、密码哈希、路径、JSON |
-| `github.com/mzjianlu/go-databasts` | Postgres 连接、ent 字段、事务 |
+| `github.com/mzjianlu/gokit` | 校验、密码哈希、路径、JSON |
+| `github.com/mzjianlu/go-databasts` | Postgres 连接、ent 字段、事务、雪花 ID |
 | `github.com/mzjianlu/go-redis` | Redis 连接与缓存操作 |
 
 ## 选用顺序
@@ -37,8 +37,9 @@
 | 打开数据库 | `go-databasts/ent_database` |
 | 事务 | `go-databasts/ent_database` 的 `Transaction` |
 | 雪花主键、时间、JSON、乐观锁字段 | `go-databasts/ent_database/fields` |
+| 雪花 ID | `go-databasts/snowflake` |
 
-服务配置里的 `Database` 就是 `postgres.Config`。连接用 `ent_database.MustNewDatastore`。
+服务配置里的 `Database` 就是 `postgres.Config`。连接用 `ent_database.MustNewDatastore`。打开连接时按 `Database.Node` 初始化全局雪花节点。
 
 ## go-redis
 
@@ -54,7 +55,6 @@
 | 能力 | 包 |
 |------|----|
 | 请求校验 | `ozzo-validation`、`gokit/validate/ozzorules` |
-| 雪花 ID | `gokit/snowflake` |
 | 密码哈希 | `gokit/crypto/argon2` |
 | 整数与字符串 | 标准库 `strconv` |
 | JSON | `gokit/serializable/json` |

@@ -372,7 +372,8 @@ func (c *FileClient) GetX(ctx context.Context, id int64) *File {
 
 // Hooks returns the client hooks.
 func (c *FileClient) Hooks() []Hook {
-	return c.hooks.File
+	hooks := c.hooks.File
+	return append(hooks[:len(hooks):len(hooks)], file.Hooks[:]...)
 }
 
 // Interceptors returns the client interceptors.
@@ -907,7 +908,8 @@ func (c *RoleMenuClient) GetX(ctx context.Context, id int64) *RoleMenu {
 
 // Hooks returns the client hooks.
 func (c *RoleMenuClient) Hooks() []Hook {
-	return c.hooks.RoleMenu
+	hooks := c.hooks.RoleMenu
+	return append(hooks[:len(hooks):len(hooks)], rolemenu.Hooks[:]...)
 }
 
 // Interceptors returns the client interceptors.
@@ -1040,7 +1042,8 @@ func (c *RolePermissionClient) GetX(ctx context.Context, id int64) *RolePermissi
 
 // Hooks returns the client hooks.
 func (c *RolePermissionClient) Hooks() []Hook {
-	return c.hooks.RolePermission
+	hooks := c.hooks.RolePermission
+	return append(hooks[:len(hooks):len(hooks)], rolepermission.Hooks[:]...)
 }
 
 // Interceptors returns the client interceptors.
@@ -1307,7 +1310,8 @@ func (c *UserRoleClient) GetX(ctx context.Context, id int64) *UserRole {
 
 // Hooks returns the client hooks.
 func (c *UserRoleClient) Hooks() []Hook {
-	return c.hooks.UserRole
+	hooks := c.hooks.UserRole
+	return append(hooks[:len(hooks):len(hooks)], userrole.Hooks[:]...)
 }
 
 // Interceptors returns the client interceptors.

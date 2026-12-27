@@ -2,6 +2,7 @@ package model
 
 import (
 	"entgo.io/ent"
+	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 	"github.com/mzjianlu/go-databasts/ent_database/fields"
 )
@@ -14,11 +15,22 @@ type RoleMenu struct {
 // Fields 角色菜单字段定义。
 func (RoleMenu) Fields() []ent.Field {
 	return []ent.Field{
-		fields.Snowflake("id", true, "主键"),
-		fields.Snowflake("role_id", false, "角色"),
-		fields.Snowflake("menu_id", false, "菜单"),
+		fields.Snowflake(),
+		field.Int64("role_id").
+			Immutable().
+			Positive().
+			Comment("角色"),
+		field.Int64("menu_id").
+			Immutable().
+			Positive().
+			Comment("菜单"),
 		fields.CreatedAt(),
 	}
+}
+
+// Hooks 角色菜单创建时写入雪花主键。
+func (RoleMenu) Hooks() []ent.Hook {
+	return []ent.Hook{fields.SnowflakeHook()}
 }
 
 // Indexes 角色菜单索引。

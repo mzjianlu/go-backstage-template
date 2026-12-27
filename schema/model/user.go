@@ -17,7 +17,7 @@ type User struct {
 // Fields 用户字段定义。
 func (User) Fields() []ent.Field {
 	return []ent.Field{
-		fields.Snowflake("id", true, "主键"),
+		fields.Snowflake(),
 		field.String("password").
 			Sensitive().
 			NotEmpty().
@@ -48,9 +48,9 @@ func (User) Fields() []ent.Field {
 	}
 }
 
-// Hooks 用户更新时校验乐观锁。
+// Hooks 用户创建时写入雪花主键，更新时校验乐观锁。
 func (User) Hooks() []ent.Hook {
-	return []ent.Hook{fields.VersionHook()}
+	return []ent.Hook{fields.SnowflakeHook(), fields.VersionHook()}
 }
 
 // Indexes 用户索引。

@@ -129,8 +129,8 @@ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd h1:TRLaZ9cD/w
 github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd/go.mod h1:6dJC0mAP4ikYIbvyc7fijjWJddQyLn8Ig3JB5CqoB9Q=
 github.com/modern-go/reflect2 v1.0.2 h1:xBagoLtFs94CBntxluKeaWgTMpvLxC4ur3nMaC9Gz0M=
 github.com/modern-go/reflect2 v1.0.2/go.mod h1:yWuevngMOJpCy52FWWMvUC8ws7m/LJsjYzDa0/r8luk=
-github.com/mzjianlu/go-databasts v0.0.0-20261215092042-e886caabdefb h1:emxseLpRAc4jk6RKQFMwe/wd/62jvKhYvYEk11GZ0zM=
-github.com/mzjianlu/go-databasts v0.0.0-20261215092042-e886caabdefb/go.mod h1:20hdRjLik6YOrrGuzCY4PDJYQpka+Q1XjR77oo86QrQ=
+github.com/mzjianlu/go-databasts v0.0.0-20261227091830-b32a062ea6c1 h1:kvoqI8lctPGAJyXZkUVw2QJMrwryYa+OPiQJWk3zXSs=
+github.com/mzjianlu/go-databasts v0.0.0-20261227091830-b32a062ea6c1/go.mod h1:hOZ98UoLMFzWOmZkKf0SIc6BcvfiWLGH8SX5+3RdT/8=
 github.com/mzjianlu/go-redis v0.0.0-20261215100429-b3b81e690510 h1:rHiGWlLJZJZfFQQigumS4B00d6qBzjS5UaAhJ4ou3nI=
 github.com/mzjianlu/go-redis v0.0.0-20261215100429-b3b81e690510/go.mod h1:q7sqwEmHGIybPKRj6c2CGO3Ym7YR3xoCU1zbJzz2iyU=
 github.com/mzjianlu/gokit v0.0.0-20261222022440-27afafe2d583 h1:5GR6OxiJoXWp0KaJKNdDbaaAkD3vsVwYYFMNjmddmrA=
