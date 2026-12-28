@@ -31,7 +31,7 @@ handler -> logic -> dao -> model
 ```
 
 - Handler 只做解析、调用 Logic、按统一 JSON 回写。
-- 业务判断放在 Logic。关联绑定和清理也在 Logic 里编排。
+- 业务判断放在 Logic。关联绑定和清理也在 Logic 里编排。逻辑和 schema 数据处理按当前需求实现，不为旧数据或旧逻辑保留兼容。
 - 跨表写入的事务边界在 Logic 传入的 `tx`。Handler 不开启事务。
 - `internal/model` 是生成代码，不写业务。
 
@@ -64,3 +64,4 @@ handler -> logic -> dao -> model
 - [ ] 不要把只在一个包里用的函数抽到 `internal/utils`
 - [ ] 不要为了对齐文档去改已经跑着的路由形状
 - [ ] 不要对外部字符串做去空白、大小写转换或拆开再拼接
+- [ ] 不要为兼容旧数据、旧逻辑或旧 schema 保留分支、回退或双写
