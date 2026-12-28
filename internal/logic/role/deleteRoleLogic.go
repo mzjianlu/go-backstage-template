@@ -47,6 +47,15 @@ func (l *DeleteRoleLogic) DeleteRole(r *role.RoleDeleteRequest) error {
 		return fmt.Errorf("删除角色失败")
 	}
 	err = database.Transaction(ctx, l.svctx.DB.Client, func(tx *model.Tx) error {
+		if err := l.svctx.Dao.RoleMenu.DeleteByRoleID(ctx, tx, id); err != nil {
+			return err
+		}
+		if err := l.svctx.Dao.RolePermission.DeleteByRoleID(ctx, tx, id); err != nil {
+			return err
+		}
+		if err := l.svctx.Dao.UserRole.DeleteByRoleID(ctx, tx, id); err != nil {
+			return err
+		}
 		return l.svctx.Dao.Role.Delete(ctx, tx, id)
 	})
 	if err != nil {

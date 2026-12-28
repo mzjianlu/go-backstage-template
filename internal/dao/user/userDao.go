@@ -49,79 +49,39 @@ func (d *Dao) db(tx *model.Tx) *model.Client {
 	return d.client
 }
 
-// Create 创建用户并写入角色关联。状态固定为启用，创始人标记取自行数据。tx 为空时直接使用 client。
-func (d *Dao) Create(ctx context.Context, tx *model.Tx, u *model.User, roleIDs, assocIDs []int64) error {
-	c := d.db(tx)
-	if _, err := c.User.Create().
-		SetID(u.ID).
+// Create 创建用户，状态固定为启用，创始人标记取自行数据。返回创建后的实体。tx 为空时直接使用 client。
+func (d *Dao) Create(ctx context.Context, tx *model.Tx, u *model.User) (*model.User, error) {
+	return d.db(tx).User.Create().
 		SetPhone(u.Phone).
 		SetNickname(u.Nickname).
 		SetPassword(u.Password).
 		SetStatus(enum.StatusEnabled).
 		SetFounder(u.Founder).
-		Save(ctx); err != nil {
-		return err
-	}
-	if len(roleIDs) == 0 {
-		return nil
-	}
-	builders := make([]*model.UserRoleCreate, 0, len(roleIDs))
-	for i, roleID := range roleIDs {
-		builders = append(builders, c.UserRole.Create().
-			SetID(assocIDs[i]).
-			SetUserID(u.ID).
-			SetRoleID(roleID))
-	}
-	return c.UserRole.CreateBulk(builders...).Exec(ctx)
+		Save(ctx)
 }
 
-// Delete 按主键删除单个用户及其角色关联。tx 为空时直接使用 client。
+// Delete 按主键删除单个用户。tx 为空时直接使用 client。
 func (d *Dao) Delete(ctx context.Context, tx *model.Tx, id int64) error {
-	c := d.db(tx)
-	if _, err := c.UserRole.Delete().Where(userRoleModel.UserIDEQ(id)).Exec(ctx); err != nil {
-		return err
-	}
-	_, err := c.User.Delete().Where(userModel.ID(id)).Exec(ctx)
+	_, err := d.db(tx).User.Delete().Where(userModel.ID(id)).Exec(ctx)
 	return err
 }
 
-// BulkDelete 按主键列表删除用户及其角色关联。tx 为空时直接使用 client。
+// BulkDelete 按主键列表删除用户。tx 为空时直接使用 client。
 func (d *Dao) BulkDelete(ctx context.Context, tx *model.Tx, ids []int64) error {
 	if len(ids) == 0 {
 		return nil
 	}
-	c := d.db(tx)
-	if _, err := c.UserRole.Delete().Where(userRoleModel.UserIDIn(ids...)).Exec(ctx); err != nil {
-		return err
-	}
-	_, err := c.User.Delete().Where(userModel.IDIn(ids...)).Exec(ctx)
+	_, err := d.db(tx).User.Delete().Where(userModel.IDIn(ids...)).Exec(ctx)
 	return err
 }
 
-// Update 更新用户昵称、手机号并覆盖角色关联。头像沿用传入的 extra。tx 为空时直接使用 client。
-func (d *Dao) Update(ctx context.Context, tx *model.Tx, u *model.User, roleIDs, assocIDs []int64) error {
-	c := d.db(tx)
-	if err := c.User.UpdateOneID(u.ID).
+// Update 更新用户昵称、手机号。头像沿用传入的 extra。tx 为空时直接使用 client。
+func (d *Dao) Update(ctx context.Context, tx *model.Tx, u *model.User) error {
+	return d.db(tx).User.UpdateOneID(u.ID).
 		SetNickname(u.Nickname).
 		SetPhone(u.Phone).
 		SetExtra(u.Extra).
-		Exec(ctx); err != nil {
-		return err
-	}
-	if _, err := c.UserRole.Delete().Where(userRoleModel.UserIDEQ(u.ID)).Exec(ctx); err != nil {
-		return err
-	}
-	if len(roleIDs) == 0 {
-		return nil
-	}
-	builders := make([]*model.UserRoleCreate, 0, len(roleIDs))
-	for i, roleID := range roleIDs {
-		builders = append(builders, c.UserRole.Create().
-			SetID(assocIDs[i]).
-			SetUserID(u.ID).
-			SetRoleID(roleID))
-	}
-	return c.UserRole.CreateBulk(builders...).Exec(ctx)
+		Exec(ctx)
 }
 
 // UpdatePassword 更新当前用户密码。tx 为空时直接使用 client。

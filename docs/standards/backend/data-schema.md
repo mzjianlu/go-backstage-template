@@ -51,6 +51,8 @@ go generate ./schema/...
 
 新表要加 Dao 时，在领域包里实现，并挂到 `dao.Dao` 和 `dao.New`。不要在 Logic 里新建 ent client。
 
+主表 Dao 只操作本表。创建方法返回创建后的实体。关联绑定和清理由 Logic 调用对应关联表 Dao。
+
 ## 写入与事务
 
 写方法第一个业务参数是 `tx *model.Tx`。注释写明：`tx` 为空时直接使用 client。
@@ -69,7 +71,7 @@ func (d *Dao) db(tx *model.Tx) *model.Client {
 - 失败时 `Rollback`。`defer` 只处理 panic 后的回滚，然后继续 `panic`。
 - Handler 不持有 `Tx`。
 
-主键在 Logic 里用 `go-databasts/snowflake` 生成，Dao 用 `SetID` 写入。未写入时由 schema 上的 `fields.SnowflakeHook()` 补齐。雪花节点来自 `Database.Node`，连接数据库时由库初始化。不依赖数据库自增。
+主键由 schema 上的 `fields.SnowflakeHook()` 在创建时生成。业务和 Dao 不预先发号，也不调用 `SetID`。雪花节点来自 `Database.Node`，连接数据库时由库初始化。不依赖数据库自增。
 
 ## 查询
 
@@ -105,5 +107,5 @@ func (d *Dao) db(tx *model.Tx) *model.Client {
 | `schema/model` | 表字段与长度 |
 | `internal/svc/instruct/migrate.go` | 启动迁移 |
 | `internal/dao/user/userDao.go` | `db`、创建、分页、`SetSql`、按 ID 删缓存 |
-| `internal/logic/user/createUserLogic.go` | 单表写入传 `nil`，约束错误转成中文 |
+| `internal/logic/user/createUserLogic.go` | 创建用户后绑定角色，约束错误转成中文 |
 | `internal/logic/init/createInitLogic.go` | 事务的开启、回滚和提交 |

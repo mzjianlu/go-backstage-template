@@ -9,7 +9,6 @@ import (
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
 	"github.com/mzjianlu/go-backstage-template/internal/types/req/role"
 	database "github.com/mzjianlu/go-databasts/ent_database"
-	"github.com/mzjianlu/go-databasts/snowflake"
 	"github.com/mzjianlu/tangyuan/core/httpx"
 	"github.com/mzjianlu/tangyuan/core/logz"
 )
@@ -70,16 +69,17 @@ func (l *UpdateRoleMenuLogic) UpdateRoleMenu(r *role.RoleMenuRequest) error {
 		}
 	}
 
-	menuAssocIDs := make([]int64, len(menuIDs))
-	for i := range menuIDs {
-		menuAssocIDs[i] = snowflake.NextID()
-	}
-	permAssocIDs := make([]int64, len(permissionIDs))
-	for i := range permissionIDs {
-		permAssocIDs[i] = snowflake.NextID()
-	}
 	err = database.Transaction(ctx, l.svctx.DB.Client, func(tx *model.Tx) error {
-		return l.svctx.Dao.Role.UpdateMenus(ctx, tx, roleID, menuIDs, menuAssocIDs, permissionIDs, permAssocIDs)
+		if err := l.svctx.Dao.RoleMenu.DeleteByRoleID(ctx, tx, roleID); err != nil {
+			return err
+		}
+		if err := l.svctx.Dao.RolePermission.DeleteByRoleID(ctx, tx, roleID); err != nil {
+			return err
+		}
+		if err := l.svctx.Dao.RoleMenu.Create(ctx, tx, roleID, menuIDs); err != nil {
+			return err
+		}
+		return l.svctx.Dao.RolePermission.Create(ctx, tx, roleID, permissionIDs)
 	})
 	if err != nil {
 		if model.IsNotFound(err) {

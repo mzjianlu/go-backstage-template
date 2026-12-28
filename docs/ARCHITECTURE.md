@@ -28,7 +28,7 @@ graph TB
 
 进程入口是 `main.go`。它读取 `etc/config.yml`，创建 HTTP 服务和 `ServiceContext`，加载 Casbin，再注册路由。
 
-`ServiceContext` 持有配置、数据库、Dao、Redis 和权限对象。数据库和 Redis 在这里建立连接。连接数据库时按 `Database.Node` 初始化全局雪花节点，业务里直接调用 `snowflake.NextID`。
+`ServiceContext` 持有配置、数据库、Dao、Redis 和权限对象。数据库和 Redis 在这里建立连接。连接数据库时按 `Database.Node` 初始化全局雪花节点。创建记录时由 schema 上的 `SnowflakeHook` 写入主键。
 
 ## 启动时的数据
 

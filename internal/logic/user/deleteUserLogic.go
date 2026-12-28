@@ -42,6 +42,9 @@ func (l *DeleteUserLogic) DeleteUser(r *user.UserDeleteRequest) error {
 	}
 
 	err = database.Transaction(ctx, l.svctx.DB.Client, func(tx *model.Tx) error {
+		if err := l.svctx.Dao.UserRole.DeleteByUserID(ctx, tx, id); err != nil {
+			return err
+		}
 		return l.svctx.Dao.User.Delete(ctx, tx, id)
 	})
 	if err != nil {

@@ -7,8 +7,8 @@ Logic 结构体持有 `httpx.Context` 和 `*svc.ServiceContext`。构造函数�
 Logic 可以：
 
 - 查重、判断角色是否存在、决定是否删令牌
-- 调用 `snowflake.NextID`
 - 调用 Dao，并把 `tx` 传进去；不需要事务时传 `nil`
+- 关联绑定和清理调用对应关联表 Dao
 
 Logic 不解析 HTTP，不组装 `httpx.DefaultSuccess`。辅助逻辑写在当前文件里，不要抽成同包公共函数。
 

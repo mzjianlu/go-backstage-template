@@ -12,7 +12,6 @@ import (
 	roleModel "github.com/mzjianlu/go-backstage-template/internal/model/role"
 	roleMenuModel "github.com/mzjianlu/go-backstage-template/internal/model/rolemenu"
 	rolePermissionModel "github.com/mzjianlu/go-backstage-template/internal/model/rolepermission"
-	"github.com/mzjianlu/go-databasts/snowflake"
 	"github.com/mzjianlu/tangyuan/core/logz"
 )
 
@@ -23,9 +22,6 @@ import (
 func Update(ctx context.Context, client *model.Client) error {
 	if client == nil {
 		return nil
-	}
-	if snowflake.Current() == nil {
-		return fmt.Errorf("雪花节点为空")
 	}
 
 	permDefs, err := loadPermissionDefs()
@@ -209,7 +205,6 @@ func upsertMenu(ctx context.Context, client *model.Client, parentID int64, d men
 	}
 
 	builder := client.Menu.Create().
-		SetID(snowflake.NextID()).
 		SetParentID(parentID).
 		SetName(d.Name).
 		SetType(d.Type).
@@ -245,7 +240,6 @@ func ensureAdminRoleMenu(ctx context.Context, client *model.Client, roleID, menu
 	}
 
 	_, err = client.RoleMenu.Create().
-		SetID(snowflake.NextID()).
 		SetRoleID(roleID).
 		SetMenuID(menuID).
 		Save(ctx)
@@ -307,7 +301,6 @@ func upsertPermission(ctx context.Context, client *model.Client, d permissionDef
 	}
 
 	created, err := client.Permission.Create().
-		SetID(snowflake.NextID()).
 		SetCode(d.Code).
 		SetName(d.Name).
 		SetResources(d.Resources).
@@ -338,7 +331,6 @@ func ensureAdminRolePermission(ctx context.Context, client *model.Client, roleID
 	}
 
 	_, err = client.RolePermission.Create().
-		SetID(snowflake.NextID()).
 		SetRoleID(roleID).
 		SetPermissionID(permissionID).
 		Save(ctx)
@@ -414,7 +406,6 @@ func syncRolePermissionsFromMenus(ctx context.Context, client *model.Client) err
 		}
 		for _, p := range perms {
 			_, err = client.RolePermission.Create().
-				SetID(snowflake.NextID()).
 				SetRoleID(role.ID).
 				SetPermissionID(p.ID).
 				Save(ctx)

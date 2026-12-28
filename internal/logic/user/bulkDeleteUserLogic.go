@@ -51,6 +51,9 @@ func (l *BulkDeleteUserLogic) BulkDeleteUser(r *user.UserBulkDeleteRequest) erro
 	}
 
 	err := database.Transaction(ctx, l.svctx.DB.Client, func(tx *model.Tx) error {
+		if err := l.svctx.Dao.UserRole.DeleteByUserIDs(ctx, tx, ids); err != nil {
+			return err
+		}
 		return l.svctx.Dao.User.BulkDelete(ctx, tx, ids)
 	})
 	if err != nil {

@@ -16,7 +16,7 @@
 
 ## 谁来映射
 
-Dao 查出 model 之后调用 mapper，把 DTO 返回给 Logic。Handler 不碰 model。
+Dao 查询后调用 mapper，把 DTO 返回给 Logic。创建方法返回实体，由 Logic 再转成 DTO。Handler 不碰 model。
 
 Logic 里字段已经在手上、没有再查 model 时，可以直接组装 DTO。创始人初始化和合并分片是这种写法。
 

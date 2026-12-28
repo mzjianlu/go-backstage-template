@@ -7,7 +7,6 @@ import (
 	"github.com/mzjianlu/go-backstage-template/internal/common/constant"
 	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
-	"github.com/mzjianlu/go-databasts/snowflake"
 	"github.com/mzjianlu/tangyuan/core/logz"
 )
 
@@ -15,9 +14,6 @@ import (
 func Seed(ctx context.Context, client *model.Client) error {
 	if client == nil {
 		return nil
-	}
-	if snowflake.Current() == nil {
-		return fmt.Errorf("雪花节点为空")
 	}
 
 	empty, err := seedTargetsEmpty(ctx, client)
@@ -111,7 +107,6 @@ func seed(ctx context.Context, client *model.Client) error {
 
 func createAdminRole(ctx context.Context, client *model.Client) (*model.Role, error) {
 	created, err := client.Role.Create().
-		SetID(snowflake.NextID()).
 		SetName(roleAdminName).
 		SetCode(constant.AdminRoleCode).
 		SetDescription(roleAdminDescription).
@@ -136,7 +131,6 @@ func createPermissions(ctx context.Context, client *model.Client) ([]*model.Perm
 	out := make([]*model.Permission, 0, len(defs))
 	for _, d := range defs {
 		created, err := client.Permission.Create().
-			SetID(snowflake.NextID()).
 			SetCode(d.Code).
 			SetName(d.Name).
 			SetResources(d.Resources).
@@ -212,7 +206,6 @@ func createMenu(
 	sort int,
 ) (*model.Menu, error) {
 	builder := client.Menu.Create().
-		SetID(snowflake.NextID()).
 		SetParentID(parentID).
 		SetName(name).
 		SetType(typ).
@@ -234,7 +227,6 @@ func createMenu(
 func createRolePermissions(ctx context.Context, client *model.Client, roleID int64, perms []*model.Permission) error {
 	for _, p := range perms {
 		_, err := client.RolePermission.Create().
-			SetID(snowflake.NextID()).
 			SetRoleID(roleID).
 			SetPermissionID(p.ID).
 			Save(ctx)
@@ -249,7 +241,6 @@ func createRolePermissions(ctx context.Context, client *model.Client, roleID int
 func createRoleMenus(ctx context.Context, client *model.Client, roleID int64, menus []*model.Menu) error {
 	for _, m := range menus {
 		_, err := client.RoleMenu.Create().
-			SetID(snowflake.NextID()).
 			SetRoleID(roleID).
 			SetMenuID(m.ID).
 			Save(ctx)

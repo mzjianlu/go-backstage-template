@@ -67,6 +67,15 @@ func (l *BulkDeleteRoleLogic) BulkDeleteRole(r *role.RoleBulkDeleteRequest) erro
 	}
 
 	err := database.Transaction(ctx, l.svctx.DB.Client, func(tx *model.Tx) error {
+		if err := l.svctx.Dao.RoleMenu.DeleteByRoleIDs(ctx, tx, ids); err != nil {
+			return err
+		}
+		if err := l.svctx.Dao.RolePermission.DeleteByRoleIDs(ctx, tx, ids); err != nil {
+			return err
+		}
+		if err := l.svctx.Dao.UserRole.DeleteByRoleIDs(ctx, tx, ids); err != nil {
+			return err
+		}
 		return l.svctx.Dao.Role.BulkDelete(ctx, tx, ids)
 	})
 	if err != nil {

@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/mzjianlu/go-redis/client"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
+	"github.com/mzjianlu/go-redis/client"
 )
 
 // Dao 文件表数据访问。
@@ -33,10 +33,9 @@ func (d *Dao) db(tx *model.Tx) *model.Client {
 	return d.client
 }
 
-// Create 写入一条上传记录。tx 为空时直接使用 client。
-func (d *Dao) Create(ctx context.Context, tx *model.Tx, file *model.File) error {
+// Create 写入一条上传记录。返回创建后的实体。tx 为空时直接使用 client。
+func (d *Dao) Create(ctx context.Context, tx *model.Tx, file *model.File) (*model.File, error) {
 	return d.db(tx).File.Create().
-		SetID(file.ID).
 		SetOperatorID(file.OperatorID).
 		SetType(file.Type).
 		SetName(file.Name).
@@ -44,5 +43,5 @@ func (d *Dao) Create(ctx context.Context, tx *model.Tx, file *model.File) error 
 		SetPath(file.Path).
 		SetSize(file.Size).
 		SetExt(file.Ext).
-		Exec(ctx)
+		Save(ctx)
 }

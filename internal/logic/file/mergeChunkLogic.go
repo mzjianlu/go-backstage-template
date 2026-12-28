@@ -15,7 +15,6 @@ import (
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
 	reqfile "github.com/mzjianlu/go-backstage-template/internal/types/req/file"
 	"github.com/mzjianlu/go-backstage-template/internal/utils"
-	"github.com/mzjianlu/go-databasts/snowflake"
 	kitdir "github.com/mzjianlu/gokit/path/dir"
 	"github.com/mzjianlu/gokit/path/file"
 	"github.com/mzjianlu/tangyuan/core/httpx"
@@ -118,10 +117,7 @@ func (l *MergeChunkLogic) MergeChunk(r *reqfile.ChunkMergeRequest) (*fileDto.Fil
 		return nil, fmt.Errorf("合并分片失败")
 	}
 
-	fileID := snowflake.NextID()
-	ctx := l.c.Request.Context()
-	if err = l.svctx.Dao.File.Create(ctx, nil, &model.File{
-		ID:         fileID,
+	row := &model.File{
 		OperatorID: operatorID,
 		Type:       r.Type,
 		Name:       name,
@@ -129,7 +125,10 @@ func (l *MergeChunkLogic) MergeChunk(r *reqfile.ChunkMergeRequest) (*fileDto.Fil
 		Path:       filepath.ToSlash(rel),
 		Size:       written,
 		Ext:        ext,
-	}); err != nil {
+	}
+	ctx := l.c.Request.Context()
+	created, err := l.svctx.Dao.File.Create(ctx, nil, row)
+	if err != nil {
 		_ = os.Remove(dst)
 		logz.Error("写入文件记录失败", logz.Err(err))
 		return nil, fmt.Errorf("合并分片失败")
@@ -137,7 +136,7 @@ func (l *MergeChunkLogic) MergeChunk(r *reqfile.ChunkMergeRequest) (*fileDto.Fil
 
 	utils.RemoveChunkDir(r.Hash)
 	return &fileDto.FileDto{
-		ID:       strconv.FormatInt(fileID, 10),
+		ID:       strconv.FormatInt(created.ID, 10),
 		Name:     name,
 		OrigName: orig,
 		Path:     filepath.ToSlash(rel),

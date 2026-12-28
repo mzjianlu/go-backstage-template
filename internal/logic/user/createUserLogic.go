@@ -10,7 +10,6 @@ import (
 	"github.com/mzjianlu/go-backstage-template/internal/svc"
 	"github.com/mzjianlu/go-backstage-template/internal/types/req/user"
 	database "github.com/mzjianlu/go-databasts/ent_database"
-	"github.com/mzjianlu/go-databasts/snowflake"
 	"github.com/mzjianlu/gokit/crypto/argon2"
 	"github.com/mzjianlu/tangyuan/core/httpx"
 	"github.com/mzjianlu/tangyuan/core/logz"
@@ -57,19 +56,19 @@ func (l *CreateUserLogic) CreateUser(r *user.UserCreateRequest) (*userDto.UserDt
 		return nil, fmt.Errorf("创建用户失败")
 	}
 
-	assocIDs := make([]int64, len(roleIDs))
-	for i := range roleIDs {
-		assocIDs[i] = snowflake.NextID()
-	}
-
 	row := &model.User{
-		ID:       snowflake.NextID(),
 		Phone:    r.Phone,
 		Nickname: r.Nickname,
 		Password: hash,
 	}
+	var createdUser *model.User
 	err = database.Transaction(ctx, l.svctx.DB.Client, func(tx *model.Tx) error {
-		return l.svctx.Dao.User.Create(ctx, tx, row, roleIDs, assocIDs)
+		var createErr error
+		createdUser, createErr = l.svctx.Dao.User.Create(ctx, tx, row)
+		if createErr != nil {
+			return createErr
+		}
+		return l.svctx.Dao.UserRole.Create(ctx, tx, createdUser.ID, roleIDs)
 	})
 	if err != nil {
 		if model.IsConstraintError(err) {
@@ -78,7 +77,7 @@ func (l *CreateUserLogic) CreateUser(r *user.UserCreateRequest) (*userDto.UserDt
 		logz.Error("创建用户失败", logz.Err(err))
 		return nil, fmt.Errorf("创建用户失败")
 	}
-	created, err := l.svctx.Dao.User.FindByID(ctx, row.ID)
+	created, err := l.svctx.Dao.User.FindByID(ctx, createdUser.ID)
 	if err != nil {
 		logz.Error("查询新建用户失败", logz.Err(err))
 		return nil, fmt.Errorf("创建用户失败")

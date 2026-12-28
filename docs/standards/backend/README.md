@@ -31,8 +31,8 @@ handler -> logic -> dao -> model
 ```
 
 - Handler 只做解析、调用 Logic、按统一 JSON 回写。
-- 业务判断放在 Logic。
-- 跨表写入的事务边界在 Dao 或 Logic 传入的 `tx`。Handler 不开启事务。
+- 业务判断放在 Logic。关联绑定和清理也在 Logic 里编排。
+- 跨表写入的事务边界在 Logic 传入的 `tx`。Handler 不开启事务。
 - `internal/model` 是生成代码，不写业务。
 
 ## 实现
@@ -42,7 +42,7 @@ handler -> logic -> dao -> model
 - 业务失败返回自己写的中文 `fmt.Errorf`，不使用 `%w`。
 - 系统错误用 `logz.Error` 记下原始错误，再返回笼统中文。详情看日志。
 - 成功和业务失败的 HTTP 状态使用 `200`，用 `httpx.DefaultSuccess` / `httpx.Error` 区分。鉴权中间件的 401、403 保持纯文本。
-- 新 ID 用 `go-databasts/snowflake` 的 `NextID`。
+- 新主键由 schema 上的 `fields.SnowflakeHook()` 生成。
 - JSON 编解码见 [dependency-management.md](dependency-management.md)。密码哈希用 `gokit/crypto/argon2`。
 - 外部字符串保持原样。详见 [style.md](style.md)。
 

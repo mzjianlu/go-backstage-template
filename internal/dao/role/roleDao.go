@@ -17,7 +17,6 @@ import (
 	menuModel "github.com/mzjianlu/go-backstage-template/internal/model/menu"
 	roleModel "github.com/mzjianlu/go-backstage-template/internal/model/role"
 	roleMenuModel "github.com/mzjianlu/go-backstage-template/internal/model/rolemenu"
-	rolePermissionModel "github.com/mzjianlu/go-backstage-template/internal/model/rolepermission"
 	userRoleModel "github.com/mzjianlu/go-backstage-template/internal/model/userrole"
 	"github.com/mzjianlu/go-backstage-template/internal/types/req/role"
 	"github.com/mzjianlu/go-backstage-template/internal/types/resp"
@@ -50,10 +49,9 @@ func (d *Dao) db(tx *model.Tx) *model.Client {
 	return d.client
 }
 
-// Create 创建角色，状态固定为启用。返回不含菜单的 RoleDto。tx 为空时直接使用 client。
-func (d *Dao) Create(ctx context.Context, tx *model.Tx, r *model.Role) (*roleDto.RoleDto, error) {
+// Create 创建角色，状态固定为启用。返回创建后的实体。tx 为空时直接使用 client。
+func (d *Dao) Create(ctx context.Context, tx *model.Tx, r *model.Role) (*model.Role, error) {
 	builder := d.db(tx).Role.Create().
-		SetID(r.ID).
 		SetName(r.Name).
 		SetCode(r.Code).
 		SetStatus(enum.StatusEnabled).
@@ -61,46 +59,21 @@ func (d *Dao) Create(ctx context.Context, tx *model.Tx, r *model.Role) (*roleDto
 	if r.Description != "" {
 		builder.SetDescription(r.Description)
 	}
-	created, err := builder.Save(ctx)
-	if err != nil {
-		return nil, err
-	}
-	out := roleMapper.RoleConverDto(created, nil)
-	return &out, nil
+	return builder.Save(ctx)
 }
 
-// Delete 按主键删除单个角色及其菜单、权限、用户关联。tx 为空时直接使用 client。
+// Delete 按主键删除单个角色。tx 为空时直接使用 client。
 func (d *Dao) Delete(ctx context.Context, tx *model.Tx, id int64) error {
-	c := d.db(tx)
-	if _, err := c.RoleMenu.Delete().Where(roleMenuModel.RoleIDEQ(id)).Exec(ctx); err != nil {
-		return err
-	}
-	if _, err := c.RolePermission.Delete().Where(rolePermissionModel.RoleIDEQ(id)).Exec(ctx); err != nil {
-		return err
-	}
-	if _, err := c.UserRole.Delete().Where(userRoleModel.RoleIDEQ(id)).Exec(ctx); err != nil {
-		return err
-	}
-	_, err := c.Role.Delete().Where(roleModel.ID(id)).Exec(ctx)
+	_, err := d.db(tx).Role.Delete().Where(roleModel.ID(id)).Exec(ctx)
 	return err
 }
 
-// BulkDelete 按主键列表删除角色及其菜单、权限、用户关联。tx 为空时直接使用 client。
+// BulkDelete 按主键列表删除角色。tx 为空时直接使用 client。
 func (d *Dao) BulkDelete(ctx context.Context, tx *model.Tx, ids []int64) error {
 	if len(ids) == 0 {
 		return nil
 	}
-	c := d.db(tx)
-	if _, err := c.RoleMenu.Delete().Where(roleMenuModel.RoleIDIn(ids...)).Exec(ctx); err != nil {
-		return err
-	}
-	if _, err := c.RolePermission.Delete().Where(rolePermissionModel.RoleIDIn(ids...)).Exec(ctx); err != nil {
-		return err
-	}
-	if _, err := c.UserRole.Delete().Where(userRoleModel.RoleIDIn(ids...)).Exec(ctx); err != nil {
-		return err
-	}
-	_, err := c.Role.Delete().Where(roleModel.IDIn(ids...)).Exec(ctx)
+	_, err := d.db(tx).Role.Delete().Where(roleModel.IDIn(ids...)).Exec(ctx)
 	return err
 }
 
@@ -115,43 +88,6 @@ func (d *Dao) Update(ctx context.Context, tx *model.Tx, r *model.Role) error {
 // SwitchStatus 按主键更新角色状态。tx 为空时直接使用 client。
 func (d *Dao) SwitchStatus(ctx context.Context, tx *model.Tx, id int64, status enum.Status) error {
 	return d.db(tx).Role.UpdateOneID(id).SetStatus(status).Exec(ctx)
-}
-
-// UpdateMenus 覆盖角色菜单与对应接口权限关联。tx 为空时直接使用 client。
-func (d *Dao) UpdateMenus(ctx context.Context, tx *model.Tx, roleID int64, menuIDs, menuAssocIDs, permissionIDs, permAssocIDs []int64) error {
-	c := d.db(tx)
-	if _, err := c.Role.Get(ctx, roleID); err != nil {
-		return err
-	}
-	if _, err := c.RoleMenu.Delete().Where(roleMenuModel.RoleIDEQ(roleID)).Exec(ctx); err != nil {
-		return err
-	}
-	if _, err := c.RolePermission.Delete().Where(rolePermissionModel.RoleIDEQ(roleID)).Exec(ctx); err != nil {
-		return err
-	}
-	if len(menuIDs) > 0 {
-		builders := make([]*model.RoleMenuCreate, 0, len(menuIDs))
-		for i, menuID := range menuIDs {
-			builders = append(builders, c.RoleMenu.Create().
-				SetID(menuAssocIDs[i]).
-				SetRoleID(roleID).
-				SetMenuID(menuID))
-		}
-		if err := c.RoleMenu.CreateBulk(builders...).Exec(ctx); err != nil {
-			return err
-		}
-	}
-	if len(permissionIDs) == 0 {
-		return nil
-	}
-	builders := make([]*model.RolePermissionCreate, 0, len(permissionIDs))
-	for i, permissionID := range permissionIDs {
-		builders = append(builders, c.RolePermission.Create().
-			SetID(permAssocIDs[i]).
-			SetRoleID(roleID).
-			SetPermissionID(permissionID))
-	}
-	return c.RolePermission.CreateBulk(builders...).Exec(ctx)
 }
 
 // CountByIDs 按主键统计存在的角色数量。

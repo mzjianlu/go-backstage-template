@@ -11,7 +11,6 @@ import (
 	"github.com/mzjianlu/go-backstage-template/internal/types/req/user"
 	"github.com/mzjianlu/go-backstage-template/internal/utils"
 	database "github.com/mzjianlu/go-databasts/ent_database"
-	"github.com/mzjianlu/go-databasts/snowflake"
 	"github.com/mzjianlu/tangyuan/core/httpx"
 	"github.com/mzjianlu/tangyuan/core/logz"
 )
@@ -59,18 +58,19 @@ func (l *UpdateUserLogic) UpdateUser(r *user.UserUpdateRequest) (*userDto.UserDt
 		}
 	}
 
-	assocIDs := make([]int64, len(roleIDs))
-	for i := range roleIDs {
-		assocIDs[i] = snowflake.NextID()
-	}
-
 	err = database.Transaction(ctx, l.svctx.DB.Client, func(tx *model.Tx) error {
-		return l.svctx.Dao.User.Update(ctx, tx, &model.User{
+		if err := l.svctx.Dao.User.Update(ctx, tx, &model.User{
 			ID:       id,
 			Nickname: r.Nickname,
 			Phone:    r.Phone,
 			Extra:    user.Extra,
-		}, roleIDs, assocIDs)
+		}); err != nil {
+			return err
+		}
+		if err := l.svctx.Dao.UserRole.DeleteByUserID(ctx, tx, id); err != nil {
+			return err
+		}
+		return l.svctx.Dao.UserRole.Create(ctx, tx, id, roleIDs)
 	})
 	if err != nil {
 		if model.IsNotFound(err) {
