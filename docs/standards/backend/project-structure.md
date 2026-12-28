@@ -20,7 +20,7 @@ main 只负责加载配置和启动
 | 路径 | 放什么 |
 |------|--------|
 | `main.go` | 进程入口 |
-| `etc` | `config.yml`、嵌入的权限和菜单 JSON |
+| `etc` | `config.yml`、嵌入的权限和菜单 JSON、`ip2region` 归属地库 |
 | `schema/model` | ent Schema |
 | `internal/config` | 配置结构体 |
 | `internal/handler` | 按领域分包的 Handler，路由集中在 `routes.go` |
@@ -30,8 +30,8 @@ main 只负责加载配置和启动
 | `internal/mapper` | 按领域分包，model 转 DTO |
 | `internal/types/req` | 请求体，含 `Validate` |
 | `internal/types/resp` | 少数不进 dto 的响应 |
-| `internal/middleware` | JWT、Casbin |
-| `internal/svc` | 连接、权限、启动迁移 |
+| `internal/middleware` | JWT、Casbin、登录日志、操作日志 |
+| `internal/svc` | 连接、权限、IP 归属地、启动迁移 |
 | `internal/utils` | 全站通用、与具体业务无关的函数。分片临时目录也放这里 |
 | `internal/common` | 状态、菜单类型等枚举 |
 

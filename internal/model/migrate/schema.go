@@ -53,6 +53,51 @@ var (
 			},
 		},
 	}
+	// LoginLogsColumns holds the columns for the "login_logs" table.
+	LoginLogsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "user_id", Type: field.TypeInt64},
+		{Name: "account", Type: field.TypeString, Size: 32},
+		{Name: "ip", Type: field.TypeString, Size: 64},
+		{Name: "location", Type: field.TypeString, Size: 128, Default: ""},
+		{Name: "os", Type: field.TypeString, Size: 128, Default: ""},
+		{Name: "status", Type: field.TypeInt8},
+		{Name: "message", Type: field.TypeString, Size: 255, Default: ""},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"mysql": "datetime", "postgres": "timestamp", "sqlite3": "datetime"}},
+	}
+	// LoginLogsTable holds the schema information for the "login_logs" table.
+	LoginLogsTable = &schema.Table{
+		Name:       "login_logs",
+		Columns:    LoginLogsColumns,
+		PrimaryKey: []*schema.Column{LoginLogsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "loginlog_id",
+				Unique:  false,
+				Columns: []*schema.Column{LoginLogsColumns[0]},
+			},
+			{
+				Name:    "loginlog_user_id",
+				Unique:  false,
+				Columns: []*schema.Column{LoginLogsColumns[1]},
+			},
+			{
+				Name:    "loginlog_account",
+				Unique:  false,
+				Columns: []*schema.Column{LoginLogsColumns[2]},
+			},
+			{
+				Name:    "loginlog_status",
+				Unique:  false,
+				Columns: []*schema.Column{LoginLogsColumns[6]},
+			},
+			{
+				Name:    "loginlog_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{LoginLogsColumns[8]},
+			},
+		},
+	}
 	// MenusColumns holds the columns for the "menus" table.
 	MenusColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -87,6 +132,55 @@ var (
 				Name:    "menu_status",
 				Unique:  false,
 				Columns: []*schema.Column{MenusColumns[7]},
+			},
+		},
+	}
+	// OperationLogsColumns holds the columns for the "operation_logs" table.
+	OperationLogsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "operator_id", Type: field.TypeInt64},
+		{Name: "nickname", Type: field.TypeString, Size: 5},
+		{Name: "module", Type: field.TypeString, Size: 32},
+		{Name: "ip", Type: field.TypeString, Size: 64},
+		{Name: "location", Type: field.TypeString, Size: 128, Default: ""},
+		{Name: "status", Type: field.TypeInt8},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"mysql": "datetime", "postgres": "timestamp", "sqlite3": "datetime"}},
+	}
+	// OperationLogsTable holds the schema information for the "operation_logs" table.
+	OperationLogsTable = &schema.Table{
+		Name:       "operation_logs",
+		Columns:    OperationLogsColumns,
+		PrimaryKey: []*schema.Column{OperationLogsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "operationlog_id",
+				Unique:  false,
+				Columns: []*schema.Column{OperationLogsColumns[0]},
+			},
+			{
+				Name:    "operationlog_operator_id",
+				Unique:  false,
+				Columns: []*schema.Column{OperationLogsColumns[1]},
+			},
+			{
+				Name:    "operationlog_nickname",
+				Unique:  false,
+				Columns: []*schema.Column{OperationLogsColumns[2]},
+			},
+			{
+				Name:    "operationlog_module",
+				Unique:  false,
+				Columns: []*schema.Column{OperationLogsColumns[3]},
+			},
+			{
+				Name:    "operationlog_status",
+				Unique:  false,
+				Columns: []*schema.Column{OperationLogsColumns[6]},
+			},
+			{
+				Name:    "operationlog_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{OperationLogsColumns[7]},
 			},
 		},
 	}
@@ -288,7 +382,9 @@ var (
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		FilesTable,
+		LoginLogsTable,
 		MenusTable,
+		OperationLogsTable,
 		PermissionsTable,
 		RolesTable,
 		RoleMenusTable,

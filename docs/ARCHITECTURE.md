@@ -28,7 +28,7 @@ graph TB
 
 进程入口是 `main.go`。它读取 `etc/config.yml`，创建 HTTP 服务和 `ServiceContext`，加载 Casbin，再注册路由。
 
-`ServiceContext` 持有配置、数据库、Dao、Redis 和权限对象。数据库和 Redis 在这里建立连接。连接数据库时按 `Database.Node` 初始化全局雪花节点。创建记录时由 schema 上的 `SnowflakeHook` 写入主键。
+`ServiceContext` 持有配置、数据库、Dao、Redis、权限对象和 IP 归属地查询。数据库和 Redis 在这里建立连接。IP 归属地库从 `etc/ip2region` 加载。连接数据库时按 `Database.Node` 初始化全局雪花节点。创建记录时由 schema 上的 `SnowflakeHook` 写入主键。
 
 ## 启动时的数据
 
@@ -55,17 +55,17 @@ sequenceDiagram
     C->>J: Authorization Bearer
     J->>J: 解析访问令牌并比对 Redis
     J->>L: 当前用户、菜单、改密码、读文件、分片上传
-    J->>B: 用户与角色管理
-    B->>L: 策略通过后进入业务
+    J->>B: 用户、角色与登录日志
+    B->>L: 操作日志匹配后校验策略，再进入业务
 ```
 
 路由定义在 `internal/handler/routes.go`。公开和只登录的接口各一组，其余按模块分组：
 
 | 分组 | 中间件 | 例子 |
 |------|--------|------|
-| 公开 | 无 | `POST /login`、`POST /refresh/token`、`POST /init`、`GET /init/status` |
+| 公开 | 无；`POST /login` 另挂登录日志 | `POST /login`、`POST /refresh/token`、`POST /init`、`GET /init/status` |
 | 已登录 | JWT | `GET /menu/tree`、`GET /user/current`、`GET /file/:name`、分片上传 |
-| `/user`、`/role` | JWT 和 Casbin | 用户与角色的增删改查 |
+| `/user`、`/role`、`/loginLog`、`/operationLog` | JWT、操作日志和 Casbin | 用户与角色的增删改查，登录日志和操作日志分页 |
 
 访问令牌和刷新令牌存在 Redis，键按用户 ID。退出、改密码、禁用用户时删除这对令牌。
 
@@ -75,12 +75,16 @@ sequenceDiagram
 
 - 系统默认角色不能删除、禁用，也不能改名称、描述或菜单。种子里的超管角色编码是 `ADMIN`。
 - 创始人不能被删除、编辑或禁用。改自己的资料和密码不受这条限制。
+- 登录日志分页只按当前用户决定范围，不接收额外查询条件。创始人不限制登录人 ID，其他人用上下文里的用户 ID。
+- 操作日志分页只按当前用户决定范围，不接收额外查询条件。创始人不限制操作人 ID，其他人用上下文里的用户 ID。
 
 ## 业务模块
 
 | 域 | 路由前缀 | 数据 |
 |----|----------|------|
-| 登录与菜单 | `/login`、`/menu/tree`、`/logout` | 用户、Redis 令牌 |
+| 登录与菜单 | `/login`、`/menu/tree`、`/logout` | 用户、Redis 令牌、`login_logs` |
+| 登录日志 | `/loginLog` | `login_logs` |
+| 操作日志 | `/operationLog` | `operation_logs` |
 | 初始化 | `/init` | 创始人用户 |
 | 用户 | `/user` | `users`、`user_roles` |
 | 角色 | `/role` | `roles`、`role_menus`、`role_permissions` |
@@ -95,3 +99,4 @@ sequenceDiagram
 - 启动时由 ent 迁移把库对齐到 schema，没有单独的 SQL 迁移目录。
 - 数据库配置使用 `go-databasts` 的 Postgres 配置。Redis 配置使用 `go-redis` 的 `Addr`。
 - 主键是雪花 ID。用户昵称列宽为 5 个字符，最短 2 个字符由校验保证。
+- 操作日志表是 `operation_logs`。权限资源上的 `log` 决定对应接口要不要记操作日志。

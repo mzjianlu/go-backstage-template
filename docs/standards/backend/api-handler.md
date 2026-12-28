@@ -18,17 +18,19 @@ Handler 不写查询、哈希、事务。辅助逻辑写在当前文件里，不
 
 路由只在 `internal/handler/routes.go` 注册，使用 tangyuan 的链式 `Group`。
 
-公开接口和只登录的接口各用一个空前缀分组。其余接口按模块前缀建组，并挂 JWT 和 Casbin。分组上的根路径写 `/`，不要写空字符串。同一分组内先按路径字符串排序，路径相同再按方法名排序：`DELETE`、`GET`、`POST`、`PUT`。
+公开接口和只登录的接口各用一个空前缀分组。其余接口按模块前缀建组，并挂 JWT、操作日志和 Casbin。分组上的根路径写 `/`，不要写空字符串。同一分组内先按路径字符串排序，路径相同再按方法名排序：`DELETE`、`GET`、`POST`、`PUT`。
 
 | 分组 | 条件 |
 |------|------|
 | `public` | 不校验登录 |
 | `authed` | 只挂 JWT |
-| 模块前缀，如 `/role`、`/user` | JWT 之后再挂 Casbin |
+| 模块前缀，如 `/role`、`/user`、`/loginLog`、`/operationLog` | JWT 之后挂操作日志，再挂 Casbin |
 
 新增接口放进对应分组，并按上面的顺序插入。不要在 Handler 里再判断一次令牌。
 
-路径沿用现在的资源名：`/user`、`/role`、`/file`。动作区分用 HTTP 方法和已有的 `/switch`、`/page`、`/bulk`，不要另起一套动词风格。
+`POST /login` 仍注册在 `public`。登录日志用 `gs.WithMiddleware` 挂在这一条路由上，不单独建组。
+
+路径沿用现在的资源名：`/user`、`/role`、`/file`、`/loginLog`、`/operationLog`。动作区分用 HTTP 方法和已有的 `/disable`、`/enable`、`/page`、`/bulk`，不要另起一套动词风格。
 
 ## 响应
 

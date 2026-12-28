@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"reflect"
 
-	"github.com/mzjianlu/go-backstage-template/internal/common/types"
 	"github.com/mzjianlu/go-backstage-template/etc"
+	"github.com/mzjianlu/go-backstage-template/internal/common/types"
 	"github.com/mzjianlu/gokit/serializable/json"
 	"github.com/mzjianlu/tangyuan/core/logz"
 )
@@ -34,7 +34,7 @@ func loadPermissionDefs() ([]permissionDef, error) {
 			return nil, fmt.Errorf("权限种子 %s 第 %d 项字段不完整", permissionsName, i+1)
 		}
 		for j, r := range d.Resources {
-			if r.Resource == "" || r.Action == "" {
+			if r.Name == "" || r.Resource == "" || r.Action == "" {
 				return nil, fmt.Errorf("权限种子 %s 第 %d 项 resources 第 %d 项字段不完整", permissionsName, i+1, j+1)
 			}
 		}

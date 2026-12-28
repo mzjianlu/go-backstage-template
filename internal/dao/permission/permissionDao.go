@@ -4,9 +4,9 @@ import (
 	"context"
 	"time"
 
-	"github.com/mzjianlu/go-redis/client"
 	"github.com/mzjianlu/go-backstage-template/internal/model"
 	permissionModel "github.com/mzjianlu/go-backstage-template/internal/model/permission"
+	"github.com/mzjianlu/go-redis/client"
 )
 
 // Dao 权限表数据访问。
@@ -33,4 +33,16 @@ func (d *Dao) FindByCodes(ctx context.Context, codes []string) ([]*model.Permiss
 		return []*model.Permission{}, nil
 	}
 	return d.client.Permission.Query().Where(permissionModel.CodeIn(codes...)).All(ctx)
+}
+
+// FindAll 查询全部权限。没有行时返回空切片。
+func (d *Dao) FindAll(ctx context.Context) ([]*model.Permission, error) {
+	rows, err := d.client.Permission.Query().All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if len(rows) == 0 {
+		return []*model.Permission{}, nil
+	}
+	return rows, nil
 }

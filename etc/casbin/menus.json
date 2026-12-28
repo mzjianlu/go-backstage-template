@@ -84,5 +84,43 @@
         "sort": 3
       }
     ]
+  },
+  {
+    "name": "日志管理",
+    "type": 1,
+    "path": "/log",
+    "sort": 2,
+    "children": [
+      {
+        "name": "登录日志",
+        "type": 2,
+        "path": "/log/loginLogs",
+        "sort": 1,
+        "children": [
+          {
+            "name": "查询登录日志",
+            "type": 3,
+            "path": "/log/loginLogs/get",
+            "permission": "loginLog:get",
+            "sort": 1
+          }
+        ]
+      },
+      {
+        "name": "操作日志",
+        "type": 2,
+        "path": "/log/operationLogs",
+        "sort": 2,
+        "children": [
+          {
+            "name": "查询操作日志",
+            "type": 3,
+            "path": "/log/operationLogs/get",
+            "permission": "operationLog:get",
+            "sort": 1
+          }
+        ]
+      }
+    ]
   }
 ]

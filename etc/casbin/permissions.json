@@ -4,8 +4,10 @@
     "name": "创建角色",
     "resources": [
       {
+        "name": "创建角色",
         "resource": "/role",
-        "action": "POST"
+        "action": "POST",
+        "log": true
       }
     ]
   },
@@ -14,12 +16,16 @@
     "name": "删除角色",
     "resources": [
       {
+        "name": "删除角色",
         "resource": "/role",
-        "action": "DELETE"
+        "action": "DELETE",
+        "log": true
       },
       {
+        "name": "批量删除角色",
         "resource": "/role/bulk",
-        "action": "DELETE"
+        "action": "DELETE",
+        "log": true
       }
     ]
   },
@@ -28,16 +34,28 @@
     "name": "更新角色",
     "resources": [
       {
+        "name": "更新角色",
         "resource": "/role",
-        "action": "PUT"
+        "action": "PUT",
+        "log": true
       },
       {
-        "resource": "/role/switch",
-        "action": "POST"
+        "name": "禁用角色",
+        "resource": "/role/disable",
+        "action": "POST",
+        "log": true
       },
       {
+        "name": "启用角色",
+        "resource": "/role/enable",
+        "action": "POST",
+        "log": true
+      },
+      {
+        "name": "修改角色菜单",
         "resource": "/role/menu",
-        "action": "PUT"
+        "action": "PUT",
+        "log": true
       }
     ]
   },
@@ -46,12 +64,16 @@
     "name": "获取角色",
     "resources": [
       {
+        "name": "获取角色分页",
         "resource": "/role/page",
-        "action": "POST"
+        "action": "POST",
+        "log": false
       },
       {
+        "name": "获取角色选择器列表",
         "resource": "/role/selector",
-        "action": "GET"
+        "action": "GET",
+        "log": false
       }
     ]
   },
@@ -60,8 +82,10 @@
     "name": "创建用户",
     "resources": [
       {
+        "name": "创建用户",
         "resource": "/user",
-        "action": "POST"
+        "action": "POST",
+        "log": true
       }
     ]
   },
@@ -70,12 +94,16 @@
     "name": "删除用户",
     "resources": [
       {
+        "name": "删除用户",
         "resource": "/user",
-        "action": "DELETE"
+        "action": "DELETE",
+        "log": true
       },
       {
+        "name": "批量删除用户",
         "resource": "/user/bulk",
-        "action": "DELETE"
+        "action": "DELETE",
+        "log": true
       }
     ]
   },
@@ -84,12 +112,22 @@
     "name": "更新用户",
     "resources": [
       {
+        "name": "更新用户",
         "resource": "/user",
-        "action": "PUT"
+        "action": "PUT",
+        "log": true
       },
       {
-        "resource": "/user/switch",
-        "action": "POST"
+        "name": "禁用用户",
+        "resource": "/user/disable",
+        "action": "POST",
+        "log": true
+      },
+      {
+        "name": "启用用户",
+        "resource": "/user/enable",
+        "action": "POST",
+        "log": true
       }
     ]
   },
@@ -98,8 +136,34 @@
     "name": "获取用户",
     "resources": [
       {
+        "name": "获取用户分页",
         "resource": "/user/page",
-        "action": "POST"
+        "action": "POST",
+        "log": false
+      }
+    ]
+  },
+  {
+    "code": "loginLog:get",
+    "name": "获取登录日志",
+    "resources": [
+      {
+        "name": "获取登录日志分页",
+        "resource": "/loginLog/page",
+        "action": "POST",
+        "log": false
+      }
+    ]
+  },
+  {
+    "code": "operationLog:get",
+    "name": "获取操作日志",
+    "resources": [
+      {
+        "name": "获取操作日志分页",
+        "resource": "/operationLog/page",
+        "action": "POST",
+        "log": false
       }
     ]
   }

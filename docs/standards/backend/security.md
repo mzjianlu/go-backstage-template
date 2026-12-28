@@ -33,7 +33,7 @@
 |------|------------|------------|
 | `public` | 不要 | 不查 |
 | `authed` | 要，只挂 JWT | 不查 |
-| 模块前缀，如 `/role`、`/user` | 要 | JWT 之后查 Casbin |
+| 模块前缀，如 `/role`、`/user`、`/loginLog`、`/operationLog` | 要 | JWT 之后记操作日志并查 Casbin |
 
 `public` 放登录、刷新令牌、初始化。`authed` 放当前用户、菜单树、退出、改密码、读文件、分片上传。这些接口登录后即可调用，不写入 `permissions.json` 也不会被拒绝。
 
@@ -53,13 +53,17 @@
 
 登录用手机号查用户。账号禁用、口令不对，都返回中文错误。签发时 `roles` 是当时已启用角色的编码。访问令牌和刷新令牌用 `SaveToken` 按用户 ID 写入 Redis，过期时间跟 JWT 配置一致。
 
+`POST /login` 仍在 `public`，用 `gs.WithMiddleware` 单独挂 `LoginLogMiddleware`。它先读出请求体并还原，等登录处理返回后再根据响应 `code` 记成功或失败，同时写入登录人 ID、登录人昵称、登录 IP、登录地点、操作系统和操作信息。登录地点用 `github.com/lionsoul2014/ip2region/binding/golang` 按登录 IP 查询，库文件在 `etc/ip2region`。入库只保留省份和城市，例如「广东省|深圳市」。回环地址写入「本地」。查询失败时地点留空。写日志失败只记系统日志，不改登录响应。`POST /loginLog/page` 只按当前用户是否创始人决定范围，不接收账号、IP、状态等额外查询条件。创始人不限制登录人 ID，可以看全部登录记录；其他人用上下文里的用户 ID，只返回自己的登录记录。`POST /operationLog/page` 同样只按当前用户是否创始人决定范围，不接收昵称、模块、IP、状态等额外查询条件。创始人不限制操作人 ID，可以看全部操作记录；其他人用上下文里的用户 ID，只返回自己的操作记录。
+
 `POST /refresh/token` 在 `public`。它用访问令牌识别用户，解析时忽略过期；刷新令牌必须和 Redis 里的一致，由 `RefreshToken` 一次换发一对新令牌。用户不存在或已禁用时删掉该用户令牌，并返回「刷新令牌无效」。
 
 退出用上下文里的用户 ID 调用 `DeleteToken`，同时删掉访问令牌和刷新令牌。
 
 ## 接口权限校验
 
-模块分组在 JWT 之后执行 `CasbinMiddleware`。它用上下文里的角色编码，逐个调用 `Permission.Enforce(角色, 路径, 方法)`。任一角色允许即通过，否则 403。没有角色编码同样 403。
+模块分组在 JWT 之后先挂 `OperationLogMiddleware`，再执行 `CasbinMiddleware`。它用上下文里的角色编码，逐个调用 `Permission.Enforce(角色, 路径, 方法)`。任一角色允许即通过，否则 403。没有角色编码同样 403。
+
+`OperationLogMiddleware` 查询权限表，用当前路径和方法匹配资源。资源存在且 `log` 为 `true` 时，等请求返回后写入操作日志：操作人 ID、操作人昵称、操作模块、操作 IP、操作地点和操作状态。操作模块用权限的 `name`。地点规则与登录日志相同。响应 `code` 为 `0` 记成功，否则记失败。写日志失败只记系统日志，不改接口响应。`log` 为 `false` 或路由未匹配时不写。
 
 ## 何时删除令牌
 

@@ -31,10 +31,12 @@
 | `code` | 权限编码，全文件唯一。形如 `user:create`，菜单用它关联 |
 | `name` | 显示名称，例如「创建用户」 |
 | `resources` | 至少一条 |
+| `resources[].name` | 这条接口的完整名称，例如「删除用户」「批量删除用户」 |
 | `resources[].resource` | 路径，与 `routes.go` 注册后的完整路径一致，例如 `/user`、`/user/bulk` |
 | `resources[].action` | HTTP 方法，与路由上的方法相同。增一般是 `POST`，删是 `DELETE`，改是 `PUT`，查是 `GET` 或 `POST` |
+| `resources[].log` | 是否记录操作日志。`true` 记录，`false` 不记录 |
 
-`code`、`name`、每条 `resource` 和 `action` 都不能空。装入 Casbin 时，一条 resource 变成一条策略：角色编码、路径、方法。角色或权限被禁用时不装入。路径参数写成 `:name` 这种片段，匹配用 `keyMatch2`。
+`code`、`name`、每条 `resources[].name`、`resource` 和 `action` 都不能空。`log` 必须写出 `true` 或 `false`。装入 Casbin 时，一条 resource 变成一条策略：角色编码、路径、方法。`resources[].name` 和 `log` 不进入策略。角色或权限被禁用时不装入。路径参数写成 `:name` 这种片段，匹配用 `keyMatch2`。
 
 同一资源的权限按增、删、改、查排列，编码后缀依次是 `create`、`delete`、`update`、`get`。同一个动作的多个接口放在同一条权限的 `resources` 里，不要拆成多个 `code`。
 
@@ -44,30 +46,31 @@
     "code": "user:create",
     "name": "创建用户",
     "resources": [
-      { "resource": "/user", "action": "POST" }
+      { "name": "创建用户", "resource": "/user", "action": "POST", "log": true }
     ]
   },
   {
     "code": "user:delete",
     "name": "删除用户",
     "resources": [
-      { "resource": "/user", "action": "DELETE" },
-      { "resource": "/user/bulk", "action": "DELETE" }
+      { "name": "删除用户", "resource": "/user", "action": "DELETE", "log": true },
+      { "name": "批量删除用户", "resource": "/user/bulk", "action": "DELETE", "log": true }
     ]
   },
   {
     "code": "user:update",
     "name": "更新用户",
     "resources": [
-      { "resource": "/user", "action": "PUT" },
-      { "resource": "/user/switch", "action": "POST" }
+      { "name": "更新用户", "resource": "/user", "action": "PUT", "log": true },
+      { "name": "禁用用户", "resource": "/user/disable", "action": "POST", "log": true },
+      { "name": "启用用户", "resource": "/user/enable", "action": "POST", "log": true }
     ]
   },
   {
     "code": "user:get",
     "name": "获取用户",
     "resources": [
-      { "resource": "/user/page", "action": "POST" }
+      { "name": "获取用户分页", "resource": "/user/page", "action": "POST", "log": false }
     ]
   }
 ]

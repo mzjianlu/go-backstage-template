@@ -21,6 +21,18 @@ func (f FileFunc) Mutate(ctx context.Context, m model.Mutation) (model.Value, er
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *model.FileMutation", m)
 }
 
+// The LoginLogFunc type is an adapter to allow the use of ordinary
+// function as LoginLog mutator.
+type LoginLogFunc func(context.Context, *model.LoginLogMutation) (model.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f LoginLogFunc) Mutate(ctx context.Context, m model.Mutation) (model.Value, error) {
+	if mv, ok := m.(*model.LoginLogMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *model.LoginLogMutation", m)
+}
+
 // The MenuFunc type is an adapter to allow the use of ordinary
 // function as Menu mutator.
 type MenuFunc func(context.Context, *model.MenuMutation) (model.Value, error)
@@ -31,6 +43,18 @@ func (f MenuFunc) Mutate(ctx context.Context, m model.Mutation) (model.Value, er
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *model.MenuMutation", m)
+}
+
+// The OperationLogFunc type is an adapter to allow the use of ordinary
+// function as OperationLog mutator.
+type OperationLogFunc func(context.Context, *model.OperationLogMutation) (model.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f OperationLogFunc) Mutate(ctx context.Context, m model.Mutation) (model.Value, error) {
+	if mv, ok := m.(*model.OperationLogMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *model.OperationLogMutation", m)
 }
 
 // The PermissionFunc type is an adapter to allow the use of ordinary

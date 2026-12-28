@@ -2,7 +2,7 @@
 
 ## 准备
 
-需要 Go 1.27+、PostgreSQL 和 Redis。编辑 `etc/config.yml`：
+需要 Go 1.27+、PostgreSQL 和 Redis。编辑 `etc/config.yml`。登录地点依赖 `etc/ip2region` 下的 `ip2region_v4.xdb` 和 `ip2region_v6.xdb`，启动时加载。
 
 - `Database` 使用 Postgres 字段：`Host`、`Port`、`User`、`Password`、`Database`、`SSLMode`、`Node`。
 - `Database.Node` 是雪花节点号，范围 `0` 到 `1023`。多实例时每个进程用不同值。
@@ -32,7 +32,7 @@ go run .
 | `POST` | `/login` | 登录，返回访问令牌和刷新令牌 |
 | `POST` | `/refresh/token` | 刷新令牌 |
 
-其余接口需要 `Authorization: Bearer <访问令牌>`。用户和角色管理还要过 Casbin。
+其余接口需要 `Authorization: Bearer <访问令牌>`。用户、角色、登录日志和操作日志还要过 Casbin。登录日志分页是 `POST /loginLog/page`，操作日志分页是 `POST /operationLog/page`。这两个分页都只接收页码和每页条数。创始人可以看全部登录记录和操作记录，其他人只能看自己的。
 
 ## 内置数据
 

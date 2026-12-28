@@ -8,7 +8,9 @@ import (
 	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
 	"github.com/mzjianlu/go-backstage-template/internal/common/types"
 	"github.com/mzjianlu/go-backstage-template/internal/model/file"
+	"github.com/mzjianlu/go-backstage-template/internal/model/loginlog"
 	"github.com/mzjianlu/go-backstage-template/internal/model/menu"
+	"github.com/mzjianlu/go-backstage-template/internal/model/operationlog"
 	"github.com/mzjianlu/go-backstage-template/internal/model/permission"
 	"github.com/mzjianlu/go-backstage-template/internal/model/role"
 	"github.com/mzjianlu/go-backstage-template/internal/model/rolemenu"
@@ -106,6 +108,76 @@ func init() {
 	fileDescID := fileFields[0].Descriptor()
 	// file.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	file.IDValidator = fileDescID.Validators[0].(func(int64) error)
+	loginlogHooks := model.LoginLog{}.Hooks()
+	loginlog.Hooks[0] = loginlogHooks[0]
+	loginlogFields := model.LoginLog{}.Fields()
+	_ = loginlogFields
+	// loginlogDescUserID is the schema descriptor for user_id field.
+	loginlogDescUserID := loginlogFields[1].Descriptor()
+	// loginlog.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	loginlog.UserIDValidator = loginlogDescUserID.Validators[0].(func(int64) error)
+	// loginlogDescAccount is the schema descriptor for account field.
+	loginlogDescAccount := loginlogFields[2].Descriptor()
+	// loginlog.AccountValidator is a validator for the "account" field. It is called by the builders before save.
+	loginlog.AccountValidator = func() func(string) error {
+		validators := loginlogDescAccount.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(account string) error {
+			for _, fn := range fns {
+				if err := fn(account); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// loginlogDescIP is the schema descriptor for ip field.
+	loginlogDescIP := loginlogFields[3].Descriptor()
+	// loginlog.IPValidator is a validator for the "ip" field. It is called by the builders before save.
+	loginlog.IPValidator = func() func(string) error {
+		validators := loginlogDescIP.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(ip string) error {
+			for _, fn := range fns {
+				if err := fn(ip); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// loginlogDescLocation is the schema descriptor for location field.
+	loginlogDescLocation := loginlogFields[4].Descriptor()
+	// loginlog.DefaultLocation holds the default value on creation for the location field.
+	loginlog.DefaultLocation = loginlogDescLocation.Default.(string)
+	// loginlog.LocationValidator is a validator for the "location" field. It is called by the builders before save.
+	loginlog.LocationValidator = loginlogDescLocation.Validators[0].(func(string) error)
+	// loginlogDescOs is the schema descriptor for os field.
+	loginlogDescOs := loginlogFields[5].Descriptor()
+	// loginlog.DefaultOs holds the default value on creation for the os field.
+	loginlog.DefaultOs = loginlogDescOs.Default.(string)
+	// loginlog.OsValidator is a validator for the "os" field. It is called by the builders before save.
+	loginlog.OsValidator = loginlogDescOs.Validators[0].(func(string) error)
+	// loginlogDescMessage is the schema descriptor for message field.
+	loginlogDescMessage := loginlogFields[7].Descriptor()
+	// loginlog.DefaultMessage holds the default value on creation for the message field.
+	loginlog.DefaultMessage = loginlogDescMessage.Default.(string)
+	// loginlog.MessageValidator is a validator for the "message" field. It is called by the builders before save.
+	loginlog.MessageValidator = loginlogDescMessage.Validators[0].(func(string) error)
+	// loginlogDescCreatedAt is the schema descriptor for created_at field.
+	loginlogDescCreatedAt := loginlogFields[8].Descriptor()
+	// loginlog.DefaultCreatedAt holds the default value on creation for the created_at field.
+	loginlog.DefaultCreatedAt = loginlogDescCreatedAt.Default.(func() time.Time)
+	// loginlogDescID is the schema descriptor for id field.
+	loginlogDescID := loginlogFields[0].Descriptor()
+	// loginlog.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	loginlog.IDValidator = loginlogDescID.Validators[0].(func(int64) error)
 	menuHooks := model.Menu{}.Hooks()
 	menu.Hooks[0] = menuHooks[0]
 	menu.Hooks[1] = menuHooks[1]
@@ -169,6 +241,83 @@ func init() {
 	menuDescID := menuFields[0].Descriptor()
 	// menu.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	menu.IDValidator = menuDescID.Validators[0].(func(int64) error)
+	operationlogHooks := model.OperationLog{}.Hooks()
+	operationlog.Hooks[0] = operationlogHooks[0]
+	operationlogFields := model.OperationLog{}.Fields()
+	_ = operationlogFields
+	// operationlogDescOperatorID is the schema descriptor for operator_id field.
+	operationlogDescOperatorID := operationlogFields[1].Descriptor()
+	// operationlog.OperatorIDValidator is a validator for the "operator_id" field. It is called by the builders before save.
+	operationlog.OperatorIDValidator = operationlogDescOperatorID.Validators[0].(func(int64) error)
+	// operationlogDescNickname is the schema descriptor for nickname field.
+	operationlogDescNickname := operationlogFields[2].Descriptor()
+	// operationlog.NicknameValidator is a validator for the "nickname" field. It is called by the builders before save.
+	operationlog.NicknameValidator = func() func(string) error {
+		validators := operationlogDescNickname.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+			validators[2].(func(string) error),
+		}
+		return func(nickname string) error {
+			for _, fn := range fns {
+				if err := fn(nickname); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// operationlogDescModule is the schema descriptor for module field.
+	operationlogDescModule := operationlogFields[3].Descriptor()
+	// operationlog.ModuleValidator is a validator for the "module" field. It is called by the builders before save.
+	operationlog.ModuleValidator = func() func(string) error {
+		validators := operationlogDescModule.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(module string) error {
+			for _, fn := range fns {
+				if err := fn(module); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// operationlogDescIP is the schema descriptor for ip field.
+	operationlogDescIP := operationlogFields[4].Descriptor()
+	// operationlog.IPValidator is a validator for the "ip" field. It is called by the builders before save.
+	operationlog.IPValidator = func() func(string) error {
+		validators := operationlogDescIP.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(ip string) error {
+			for _, fn := range fns {
+				if err := fn(ip); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// operationlogDescLocation is the schema descriptor for location field.
+	operationlogDescLocation := operationlogFields[5].Descriptor()
+	// operationlog.DefaultLocation holds the default value on creation for the location field.
+	operationlog.DefaultLocation = operationlogDescLocation.Default.(string)
+	// operationlog.LocationValidator is a validator for the "location" field. It is called by the builders before save.
+	operationlog.LocationValidator = operationlogDescLocation.Validators[0].(func(string) error)
+	// operationlogDescCreatedAt is the schema descriptor for created_at field.
+	operationlogDescCreatedAt := operationlogFields[7].Descriptor()
+	// operationlog.DefaultCreatedAt holds the default value on creation for the created_at field.
+	operationlog.DefaultCreatedAt = operationlogDescCreatedAt.Default.(func() time.Time)
+	// operationlogDescID is the schema descriptor for id field.
+	operationlogDescID := operationlogFields[0].Descriptor()
+	// operationlog.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	operationlog.IDValidator = operationlogDescID.Validators[0].(func(int64) error)
 	permissionHooks := model.Permission{}.Hooks()
 	permission.Hooks[0] = permissionHooks[0]
 	permission.Hooks[1] = permissionHooks[1]

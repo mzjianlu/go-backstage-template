@@ -13,7 +13,9 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/mzjianlu/go-backstage-template/internal/model/file"
+	"github.com/mzjianlu/go-backstage-template/internal/model/loginlog"
 	"github.com/mzjianlu/go-backstage-template/internal/model/menu"
+	"github.com/mzjianlu/go-backstage-template/internal/model/operationlog"
 	"github.com/mzjianlu/go-backstage-template/internal/model/permission"
 	"github.com/mzjianlu/go-backstage-template/internal/model/role"
 	"github.com/mzjianlu/go-backstage-template/internal/model/rolemenu"
@@ -81,7 +83,9 @@ func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
 			file.Table:           file.ValidColumn,
+			loginlog.Table:       loginlog.ValidColumn,
 			menu.Table:           menu.ValidColumn,
+			operationlog.Table:   operationlog.ValidColumn,
 			permission.Table:     permission.ValidColumn,
 			role.Table:           role.ValidColumn,
 			rolemenu.Table:       rolemenu.ValidColumn,

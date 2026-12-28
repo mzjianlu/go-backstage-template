@@ -9,17 +9,17 @@ import (
 	"github.com/mzjianlu/tangyuan/core/httpx"
 )
 
-// SwitchRoleHandler 切换角色启用状态。
-func SwitchRoleHandler(svctx *svc.ServiceContext) httpx.HandlerFunc {
+// EnableRoleHandler 启用角色。
+func EnableRoleHandler(svctx *svc.ServiceContext) httpx.HandlerFunc {
 	return func(c httpx.Context) {
-		var switchReq role.RoleSwitchRequest
-		if err := httpx.ParsePost(c, &switchReq); err != nil {
+		var enableReq role.RoleEnableRequest
+		if err := httpx.ParsePost(c, &enableReq); err != nil {
 			c.JSON(http.StatusOK, httpx.Error[any](err.Error(), nil))
 			return
 		}
 
-		l := logicrole.NewSwitchRoleLogic(c, svctx)
-		if err := l.SwitchRole(&switchReq); err != nil {
+		l := logicrole.NewEnableRoleLogic(c, svctx)
+		if err := l.EnableRole(&enableReq); err != nil {
 			c.JSON(http.StatusOK, httpx.Error[any](err.Error(), nil))
 			return
 		}

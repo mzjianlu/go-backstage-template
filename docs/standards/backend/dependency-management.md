@@ -13,7 +13,7 @@
 
 1. tangyuan、gokit、go-databasts、go-redis 已有公开 API，直接用。
 2. 没有，再写在本仓库对应层。
-3. 仍不够，才新增别的第三方模块。
+3. 仍不够，才新增别的第三方模块。IP 归属地用 `github.com/lionsoul2014/ip2region/binding/golang` 的 `service` 包，库文件放在 `etc/ip2region`。
 
 这些库带进来的传递依赖，业务代码默认不要直接 import。公开 API 确实不够时，只在用到的文件里引用，范围保持最小。请求校验的通用规则按 gokit 的约定直接用 `ozzo-validation`。
 
