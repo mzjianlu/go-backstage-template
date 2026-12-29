@@ -135,8 +135,8 @@ github.com/mzjianlu/go-databasts v0.0.0-20261228022402-810fba3d3f8d h1:8ExmBJAke
 github.com/mzjianlu/go-databasts v0.0.0-20261228022402-810fba3d3f8d/go.mod h1:hOZ98UoLMFzWOmZkKf0SIc6BcvfiWLGH8SX5+3RdT/8=
 github.com/mzjianlu/go-redis v0.0.0-20261215100429-b3b81e690510 h1:rHiGWlLJZJZfFQQigumS4B00d6qBzjS5UaAhJ4ou3nI=
 github.com/mzjianlu/go-redis v0.0.0-20261215100429-b3b81e690510/go.mod h1:q7sqwEmHGIybPKRj6c2CGO3Ym7YR3xoCU1zbJzz2iyU=
-github.com/mzjianlu/gokit v0.0.0-20261228092616-65fc0287cc34 h1:kBVtMKaKCiCanzTvjyh6pMxtGagkkcDonpvwcAFBKjU=
-github.com/mzjianlu/gokit v0.0.0-20261228092616-65fc0287cc34/go.mod h1:M55QdSiSdfXZXGq7yZEn7Dvjv8jjQCXz03v4aTvCQak=
+github.com/mzjianlu/gokit v0.0.0-20261229073752-b4b0a2ae7411 h1:ixZD1IGwyTcvPge7SqSpMERE6oWVCmMagMj82H0eWRo=
+github.com/mzjianlu/gokit v0.0.0-20261229073752-b4b0a2ae7411/go.mod h1:Vb1y/wXH8XUdml/V8TO6uaBRQArNJ3Yo31MBbWrbfyU=
 github.com/mzjianlu/tangyuan v0.0.0-20261222022241-8eadfe8cb36e h1:pLRstv//svITMWFvbV8DPREQr7sacS4hH7cXkz5i3pw=
 github.com/mzjianlu/tangyuan v0.0.0-20261222022241-8eadfe8cb36e/go.mod h1:bghD90YZ4l2wg/kdqwKPJ8so/LHEjYf+vrc7XhZzPrM=
 github.com/ncruces/go-strftime v1.1.0 h1:vtPmPWMkb539RGV9WpWT9EwJGvrOCKvMNI4obWL47Hk=

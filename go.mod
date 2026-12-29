@@ -10,7 +10,7 @@ require (
 	github.com/lionsoul2014/ip2region/binding/golang v0.0.0-20261228051417-e31db9f94e88
 	github.com/mzjianlu/go-databasts v0.0.0-20261228022402-810fba3d3f8d
 	github.com/mzjianlu/go-redis v0.0.0-20261215100429-b3b81e690510
-	github.com/mzjianlu/gokit v0.0.0-20261228092616-65fc0287cc34
+	github.com/mzjianlu/gokit v0.0.0-20261229073752-b4b0a2ae7411
 	github.com/mzjianlu/tangyuan v0.0.0-20261222022241-8eadfe8cb36e
 )
 
