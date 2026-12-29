@@ -186,7 +186,7 @@ func (d *Dao) Page(ctx context.Context, pageReq *role.RolePageRequest) ([]roleDt
 		return []roleDto.RoleDto{}, 0, nil
 	}
 	roles, err := q.
-		Order(roleModel.ByCreatedAt(sql.OrderDesc()), roleModel.ByID(sql.OrderDesc())).
+		Order(roleModel.ByCreatedAt(sql.OrderDesc())).
 		Limit(pageReq.Size).
 		Offset(pageReq.Offset()).
 		All(ctx)

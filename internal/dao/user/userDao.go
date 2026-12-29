@@ -203,7 +203,7 @@ func (d *Dao) Page(ctx context.Context, pageReq *user.UserPageRequest) ([]userDt
 		return []userDto.UserDto{}, 0, nil
 	}
 	users, err := q.
-		Order(userModel.ByCreatedAt(sql.OrderDesc()), userModel.ByID(sql.OrderDesc())).
+		Order(userModel.ByCreatedAt(sql.OrderDesc())).
 		Limit(pageReq.Size).
 		Offset(pageReq.Offset()).
 		All(ctx)

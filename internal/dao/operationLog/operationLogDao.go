@@ -64,7 +64,7 @@ func (d *Dao) Page(ctx context.Context, operatorID int64, pageReq *operationLog.
 		return []operationLogDto.OperationLogDto{}, 0, nil
 	}
 	rows, err := q.
-		Order(operationLogModel.ByCreatedAt(sql.OrderDesc()), operationLogModel.ByID(sql.OrderDesc())).
+		Order(operationLogModel.ByCreatedAt(sql.OrderDesc())).
 		Limit(pageReq.Size).
 		Offset(pageReq.Offset()).
 		All(ctx)

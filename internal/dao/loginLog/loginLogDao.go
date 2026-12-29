@@ -65,7 +65,7 @@ func (d *Dao) Page(ctx context.Context, userID int64, pageReq *loginLog.LoginLog
 		return []loginLogDto.LoginLogDto{}, 0, nil
 	}
 	rows, err := q.
-		Order(loginLogModel.ByCreatedAt(sql.OrderDesc()), loginLogModel.ByID(sql.OrderDesc())).
+		Order(loginLogModel.ByCreatedAt(sql.OrderDesc())).
 		Limit(pageReq.Size).
 		Offset(pageReq.Offset()).
 		All(ctx)
