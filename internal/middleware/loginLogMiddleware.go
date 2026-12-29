@@ -109,6 +109,11 @@ func loginLocation(svctx *svc.ServiceContext, ip string) string {
 	if parsed != nil && parsed.IsLoopback() {
 		return "本地"
 	}
+	if parsed != nil {
+		if ip4 := parsed.To4(); ip4 != nil && ip4[0] == 192 && ip4[1] == 168 {
+			return "局域网"
+		}
+	}
 	return loginRegion(svctx.IP2Region.Search(ip))
 }
 
