@@ -31,6 +31,7 @@ func RegisterHandlers(server *gs.Server, svctx *svc.ServiceContext) {
 	authed.GET("/menu/tree", base.GetMenuTreeHandler(svctx))
 	authed.GET("/user/current", user.GetCurrentUserHandler(svctx))
 	authed.PUT("/user/password", user.UpdatePasswordHandler(svctx))
+	authed.PUT("/user/profile", user.UpdateProfileHandler(svctx))
 
 	loginLogs := server.Group("/loginLog", middleware.JwtMiddleware(svctx), middleware.OperationLogMiddleware(svctx), middleware.CasbinMiddleware(svctx))
 	loginLogs.POST("/page", loginLog.GetLoginLogPageHandler(svctx))
