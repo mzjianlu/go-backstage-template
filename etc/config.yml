@@ -36,6 +36,8 @@ Database:
   Database: go-backstage-template
   # TLS 模式：disable、allow、prefer、require、verify-ca、verify-full。空值不写入连接串。
   SSLMode: disable
+  # timestamp 读写时区。空值不设置。
+  Loc: Asia/Shanghai
   # 雪花 ID 节点号。范围 0–1023。多实例时每个进程用不同值。
   Node: 1
   # 最大打开连接数。<=0 不设置。

@@ -4,7 +4,8 @@
 
 需要 Go 1.27+、PostgreSQL 和 Redis。编辑 `etc/config.yml`。登录地点依赖 `etc/ip2region` 下的 `ip2region_v4.xdb` 和 `ip2region_v6.xdb`，启动时加载。
 
-- `Database` 使用 Postgres 字段：`Host`、`Port`、`User`、`Password`、`Database`、`SSLMode`、`Node`。
+- `Database` 使用 Postgres 字段：`Host`、`Port`、`User`、`Password`、`Database`、`SSLMode`、`Loc`、`Node`。
+- `Database.Loc` 是 timestamp 读写时区，当前为 `Asia/Shanghai`。空值不设置。
 - `Database.Node` 是雪花节点号，范围 `0` 到 `1023`。多实例时每个进程用不同值。
 - `Redis` 使用 `Addr`，形如 `127.0.0.1:6379`。
 - `Jwt.Secret` 至少 8 个字符。生产环境改掉示例口令和密钥。
