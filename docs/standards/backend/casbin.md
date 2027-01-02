@@ -38,7 +38,7 @@
 
 `code`、`name`、每条 `resources[].name`、`resource` 和 `action` 都不能空。`log` 必须写出 `true` 或 `false`。装入 Casbin 时，一条 resource 变成一条策略：角色编码、路径、方法。`resources[].name` 和 `log` 不进入策略。角色或权限被禁用时不装入。路径参数写成 `:name` 这种片段，匹配用 `keyMatch2`。
 
-同一资源的权限按增、删、改、查排列，编码后缀依次是 `create`、`delete`、`update`、`get`。同一个动作的多个接口放在同一条权限的 `resources` 里，不要拆成多个 `code`。
+同一资源的权限按增、删、改、查排列，编码后缀依次是 `create`、`delete`、`update`、`get`。同一个动作的多个接口放在同一条权限的 `resources` 里，不要拆成多个 `code`。完成该动作还要调用的关联接口也写进同一条权限，例如用户查询、创建、更新都要带上 `GET /role/selector`。同一接口可以出现在多条权限里。
 
 ```json
 [
@@ -46,7 +46,8 @@
     "code": "user:create",
     "name": "创建用户",
     "resources": [
-      { "name": "创建用户", "resource": "/user", "action": "POST", "log": true }
+      { "name": "创建用户", "resource": "/user", "action": "POST", "log": true },
+      { "name": "获取角色选择器列表", "resource": "/role/selector", "action": "GET", "log": false }
     ]
   },
   {
@@ -63,14 +64,16 @@
     "resources": [
       { "name": "更新用户", "resource": "/user", "action": "PUT", "log": true },
       { "name": "禁用用户", "resource": "/user/disable", "action": "POST", "log": true },
-      { "name": "启用用户", "resource": "/user/enable", "action": "POST", "log": true }
+      { "name": "启用用户", "resource": "/user/enable", "action": "POST", "log": true },
+      { "name": "获取角色选择器列表", "resource": "/role/selector", "action": "GET", "log": false }
     ]
   },
   {
     "code": "user:get",
     "name": "获取用户",
     "resources": [
-      { "name": "获取用户分页", "resource": "/user/page", "action": "POST", "log": false }
+      { "name": "获取用户分页", "resource": "/user/page", "action": "POST", "log": false },
+      { "name": "获取角色选择器列表", "resource": "/role/selector", "action": "GET", "log": false }
     ]
   }
 ]
