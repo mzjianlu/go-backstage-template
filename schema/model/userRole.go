@@ -4,7 +4,8 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
-	"github.com/mzjianlu/go-databasts/ent_database/fields"
+	"github.com/mzjianlu/go-databasts/ent_database/fields/snowflake"
+	"github.com/mzjianlu/go-databasts/ent_database/fields/time"
 )
 
 // UserRole 用户角色关联实体。
@@ -15,7 +16,7 @@ type UserRole struct {
 // Fields 用户角色字段定义。
 func (UserRole) Fields() []ent.Field {
 	return []ent.Field{
-		fields.Snowflake(),
+		snowflake.Snowflake(),
 		field.Int64("user_id").
 			Immutable().
 			Positive().
@@ -24,13 +25,13 @@ func (UserRole) Fields() []ent.Field {
 			Immutable().
 			Positive().
 			Comment("角色"),
-		fields.CreatedAt(),
+		time.CreatedAt(),
 	}
 }
 
 // Hooks 用户角色创建时写入雪花主键。
 func (UserRole) Hooks() []ent.Hook {
-	return []ent.Hook{fields.SnowflakeHook()}
+	return []ent.Hook{snowflake.SnowflakeHook()}
 }
 
 // Indexes 用户角色索引。

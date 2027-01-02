@@ -39,7 +39,7 @@ Dao 的写方法接收 `*model.Tx`。调用方已经处在事务里就传入该�
 
 多表必须同时成功时，在 Logic 内开启事务，提交失败要回滚。Handler 不持有 `Tx`。
 
-乐观锁使用 schema 上的 `fields.VersionHook()`。更新时走生成的 version 字段，不要在业务里手写覆盖版本。
+乐观锁使用 schema 上的 `lock.OptimisticHook()`。更新时走生成的 version 字段，不要在业务里手写覆盖版本。悲观锁用 `lock.Pessimistic` / `lock.PessimisticShare`，必须在事务中查询，SQLite 不支持。
 
 ## 缓存
 

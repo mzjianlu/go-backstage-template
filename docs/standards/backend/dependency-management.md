@@ -36,10 +36,10 @@
 | Postgres 配置 | `go-databasts/conf/postgres` |
 | 打开数据库 | `go-databasts/ent_database` |
 | 事务 | `go-databasts/ent_database` 的 `Transaction` |
-| 雪花主键、时间、JSON、乐观锁字段 | `go-databasts/ent_database/fields` |
+| 雪花主键、时间、JSON、锁 | `go-databasts/ent_database/fields/snowflake`、`time`、`json`、`lock` |
 | 雪花节点 | 打开数据库时由库按 `Database.Node` 初始化，业务不直接引用 |
 
-服务配置里的 `Database` 就是 `postgres.Config`。连接用 `ent_database.MustNewDatastore`。`Database.Loc` 非空时，timestamp 读写按该时区处理。打开连接时按 `Database.Node` 初始化全局雪花节点。创建记录时由 schema 上的 `fields.SnowflakeHook()` 写入主键。
+服务配置里的 `Database` 就是 `postgres.Config`。连接用 `ent_database.MustNewDatastore`。`Database.Loc` 非空时，timestamp 读写按该时区处理。打开连接时按 `Database.Node` 初始化全局雪花节点。创建记录时由 schema 上的 `snowflake.SnowflakeHook()` 写入主键。乐观锁用 `lock.Optimistic()` 和 `lock.OptimisticHook()`。悲观锁查询用 `lock.Pessimistic`、`lock.PessimisticShare`，必须在事务中使用。
 
 ## go-redis
 

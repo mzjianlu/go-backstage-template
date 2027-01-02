@@ -5,7 +5,9 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
-	"github.com/mzjianlu/go-databasts/ent_database/fields"
+	"github.com/mzjianlu/go-databasts/ent_database/fields/lock"
+	"github.com/mzjianlu/go-databasts/ent_database/fields/snowflake"
+	"github.com/mzjianlu/go-databasts/ent_database/fields/time"
 )
 
 // Role 角色实体。
@@ -16,7 +18,7 @@ type Role struct {
 // Fields 角色字段定义。
 func (Role) Fields() []ent.Field {
 	return []ent.Field{
-		fields.Snowflake(),
+		snowflake.Snowflake(),
 		field.String("name").
 			NotEmpty().
 			MaxLen(64).
@@ -38,15 +40,15 @@ func (Role) Fields() []ent.Field {
 			GoType(enum.Founder(0)).
 			Default(int8(enum.FounderNo)).
 			Comment("系统默认"),
-		fields.CreatedAt(),
-		fields.UpdatedAt(),
-		fields.Version(),
+		time.CreatedAt(),
+		time.UpdatedAt(),
+		lock.Optimistic(),
 	}
 }
 
 // Hooks 角色创建时写入雪花主键，更新时校验乐观锁。
 func (Role) Hooks() []ent.Hook {
-	return []ent.Hook{fields.SnowflakeHook(), fields.VersionHook()}
+	return []ent.Hook{snowflake.SnowflakeHook(), lock.OptimisticHook()}
 }
 
 // Indexes 角色索引。

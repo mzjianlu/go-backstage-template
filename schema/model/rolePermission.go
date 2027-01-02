@@ -4,7 +4,8 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
-	"github.com/mzjianlu/go-databasts/ent_database/fields"
+	"github.com/mzjianlu/go-databasts/ent_database/fields/snowflake"
+	"github.com/mzjianlu/go-databasts/ent_database/fields/time"
 )
 
 // RolePermission 角色权限关联实体。
@@ -15,7 +16,7 @@ type RolePermission struct {
 // Fields 角色权限字段定义。
 func (RolePermission) Fields() []ent.Field {
 	return []ent.Field{
-		fields.Snowflake(),
+		snowflake.Snowflake(),
 		field.Int64("role_id").
 			Immutable().
 			Positive().
@@ -24,13 +25,13 @@ func (RolePermission) Fields() []ent.Field {
 			Immutable().
 			Positive().
 			Comment("权限"),
-		fields.CreatedAt(),
+		time.CreatedAt(),
 	}
 }
 
 // Hooks 角色权限创建时写入雪花主键。
 func (RolePermission) Hooks() []ent.Hook {
-	return []ent.Hook{fields.SnowflakeHook()}
+	return []ent.Hook{snowflake.SnowflakeHook()}
 }
 
 // Indexes 角色权限索引。

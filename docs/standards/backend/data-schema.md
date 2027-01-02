@@ -4,7 +4,7 @@
 
 ## 改表
 
-表结构只改 `schema/model`。时间、JSON、乐观锁、雪花主键用 `github.com/mzjianlu/go-databasts/ent_database/fields`。
+表结构只改 `schema/model`。时间、JSON、乐观锁、雪花主键分别用 `github.com/mzjianlu/go-databasts/ent_database/fields` 下的 `time`、`json`、`lock`、`snowflake`。乐观锁字段用 `lock.Optimistic()`，Hook 用 `lock.OptimisticHook()`。
 
 改完后在仓库根目录执行：
 
@@ -73,7 +73,7 @@ func (d *Dao) db(tx *model.Tx) *model.Client {
 - 失败时 `Rollback`。`defer` 只处理 panic 后的回滚，然后继续 `panic`。
 - Handler 不持有 `Tx`。
 
-主键由 schema 上的 `fields.SnowflakeHook()` 在创建时生成。业务和 Dao 不预先发号，也不调用 `SetID`。雪花节点来自 `Database.Node`，连接数据库时由库初始化。不依赖数据库自增。
+主键由 schema 上的 `snowflake.SnowflakeHook()` 在创建时生成。业务和 Dao 不预先发号，也不调用 `SetID`。雪花节点来自 `Database.Node`，连接数据库时由库初始化。不依赖数据库自增。
 
 ## 查询
 
@@ -82,6 +82,7 @@ func (d *Dao) db(tx *model.Tx) *model.Client {
 - 列表没有行时返回空切片，不返回 `nil` 切片。
 - 单表条件放在 Dao 里。不要在 Logic 里拼 SQL。
 - 分页没有指定排序时，默认按创建时间倒序。表没有创建时间字段时不排序。
+- 需要锁行时，在事务里用 `lock.Pessimistic` 或 `lock.PessimisticShare`。SQLite 不支持。
 
 关联查询不要 JOIN。
 

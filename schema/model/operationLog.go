@@ -5,7 +5,8 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
-	"github.com/mzjianlu/go-databasts/ent_database/fields"
+	"github.com/mzjianlu/go-databasts/ent_database/fields/snowflake"
+	"github.com/mzjianlu/go-databasts/ent_database/fields/time"
 )
 
 // OperationLog 操作日志实体。
@@ -16,7 +17,7 @@ type OperationLog struct {
 // Fields 操作日志字段定义。
 func (OperationLog) Fields() []ent.Field {
 	return []ent.Field{
-		fields.Snowflake(),
+		snowflake.Snowflake(),
 		field.Int64("operator_id").
 			Positive().
 			Comment("操作人"),
@@ -40,13 +41,13 @@ func (OperationLog) Fields() []ent.Field {
 		field.Int8("status").
 			GoType(enum.Status3(0)).
 			Comment("操作状态"),
-		fields.CreatedAt(),
+		time.CreatedAt(),
 	}
 }
 
 // Hooks 操作日志创建时写入雪花主键。
 func (OperationLog) Hooks() []ent.Hook {
-	return []ent.Hook{fields.SnowflakeHook()}
+	return []ent.Hook{snowflake.SnowflakeHook()}
 }
 
 // Indexes 操作日志索引。

@@ -5,7 +5,8 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
-	"github.com/mzjianlu/go-databasts/ent_database/fields"
+	"github.com/mzjianlu/go-databasts/ent_database/fields/snowflake"
+	"github.com/mzjianlu/go-databasts/ent_database/fields/time"
 )
 
 // File 文件实体，字段对应汤圆本地上传结果。
@@ -16,7 +17,7 @@ type File struct {
 // Fields 文件字段定义。
 func (File) Fields() []ent.Field {
 	return []ent.Field{
-		fields.Snowflake(),
+		snowflake.Snowflake(),
 		field.Int64("operator_id").
 			Immutable().
 			Positive().
@@ -46,13 +47,13 @@ func (File) Fields() []ent.Field {
 			MaxLen(32).
 			Default("").
 			Comment("后缀"),
-		fields.CreatedAt(),
+		time.CreatedAt(),
 	}
 }
 
 // Hooks 文件创建时写入雪花主键。
 func (File) Hooks() []ent.Hook {
-	return []ent.Hook{fields.SnowflakeHook()}
+	return []ent.Hook{snowflake.SnowflakeHook()}
 }
 
 // Indexes 文件索引。

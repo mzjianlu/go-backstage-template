@@ -5,7 +5,9 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 	"github.com/mzjianlu/go-backstage-template/internal/common/enum"
-	"github.com/mzjianlu/go-databasts/ent_database/fields"
+	"github.com/mzjianlu/go-databasts/ent_database/fields/lock"
+	"github.com/mzjianlu/go-databasts/ent_database/fields/snowflake"
+	"github.com/mzjianlu/go-databasts/ent_database/fields/time"
 )
 
 // Menu 菜单实体。
@@ -16,7 +18,7 @@ type Menu struct {
 // Fields 菜单字段定义。
 func (Menu) Fields() []ent.Field {
 	return []ent.Field{
-		fields.Snowflake(),
+		snowflake.Snowflake(),
 		field.Int64("parent_id").
 			Default(0).
 			Comment("父级"),
@@ -42,15 +44,15 @@ func (Menu) Fields() []ent.Field {
 			GoType(enum.Status(0)).
 			Default(int8(enum.StatusEnabled)).
 			Comment("状态"),
-		fields.CreatedAt(),
-		fields.UpdatedAt(),
-		fields.Version(),
+		time.CreatedAt(),
+		time.UpdatedAt(),
+		lock.Optimistic(),
 	}
 }
 
 // Hooks 菜单创建时写入雪花主键，更新时校验乐观锁。
 func (Menu) Hooks() []ent.Hook {
-	return []ent.Hook{fields.SnowflakeHook(), fields.VersionHook()}
+	return []ent.Hook{snowflake.SnowflakeHook(), lock.OptimisticHook()}
 }
 
 // Indexes 菜单索引。
